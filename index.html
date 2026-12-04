@@ -239,14 +239,8 @@ body.tema-neon .sub:not([style*="color"]){color:#FFFFFF !important}
   <label style="font-size:13px;font-weight:700">Password Admin</label>
   <input id="loginAdminSajaPass" type="password" placeholder="Password admin (min 8 karakter)" style="width:100%;padding:12px;font-size:16px;margin:6px 0 10px">
   <button class="btn" onclick="loginAdminSaja()" style="background:#7c3aed;color:#fff;width:100%;margin-bottom:8px">👑 Masuk sebagai Admin</button>
-  <button class="btn" onclick="tampilkanResetAdminSaja()" style="background:#b45309;color:#fff;width:100%">🔑 Lupa Password? Reset Admin</button>
-  <div id="kartuResetAdminSaja" class="card" style="display:none;margin-top:12px">
-    <b>🔑 Reset Password Admin</b>
-    <p class="small">Isi password baru 2x, lalu pencet Reset. Dipakai kalau lupa password lama.</p>
-    <input id="resetAdminSajaPass" type="password" placeholder="Password admin baru (min 8 karakter)" style="width:100%;padding:10px;font-size:16px;margin-top:6px">
-    <input id="resetAdminSajaPass2" type="password" placeholder="Ulangi password baru" style="width:100%;padding:10px;font-size:16px;margin-top:6px">
-    <button class="btn" onclick="resetAdminSaja()" style="background:#b45309;color:#fff;margin-top:8px">Reset Password Admin</button>
-  </div>
+  
+  
   <div id="kartuBuatAdminSaja" class="card" style="display:none;margin-top:12px">
     <b>👑 Buat Admin Pertama</b>
     <p class="small">Admin belum ada di Firebase baru. Buat sekarang.</p>
@@ -2127,7 +2121,7 @@ setTimeout(async function(){ try{ var v=await api('GET','/config/appVersi.json')
 // ===== ADMIN SAJA: Login gate (website khusus admin) =====
 window.__noop = function(){};
 function keGameSite(){ try{ window.open('https://xionmansit.github.io/xmsbingo','_blank'); }catch(e){ window.location.href='https://xionmansit.github.io/xmsbingo'; } }
-function tampilkanResetAdminSaja(){ var k=document.getElementById('kartuResetAdminSaja'); if(k) k.style.display = (k.style.display==='none'||!k.style.display)?'block':'none'; }
+
 async function loginAdminSaja(){
   var info=document.getElementById('infoLoginAdminSaja');
   var p=(document.getElementById('loginAdminSajaPass').value||'').trim();
@@ -2158,21 +2152,7 @@ async function loginAdminSaja(){
     try{ if(typeof tampilkanAdmin==='function') tampilkanAdmin(); }catch(e){}
   }catch(e){ if(info) info.textContent='Gagal login: '+(e.message||e); }
 }
-async function resetAdminSaja(){
-  var info=document.getElementById('infoLoginAdminSaja');
-  var p1=(document.getElementById('resetAdminSajaPass').value||'').trim();
-  var p2=(document.getElementById('resetAdminSajaPass2').value||'').trim();
-  if(p1.length<8){ if(info) info.textContent='Password baru min 8 karakter.'; return; }
-  if(p1!==p2){ if(info) info.textContent='Ulangi password tidak sama.'; return; }
-  try{
-    var salt = ''; try{ salt = (Math.random().toString(36).slice(2)+Date.now().toString(36)).slice(0,16); }catch(e){}
-    var hash = ''; try{ hash = await sha256Hex(p1 + ':' + salt); }catch(e){}
-    await api('PUT','/config/admin.json', {pinHash:hash, salt:salt, pin:''});
-    try{ await api('DELETE','/config/adminAktif.json'); }catch(e){}
-    if(info) info.textContent='Password admin berhasil di-reset. Silakan login pakai password baru.';
-    document.getElementById('resetAdminSajaPass').value=''; document.getElementById('resetAdminSajaPass2').value='';
-  }catch(e){ if(info) info.textContent='Gagal reset: '+(e.message||e); }
-}
+
 async function buatAdminSaja(){
   var info=document.getElementById('infoLoginAdminSaja');
   var p1=(document.getElementById('buatAdminSajaPass').value||'').trim();

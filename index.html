@@ -312,7 +312,7 @@ window.addEventListener('storage', function(e){ if(e.key==='xms_musik' || e.key=
 
  // sync jam server pas buka + tiap 30 detik
 const DB = "https://gen-lang-client-0952182913-default-rtdb.asia-southeast1.firebasedatabase.app";
-const HOST_PIN="1234"; // V32: Password Host - ganti angka ini kalau mau Password lain
+const HOST_PIN="1234"; // V41: Password Host - ganti angka ini kalau mau Password lain
 let roomId=null, mode=null, myName="", myCard=[], hostUser='', suara=(function(){ try{ return localStorage.getItem('xms_suara')!=='OFF'; }catch(e){ return true; } })(), pollTimer=null, connected=false, sudahAjukan=false, disetujui=false;
 // DEVICE ID: ID HP ini (buat keamanan pulihkan sesi Host/Admin, biar HP lain tidak bisa bajak sesi). Dibuat sekali, disimpan di HP ini selamanya.
 let deviceId = localStorage.getItem('xms_device_id');
@@ -403,7 +403,7 @@ function updateBtnKeluarB75(){
     if(!b) return;
     let diRoom = !!(roomId && (mode==='host' || mode==='player'));
     b.style.display = diRoom ? 'block' : 'none';
-    b.textContent = (mode==='host' ? '🚪 Keluar Room (Host)' : '🚪 Keluar Room');
+    b.textContent = (mode==='host' ? '🚪 Keluar Room' : '🚪 Keluar Room');
   }catch(e){}
 }
 if(!window._btnKeluarB75Started){ window._btnKeluarB75Started=true; setInterval(updateBtnKeluarB75, 1000); try{ updateBtnKeluarB75(); }catch(e){} } // FIX V376: updateBtnKeluarB75 tidak pernah dipanggil -> tombol Keluar Room selamanya display:none. Multi sudah punya interval ini, Bingo 75 belum.
@@ -911,7 +911,7 @@ function togglePanelPemainHost(){ /* V365: Host - tampil/sembunyi Daftar Pemain 
   if(a) a.style.display = buka ? 'flex' : 'none';
   if(b) b.style.display = buka ? 'block' : 'none';
   if(c) c.style.display = buka ? 'block' : 'none';
-  if(btn) btn.textContent = buka ? '▲ Sembunyikan Pemain' : '👥 Pemain & Persetujuan';
+  if(btn) btn.textContent = buka ? '▲ Sembunyikan Pemain' : '👥 Pemain di Room';
 }
 function toggleTambahanHost(kunci){ // V93: minimize kartu tambahan per pemain di Host
   window._kartuTambahanHostMin = window._kartuTambahanHostMin || {};
@@ -1088,7 +1088,6 @@ async function konfirmasiPinHost(){
     try{ sh = await api('GET','/config/admin.json'); }catch(err){ gagalAmbil=true; }
     // V97 (Bug 1): kalau gagal ambil data karena jaringan, JANGAN tulis apa-apa - Password lama tidak boleh tertimpa
     if(gagalAmbil){ if(infoEl) infoEl.textContent='Gagal cek Password Admin (jaringan). Coba lagi.'; popupInfo('Gagal cek Password Admin (jaringan). Coba lagi, Password tidak diubah.'); return; }
-    if(!sh || (!sh.pinHash && !sh.pin)){ try{ let lama = await api('GET','/config/superhost.json'); if(lama && (lama.pinHash || lama.pin)) sh=lama; }catch(err){} } // V365: dukung pinHash
     // V97 (Kelemahan 2): tidak ada Password bawaan 9999 lagi - pertama kali, Password yang diketik jadi Password Admin baru
     if(!sh || !sh.pin){
       if(!await tanya('Belum ada Password Admin. Jadikan Password yang baru kamu ketik sebagai Password Admin baru?')){ return; }
@@ -1332,7 +1331,7 @@ async function tambahKartu(){
     await api('PUT','/rooms/'+roomId+'/pending/'+encodeURIComponent(namaBaru)+'.json',{nama:namaBaru,kartu:kartuBaru,bingo:false,waktu:serverNow(),deviceId:deviceId,kartuMilik:myName});
     document.getElementById('namaKartuBaru').value='';
     await api('PUT','/rooms/'+roomId+'/pengumuman.json',{teks:'Pemain ' + myName + ' menambah kartu baru atas nama ' + namaBaru + '. Menunggu persetujuan Host.',waktu:serverNow()});
-    popupInfo('Kartu "'+namaBaru+'" dikirim. Tunggu Host klik Setuju.');
+    popupInfo('Kartu "'+namaBaru+'" dikirim. Kamu sudah masuk.');
   }catch(e){ popupInfo('Gagal tambah kartu: '+e.message); }
 }
 // Acak kartu TAMBAHAN (per kartu, bukan kartu utama). Sama aturannya: cuma sebelum game mulai.
@@ -1359,7 +1358,7 @@ function renderSatuKartu(kartu, riwayat, isPemenang){   if(!kartu || !kartu.leng
   let hurufMulti = '';   if(modeGame==='multi'){ let jml = hitungGaris(kartu, riwayat); let huruf = ['B','I','N','G','O']; hurufMulti = '<div style="display:flex;justify-content:center;gap:10px;margin-top:8px;font-weight:900;font-size:22px">' + huruf.map((hh,ix)=>'<span style="'+(ix<jml?'text-decoration:line-through;color:#b00':'color:#111')+'">'+hh+'</span>').join('') + '</div>'; } // V158: Multi = huruf BINGO di bawah kartu, kecoret per garis
   return (hampir ? '<div style="text-align:center;font-weight:800;color:#b45309;margin-bottom:6px">🔥 Hampir BINGO!</div>' : '') + '<table class="tabel-kartu'+(garis?' bingo-menang':'')+'" style="width:100%;border-collapse:separate;border-spacing:6px;margin-top:10px">' + headerBingo + rows + '</table>' + hurufMulti; }
 let lastPengumuman=0;
-// V30: SATU fungsi riwayat untuk Host & Pemain - AUTO-DETEKSI urutan data.
+// V41: SATU fungsi riwayat untuk Host & Pemain - AUTO-DETEKSI urutan data.
 // Kalau data dari file lama (push: angka terakhir di paling bawah) -> dibalik.
 // Kalau data dari file baru (unshift: angka terakhir sudah di atas) -> dipakai apa adanya.
 // Jadi walau Host sempat SPIN dari file lama, tampilan tetap benar: yang baru keluar di ATAS.
@@ -1795,7 +1794,7 @@ async function pollOnce(force){
   }finally{ window._pollJalan=false; if(window._pollUlang){ window._pollUlang=false; setTimeout(function(){ pollOnce(true); }, 50); } } // V264: lepas guard poll - V11: jalankan antrian stream kalau ada
 }
 function paksaUpdate(){ try{ let u=new URL(window.location.href); u.searchParams.set('v', serverNow()); window.location.href=u.toString(); }catch(e){ let u=new URL(location.href); u.searchParams.set('v', serverNow()); location.href=u.toString(); } }
-// V36: BALIK OTOMATIS kalau Host ke-refresh - tanpa Password lagi, tanpa ditolak kunci sendiri
+// V41: BALIK OTOMATIS kalau Host ke-refresh - tanpa Password lagi, tanpa ditolak kunci sendiri
 // V214: Auto-balik Admin kalau ke-refresh - tanpa Password lagi, cuma di HP yang sama (dicek deviceId, kayak Host)
 async function pulihkanAdmin(){
   try{
@@ -1847,7 +1846,7 @@ async function simpanFotoProfil(){
 }
 function tampilkanBtnProfilHost(){ terapkanAvatar(); } // V54: tombol Pengaturan sudah di dalam Host, tidak perlu show/hide lagi
 function startPoll(){ window._roomHilangAlert=false; if(pollTimer) clearInterval(pollTimer); pollOnce(); pollTimer=setInterval(pollOnce, 1500); } // V265: fallback 3 dtk saja (stream yang utama, poll cuma jaga-jaga kalau stream putus)
-    // V27: PENGAWAS POPUP INDEPENDEN - tidak bergantung ke pollOnce. Tiap 1.5 detik cek pemenang langsung ke Firebase.
+    // V41: PENGAWAS POPUP INDEPENDEN - tidak bergantung ke pollOnce. Tiap 1.5 detik cek pemenang langsung ke Firebase.
     // Jadi walau pollOnce crash di tengah jalan, popup tetap muncul di Host + semua HP pemain.
     setInterval(async ()=>{
       try{
@@ -2000,7 +1999,7 @@ async function lepasHost(){
     await api('DELETE','/rooms/'+roomHilang+'.json');
   }catch(e){} }, 2500);
   try{ localStorage.removeItem('xms_host_room'); localStorage.removeItem('xms_host_user'); }catch(e){}
-  // V40: langsung balik ke menu awal
+  // V41: langsung balik ke menu awal
   mode=''; roomId=null; hostUser='';
   tutupProfilHost(); // V54: Pengaturan cuma di dalam Host, jadi pas lepas Host tidak ada lagi tombolnya di menu
   document.getElementById('host').classList.add('hidden');

@@ -1125,7 +1125,6 @@ async function refreshAdmin(){
     let locks = await api(&#x27;GET&#x27;,&#x27;/config/hostAktif.json&#x27;) || {};
     let userLocks = await api(&#x27;GET&#x27;,&#x27;/config/userAktif.json&#x27;) || {};
 
-    // Gabungkan /config/users dan /config/hosts agar akun lama tetap muncul
     let allAccounts = {};
     for(let k in hosts){
       allAccounts[k] = {
@@ -1213,21 +1212,21 @@ async function refreshAdmin(){
         + &#x27;&lt;div class=&quot;small&quot;&gt;Status: &#x27;+(acc.nonaktif?&#x27;&lt;b style=&quot;color:#b00&quot;&gt;⛔ Nonaktif&lt;/b&gt;&#x27;:&#x27;Aktif&#x27;)+(adaKunci?&#x27; • Room: &lt;b&gt;&#x27;+roomTxt+&#x27;&lt;/b&gt; • Pemain: &#x27;+jml+(nyangkut?&#x27; (&#x27;+umurKunci+&#x27;d lalu)&#x27;:&#x27;&#x27;):&#x27;&#x27;)+&#x27;&lt;/div&gt;&#x27;
         + &#x27;&lt;div style=&quot;display:flex;gap:6px;margin-top:8px;flex-wrap:wrap&quot;&gt;&#x27;
         + (acc.role===&#x27;player&#x27;
-            ? &#x27;&lt;button onclick=&quot;ubahRoleUserOlehAdmin(&#x27;&#x27;+u+&#x27;&#x27;,&#x27;host&#x27;)&quot; style=&quot;background:#7c2d12;color:#fff;padding:8px 12px;font-size:13px;width:auto;margin:0&quot;&gt;⬆️ Jadikan Host&lt;/button&gt;&#x27;
-            : &#x27;&lt;button onclick=&quot;ubahRoleUserOlehAdmin(&#x27;&#x27;+u+&#x27;&#x27;,&#x27;player&#x27;)&quot; style=&quot;background:#2563eb;color:#fff;padding:8px 12px;font-size:13px;width:auto;margin:0&quot;&gt;⬇️ Jadikan Pemain&lt;/button&gt;&#x27;)
+            ? &#x27;&lt;button onclick=&quot;ubahRoleUserOlehAdmin(\&#x27;&#x27;+u+&#x27;\&#x27;,\&#x27;host\&#x27;)&quot; style=&quot;background:#7c2d12;color:#fff;padding:8px 12px;font-size:13px;width:auto;margin:0&quot;&gt;⬆️ Jadikan Host&lt;/button&gt;&#x27;
+            : &#x27;&lt;button onclick=&quot;ubahRoleUserOlehAdmin(\&#x27;&#x27;+u+&#x27;\&#x27;,\&#x27;player\&#x27;)&quot; style=&quot;background:#2563eb;color:#fff;padding:8px 12px;font-size:13px;width:auto;margin:0&quot;&gt;⬇️ Jadikan Pemain&lt;/button&gt;&#x27;)
         + &#x27;&lt;button onclick=&quot;toggleEditAdmin(&#x27;+idx+&#x27;,this)&quot; style=&quot;background:#111;color:#fff;padding:8px 12px;font-size:13px;width:auto;margin:0&quot;&gt;✏️ Ubah Username &amp; PIN ▼&lt;/button&gt;&#x27;
         + &#x27;&lt;/div&gt;&#x27;
         + &#x27;&lt;div id=&quot;editAdmin-&#x27;+idx+&#x27;&quot; style=&quot;display:none;margin-top:8px;padding:10px;background:#f8fafc;border-radius:10px&quot;&gt;&#x27;
         + &#x27;&lt;label class=&quot;small&quot;&gt;Username baru&lt;/label&gt;&lt;input id=&quot;userAdmin-&#x27;+idx+&#x27;&quot; type=&quot;text&quot; value=&quot;&#x27;+u+&#x27;&quot; style=&quot;width:100%;padding:10px;font-size:15px&quot;&gt;&#x27;
-        + &#x27;&lt;label class=&quot;small&quot;&gt;PIN lama (kosongkan jika reset Admin)&lt;/label&gt;&lt;input id=&quot;pinLamaAdmin-&#x27;+idx+&#x27;&quot; type=&quot;tel&quot; inputmode=&quot;numeric&quot; oninput=&quot;this.value=this.value.replace(/\D/g,&#x27;&#x27;)&quot; placeholder=&quot;Kosongkan untuk reset&quot; style=&quot;width:100%;padding:10px;font-size:15px&quot;&gt;&#x27;
-        + &#x27;&lt;label class=&quot;small&quot;&gt;PIN baru&lt;/label&gt;&lt;input id=&quot;pinAdmin-&#x27;+idx+&#x27;&quot; type=&quot;tel&quot; inputmode=&quot;numeric&quot; oninput=&quot;this.value=this.value.replace(/\D/g,&#x27;&#x27;)&quot; value=&quot;&#x27;+String(acc.pin||&#x27;&#x27;)+&#x27;&quot; style=&quot;width:100%;padding:10px;font-size:15px;margin-top:6px&quot;&gt;&#x27;
-        + &#x27;&lt;button onclick=&quot;simpanHostOlehAdmin(&#x27;&#x27;+u+&#x27;&#x27;,&#x27;+idx+&#x27;)&quot; style=&quot;background:#16a34a;color:#fff;padding:8px 12px;font-size:13px;width:auto&quot;&gt;💾 Simpan Perubahan&lt;/button&gt;&#x27;
+        + &#x27;&lt;label class=&quot;small&quot;&gt;PIN lama (kosongkan jika reset Admin)&lt;/label&gt;&lt;input id=&quot;pinLamaAdmin-&#x27;+idx+&#x27;&quot; type=&quot;tel&quot; inputmode=&quot;numeric&quot; oninput=&quot;this.value=this.value.replace(/\\D/g,\&#x27;\&#x27;)&quot; placeholder=&quot;Kosongkan untuk reset&quot; style=&quot;width:100%;padding:10px;font-size:15px&quot;&gt;&#x27;
+        + &#x27;&lt;label class=&quot;small&quot;&gt;PIN baru&lt;/label&gt;&lt;input id=&quot;pinAdmin-&#x27;+idx+&#x27;&quot; type=&quot;tel&quot; inputmode=&quot;numeric&quot; oninput=&quot;this.value=this.value.replace(/\\D/g,\&#x27;\&#x27;)&quot; value=&quot;&#x27;+String(acc.pin||&#x27;&#x27;)+&#x27;&quot; style=&quot;width:100%;padding:10px;font-size:15px;margin-top:6px&quot;&gt;&#x27;
+        + &#x27;&lt;button onclick=&quot;simpanHostOlehAdmin(\&#x27;&#x27;+u+&#x27;\&#x27;,&#x27;+idx+&#x27;)&quot; style=&quot;background:#16a34a;color:#fff;padding:8px 12px;font-size:13px;width:auto&quot;&gt;💾 Simpan Perubahan&lt;/button&gt;&#x27;
         + &#x27;&lt;/div&gt;&#x27;
         + &#x27;&lt;div style=&quot;display:flex;gap:6px;margin-top:8px;flex-wrap:wrap&quot;&gt;&#x27;
-        + (adaKunci?&#x27;&lt;button onclick=&quot;ambilAlihHost(&#x27;&#x27;+u+&#x27;&#x27;,&#x27;&#x27;+lock.roomId+&#x27;&#x27;)&quot; style=&quot;background:#7c3aed;color:#fff;padding:8px 12px;font-size:13px;width:auto;margin:0&quot;&gt;👑 Ambil Alih Room&lt;/button&gt;&lt;button onclick=&quot;lepasPaksaHost(&#x27;&#x27;+u+&#x27;&#x27;,&#x27;&#x27;+lock.roomId+&#x27;&#x27;)&quot; style=&quot;background:#b00;color:#fff;padding:8px 12px;font-size:13px;width:auto;margin:0&quot;&gt;⛔ Lepas Paksa Room&lt;/button&gt;&#x27;:&#x27;&#x27;)
-        + (st.kunciDevice || st.kunciRoom ? &#x27;&lt;button onclick=&quot;lepasKunciUser(&#x27;&#x27;+u+&#x27;&#x27;)&quot; style=&quot;background:#0369a1;color:#fff;padding:8px 12px;font-size:13px;width:auto;margin:0&quot;&gt;🔓 Lepas Kunci HP&lt;/button&gt;&#x27; : &#x27;&#x27;)
-        + &#x27;&lt;button onclick=&quot;toggleNonaktifHost(&#x27;&#x27;+u+&#x27;&#x27;)&quot; style=&quot;background:#b45309;color:#fff;padding:8px 12px;font-size:13px;width:auto;margin:0&quot;&gt;&#x27;+(acc.nonaktif?&#x27;✅ Aktifkan Lagi&#x27;:&#x27;⛔ Nonaktifkan&#x27;)+&#x27;&lt;/button&gt;&#x27;
-        + &#x27;&lt;button onclick=&quot;hapusHostOlehAdmin(&#x27;&#x27;+u+&#x27;&#x27;,&#x27;&#x27;+(adaKunci?lock.roomId:&#x27;&#x27;)+&#x27;&#x27;)&quot; style=&quot;background:#111;color:#fff;padding:8px 12px;font-size:13px;width:auto;margin:0&quot;&gt;🗑️ Hapus Akun&lt;/button&gt;&#x27;
+        + (adaKunci?&#x27;&lt;button onclick=&quot;ambilAlihHost(\&#x27;&#x27;+u+&#x27;\&#x27;,\&#x27;&#x27;+lock.roomId+&#x27;\&#x27;)&quot; style=&quot;background:#7c3aed;color:#fff;padding:8px 12px;font-size:13px;width:auto;margin:0&quot;&gt;👑 Ambil Alih Room&lt;/button&gt;&lt;button onclick=&quot;lepasPaksaHost(\&#x27;&#x27;+u+&#x27;\&#x27;,\&#x27;&#x27;+lock.roomId+&#x27;\&#x27;)&quot; style=&quot;background:#b00;color:#fff;padding:8px 12px;font-size:13px;width:auto;margin:0&quot;&gt;⛔ Lepas Paksa Room&lt;/button&gt;&#x27;:&#x27;&#x27;)
+        + (st.kunciDevice || st.kunciRoom ? &#x27;&lt;button onclick=&quot;lepasKunciUser(\&#x27;&#x27;+u+&#x27;\&#x27;)&quot; style=&quot;background:#0369a1;color:#fff;padding:8px 12px;font-size:13px;width:auto;margin:0&quot;&gt;🔓 Lepas Kunci HP&lt;/button&gt;&#x27; : &#x27;&#x27;)
+        + &#x27;&lt;button onclick=&quot;toggleNonaktifHost(\&#x27;&#x27;+u+&#x27;\&#x27;)&quot; style=&quot;background:#b45309;color:#fff;padding:8px 12px;font-size:13px;width:auto;margin:0&quot;&gt;&#x27;+(acc.nonaktif?&#x27;✅ Aktifkan Lagi&#x27;:&#x27;⛔ Nonaktifkan&#x27;)+&#x27;&lt;/button&gt;&#x27;
+        + &#x27;&lt;button onclick=&quot;hapusHostOlehAdmin(\&#x27;&#x27;+u+&#x27;\&#x27;,\&#x27;&#x27;+(adaKunci?lock.roomId:&#x27;&#x27;)+&#x27;\&#x27;)&quot; style=&quot;background:#111;color:#fff;padding:8px 12px;font-size:13px;width:auto;margin:0&quot;&gt;🗑️ Hapus Akun&lt;/button&gt;&#x27;
         + &#x27;&lt;/div&gt;&lt;/div&gt;&lt;/div&gt;&#x27;;
     }
     let aktif=document.activeElement;
@@ -2759,7 +2758,6 @@ function clearAuthUser(){
 var IDS={landing:'frame-landing',bingo75:'frame-bingo75',multi:'frame-multi'};
 function showView(nama,dorong){
   if(!IDS[nama]) nama='landing';
-  // Paksa lewat pintu Masuk / Daftar dulu sebelum masuk ke game
   if((nama==='bingo75' || nama==='multi') && !getAuthUser()){
     nama = 'landing';
   }
@@ -2796,52 +2794,48 @@ function showView(nama,dorong){
 }
 function switchView(nama){ showView(nama,true); }
 
+function jalankanDiFrame(frameId, fnName, arg){
+  var coba = 0;
+  var t = setInterval(function(){
+    coba++;
+    try{
+      var fr = document.getElementById(frameId);
+      if(fr && fr.contentWindow && typeof fr.contentWindow[fnName] === 'function'){
+        clearInterval(t);
+        fr.contentWindow[fnName](arg);
+        return;
+      }
+    }catch(e){}
+    if(coba >= 25) clearInterval(t);
+  }, 80);
+}
+
 function openAdminPanel(){
   var u = getAuthUser();
   if(!u || u.role!=='admin'){ showView('landing',true); return; }
   showView('bingo75',true);
-  setTimeout(function(){
-    try{
-      var fb = document.getElementById('frame-bingo75');
-      if(fb && fb.contentWindow && typeof fb.contentWindow.masukModeAdmin==='function'){
-        fb.contentWindow.masukModeAdmin();
-      }
-    }catch(e){}
-  }, 120);
+  jalankanDiFrame('frame-bingo75', 'masukModeAdmin');
 }
 
 function openHostCreateRoom(){
   var u = getAuthUser();
   if(!u || u.role!=='host'){ showView('landing',true); return; }
   showView('bingo75',true);
-  setTimeout(function(){
-    try{
-      var fb = document.getElementById('frame-bingo75');
-      if(fb && fb.contentWindow && typeof fb.contentWindow.bukaBuatRoomHost==='function'){
-        fb.contentWindow.bukaBuatRoomHost();
-      }
-    }catch(e){}
-  }, 120);
+  jalankanDiFrame('frame-bingo75', 'bukaBuatRoomHost');
 }
 
 function openBingo75Player(kodeOpt){
   var u = getAuthUser();
   if(!u){ if(kodeOpt) pendingRoomCode = String(kodeOpt); showView('landing',true); return; }
   showView('bingo75',true);
-  setTimeout(function(){
-    try{
-      var fb = document.getElementById('frame-bingo75');
-      if(fb && fb.contentWindow && typeof fb.contentWindow.bukaJoinTerpadu==='function'){
-        fb.contentWindow.bukaJoinTerpadu(kodeOpt || '');
-      }
-    }catch(e){}
-  }, 120);
+  jalankanDiFrame('frame-bingo75', 'bukaJoinTerpadu', kodeOpt || '');
 }
 
 function openMultiPlayer(){
   var u = getAuthUser();
   if(!u){ showView('landing',true); return; }
   showView('multi',true);
+  jalankanDiFrame('frame-multi', 'syncAuthMulti');
 }
 
 window.addEventListener('popstate',function(){ var h=(location.hash||'').replace('#','')||'landing'; showView(h,false); });

@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="id"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><meta name="xms-versi" content="6"><title>XMS Bingo - V6 (Login Terpadu)</title><meta name="theme-color" content="#0a0f24"><link rel="manifest" href="./manifest.json"><style>html,body{margin:0;padding:0;height:100%;overflow:hidden;background:#0f172a}iframe{width:100%;height:100vh;height:100svh;border:0;display:block;background:#fff;content-visibility:auto;contain:strict}</style></head><body>
+<!DOCTYPE html><html lang="id"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><meta name="xms-versi" content="6-fixed-offline"><title>XMS Bingo - V6 (Login Terpadu)</title><meta name="theme-color" content="#0a0f24"><link rel="manifest" href="./manifest.json"><style>html,body{margin:0;padding:0;height:100%;overflow:hidden;background:#0f172a}iframe{width:100%;height:100vh;height:100svh;border:0;display:block;background:#fff;content-visibility:auto;contain:strict}</style></head><body>
 <iframe id="frame-landing" title="XMS Bingo - Masuk &amp; Daftar" srcdoc="&lt;!DOCTYPE html&gt;
 &lt;html lang=&quot;id&quot;&gt;&lt;head&gt;&lt;meta charset=&quot;UTF-8&quot;&gt;&lt;meta name=&quot;viewport&quot; content=&quot;width=device-width,initial-scale=1,maximum-scale=1,minimum-scale=1,user-scalable=no&quot;&gt;
 &lt;title&gt;XMS Bingo - Masuk &amp;amp; Daftar&lt;/title&gt;
@@ -656,7 +656,7 @@ async function apiReq(method, path, body){
 
 async function syncServerTime(){
   try{
-    let off = await apiReq(&#x27;GET&#x27;, &#x27;/.info/serverTimeOffset.json&#x27;);
+    let off = await apiReq(&#x27;GET&#x27;, &#x27;/config.json?shallow=true&#x27;);
     if(typeof off === &#x27;number&#x27;) serverOffset = off;
   }catch(e){}
 }
@@ -1081,7 +1081,7 @@ async function hitungOnlineLanding(){
     if(fEl &amp;&amp; fEl.style.display === &#x27;none&#x27;) return;
   }catch(e){}
   try{
-    await apiLanding(&#x27;/.info/connected.json&#x27;);
+    await apiLanding(&#x27;/config.json?shallow=true&#x27;);
     let e1=document.getElementById(&#x27;onlineBingo75&#x27;); if(e1) e1.textContent=&#x27;🟢 Online&#x27;;
     let e2=document.getElementById(&#x27;onlineMulti&#x27;); if(e2) e2.textContent=&#x27;🟢 Online&#x27;;
     let bf=document.getElementById(&#x27;badgeOnlineMengambang&#x27;); if(bf){ bf.textContent=&#x27;🟢 Online&#x27;; bf.style.background=&#x27;#dcfce7&#x27;; }
@@ -1737,7 +1737,7 @@ body.theme-clean .theme-pill.active-theme {
 &lt;script&gt;
 let serverOffset=0; // selisih jam HP vs jam server Firebase (biar kunci Host/Admin &amp; offline sinkron)
 function serverNow(){ return Date.now()+serverOffset; } // jam server = jam HP + offset
-async function syncServerTime(){ try{ let off=await api(&#x27;GET&#x27;,&#x27;/.info/serverTimeOffset.json&#x27;); if(typeof off===&#x27;number&#x27;) serverOffset=off; }catch(e){} }
+async function syncServerTime(){ try{ let off=await api(&#x27;GET&#x27;,&#x27;/config.json?shallow=true&#x27;); if(typeof off===&#x27;number&#x27;) serverOffset=off; }catch(e){} }
 setTimeout(syncServerTime, 500); setInterval(syncServerTime, 30000); // sync jam server pas buka + tiap 30 detik
 const DB = &quot;https://gen-lang-client-0952182913-default-rtdb.asia-southeast1.firebasedatabase.app&quot;;
 
@@ -2009,7 +2009,7 @@ async function tesKoneksi(){
   }catch(e){}
   if(_tesKoneksiPertama){ setStatus(false,&#x27;Mengetes...&#x27;); _tesKoneksiPertama=false; }
   try{
-    await api(&#x27;GET&#x27;,&#x27;/.info/connected.json&#x27;);
+    await api(&#x27;GET&#x27;,&#x27;/config.json?shallow=true&#x27;);
     setStatus(true,&#x27;Terhubung ✓ (V6)&#x27;);
   }catch(e){
     setStatus(false,&#x27;GAGAL: &#x27;+e.message);
@@ -3957,7 +3957,7 @@ let _versiApp = 6;
 let roomId=null, myName=&#x27;&#x27;, myCard=[], pollTimer=null, suara=true, lastBingoSent=false, homeOnlineTimer=null, serverTimeTimer=null;
 let serverOffset=0; // selisih jam HP vs jam server Firebase (biar countdown 15 detik sinkron di semua HP)
 function serverNow(){ return Date.now()+serverOffset; } // jam server = jam HP + offset
-async function syncServerTime(){ try{ let off=await api(&#x27;GET&#x27;,&#x27;/.info/serverTimeOffset.json&#x27;); if(typeof off===&#x27;number&#x27;) serverOffset=off; }catch(e){} } // ambil offset dari server Firebase
+async function syncServerTime(){ try{ let off=await api(&#x27;GET&#x27;,&#x27;/config.json?shallow=true&#x27;); if(typeof off===&#x27;number&#x27;) serverOffset=off; }catch(e){} } // ambil offset dari server Firebase
 syncServerTime(); // sync sekali pas halaman Multi dibuka
 let deviceIdMulti = (function(){ try{ if(parent &amp;&amp; typeof parent.getDeviceId===&#x27;function&#x27;) return parent.getDeviceId(); }catch(e){} return localStorage.getItem(&#x27;xms_device_id&#x27;) || &#x27;&#x27;; })();
 function salinLinkMulti(){
@@ -4052,7 +4052,7 @@ async function hitungOnlineMultiHome(){
     if(fEl &amp;&amp; fEl.style.display === &#x27;none&#x27;) return;
   }catch(e){}
   try{
-    await api(&#x27;GET&#x27;,&#x27;/.info/connected.json&#x27;);
+    await api(&#x27;GET&#x27;,&#x27;/config.json?shallow=true&#x27;);
     let bf=document.getElementById(&#x27;badgeOnlineMengambang&#x27;);
     if(bf){ bf.textContent=&#x27;🟢 Online&#x27;; bf.style.background=&#x27;#dcfce7&#x27;; }
   }catch(e){

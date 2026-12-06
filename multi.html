@@ -342,7 +342,7 @@ body.theme-clean .tab-btn.active {
 }
 .cell.free, .cell.free.mark, table.tabel-kartu td.sel-kartu.free {
   background: linear-gradient(135deg, #fbbf24 0%, #d97706 100%) !important;
-  color: #111111 !important;
+  color: #ffffff !important;
   border-color: #fde68a !important;
   box-shadow: 0 0 12px rgba(245, 158, 11, 0.45) !important;
 }
@@ -370,10 +370,10 @@ body.theme-clean .tab-btn.active {
   background: var(--modal-bg) !important;
   border-bottom-color: var(--input-border) !important;
 }
-#popupInfo h3, #popupTanya h3, #popupWA h3, #popupBingo h2, #modalQRBesar h2 {
+#popupInfo h3, #popupTanya h3, #popupWA h3, #popupBingo h2 {
   color: var(--text-main) !important;
 }
-#popupInfo p, #popupTanya p, #popupWA p, #popupBingo p, #modalQRBesar p {
+#popupInfo p, #popupTanya p, #popupWA p, #popupBingo p {
   color: var(--text-muted) !important;
 }
 
@@ -478,7 +478,7 @@ body.theme-clean .theme-pill.active-theme {
 
 </div>
 <div id="game" class="hidden">
-<div class="card"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><b>🎮 Room <span id="labelKodeRoom">-</span></b><button onclick="keluarRoom()" style="background:#b00;color:#fff;padding:8px 12px;font-size:13px;width:auto">🚪 Keluar</button></div><p class="small" style="margin:6px 0 0">🟢 Online  •  Kamu: <b id="labelNamaSaya">-</b></p><div style="display:flex;gap:8px;margin-top:8px"><button onclick="salinLinkMulti()" class="btn-sec" style="padding:8px 10px;font-size:13px;margin:0;flex:1">📋 Salin Link Room</button><button onclick="bukaQRBesarMulti()" style="background:#16a34a;color:#fff;padding:8px 10px;font-size:13px;margin:0;flex:1">📷 QR Besar</button></div><p class="small" id="statusTunggu" style="margin:8px 0 0;font-weight:800">⏳ Menunggu 1 pemain lagi...</p><p id="hitungMundur" style="margin:6px 0 0;font-size:24px;font-weight:900;text-align:center;color:var(--accent)"></p><div id="barGiliran" style="display:none;height:10px;background:#e5e7eb;border-radius:999px;overflow:hidden;margin:6px 0 0"><div id="barGiliranIsi" style="height:100%;width:100%;background:#dc2626;border-radius:999px"></div></div></div>
+<div class="card"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><b>🎮 Room <span id="labelKodeRoom">-</span></b><button onclick="keluarRoom()" style="background:#b00;color:#fff;padding:8px 12px;font-size:13px;width:auto">🚪 Keluar</button></div><p class="small" style="margin:6px 0 0">🟢 Online  •  Kamu: <b id="labelNamaSaya">-</b></p><p class="small" id="statusTunggu" style="margin:8px 0 0;font-weight:800">⏳ Menunggu 1 pemain lagi...</p><p id="hitungMundur" style="margin:6px 0 0;font-size:24px;font-weight:900;text-align:center;color:var(--accent)"></p><div id="barGiliran" style="display:none;height:10px;background:#e5e7eb;border-radius:999px;overflow:hidden;margin:6px 0 0"><div id="barGiliranIsi" style="height:100%;width:100%;background:#dc2626;border-radius:999px"></div></div></div>
 <div id="lobbyReady" class="card" style="text-align:center"><b style="font-size:20px">⏳ Tunggu Semua Ready</b><p class="small" style="margin:8px 0 0">Game mulai kalau <b>semua pemain</b> sudah pencet Ready (min 2 pemain).<br><b id="labelReadyCount">0/0 sudah Ready</b></p><div style="margin-top:10px;text-align:left"><b>🃏 Pratinjau Kartu Kamu (1–25)</b><div class="grid" id="kartuLobbyPreview" style="display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-top:8px"></div></div><button id="btnAcakKartuMulti" onclick="acakKartuMultiSaya()" class="btn-sec" style="margin-top:10px">🔄 Acak Kartu Saya</button><button id="btnReady" onclick="tekanReady()" style="background:#16a34a;color:#fff;margin-top:10px">✅ READY - Saya Siap Main!</button><button id="btnBatalReady" onclick="batalReady()" style="background:#dc2626;color:#fff;margin-top:8px;display:none">❌ Batal Ready</button></div>
 <div id="areaMain"><div class="card"><b>Angka Terakhir</b><div class="angka-terakhir" id="angkaTerakhir" style="font-size:64px">-</div><p class="small" style="margin:4px 0 0" id="labelSuara">🔊 Suara: ON (pencet untuk matikan)</p></div>
 <div id="bannerPemenang" class="hidden card" style="background:#16a34a;color:#fff;text-align:center"><b style="font-size:22px" id="teksPemenang">🏆 BINGO!</b><p style="margin:6px 0 0" id="subPemenang"></p><button onclick="mainLagi()" style="background:#fff;color:#111;width:100%;margin-top:10px">🔄 Main Lagi (Kartu Sama)</button></div>
@@ -500,15 +500,6 @@ body.theme-clean .theme-pill.active-theme {
   </div>
 </div>
 
-<div id="modalQRBesarMulti" onclick="if(event.target===this) tutupQRBesarMulti()" style="position:fixed;inset:0;background:rgba(0,0,0,0.85);z-index:99998;display:none;align-items:center;justify-content:center;padding:20px">
-  <div style="background:#fff;border-radius:20px;padding:24px;text-align:center;max-width:360px;width:100%">
-    <h2 style="margin:0 0 8px">📷 Scan Gabung PvP</h2>
-    <img id="qrBesarMulti" style="width:260px;height:260px;border:2px solid #111;border-radius:12px;background:#fff;padding:6px" alt="QR Room Multi Player">
-    <div style="font-weight:800;font-size:20px;margin-top:10px;color:var(--accent)">Kode Room: <span id="kodeRoomBesarMulti">-</span></div>
-    <p class="small">Teman tinggal scan QR ini untuk langsung gabung ke room Multi Player.</p>
-    <button onclick="tutupQRBesarMulti()" style="background:#b00;color:#fff;margin-top:10px">✖️ Tutup</button>
-  </div>
-</div>
 <!-- V171: Popup Buat Room - Nama + Buat Kode Room sendiri (angka, max 6 digit) -->
 <div id="popupBuatRoom" class="modal-awal" onclick="if(event.target===this) tutupPopupBuatRoom()"><div class="modal-box"><b style="font-size:20px">➕ Buat Room (PvP)</b><p class="small" style="margin:6px 0 0">Buat room baru, bagikan Kode Room ke teman.</p><label style="display:block;margin-top:12px;font-weight:800">👤 Nama Kamu</label><input id="namaBuat" type="text" readonly placeholder="Nama akun" maxlength="20" style="width:100%;padding:12px;margin-top:6px;font-size:16px;border:2px solid #111;border-radius:10px;background:#f3f4f6;font-weight:800;color:#111"><label style="display:block;margin-top:12px;font-weight:800">🔢 Buat Kode Room</label><input id="kodeBuat" type="text" inputmode="numeric" placeholder="Contoh: 123456 (kosong = acak)" maxlength="6" oninput="this.value=this.value.replace(/\D/g,'').slice(0,6)" style="width:100%;padding:12px;margin-top:6px;font-size:16px;border:2px solid #111;border-radius:10px"><p class="small" style="margin:6px 0 0">Kode Room angka saja, max 6 digit. Kosongkan = dibuat acak otomatis.</p><button onclick="buatRoom()" style="background:#16a34a;color:#fff;width:100%;margin-top:12px">➕ Buat Room</button><button onclick="tutupPopupBuatRoom()" class="btn-sec" style="width:100%;margin-top:8px">Batal</button></div></div>
 <!-- V171: Popup Gabung Room - Nama + Kode Room -->
@@ -574,26 +565,6 @@ function serverNow(){ try{ if(parent && typeof parent.xmsServerNow==='function')
 async function syncServerTime(){ try{ let off=await api('GET','/config.json?shallow=true'); if(typeof off==='number') serverOffset=off; }catch(e){} } // ambil offset dari server Firebase
 syncServerTime(); // sync sekali pas halaman Multi dibuka
 let deviceIdMulti = (function(){ try{ if(parent && typeof parent.getDeviceId==='function') return parent.getDeviceId(); }catch(e){} return localStorage.getItem('xms_device_id') || ''; })();
-function salinLinkMulti(){
-  if(!roomId) return;
-  let link = parent.location.origin + parent.location.pathname + '?multi=' + encodeURIComponent(roomId);
-  if(navigator.clipboard) navigator.clipboard.writeText(link).then(()=>popupInfo('Link room Multi Player tersalin!'));
-  else { let t=document.createElement('textarea'); t.value=link; document.body.appendChild(t); t.select(); document.execCommand('copy'); t.remove(); popupInfo('Link room Multi Player tersalin!'); }
-}
-function bukaQRBesarMulti(){
-  if(!roomId) return;
-  let link = parent.location.origin + parent.location.pathname + '?multi=' + encodeURIComponent(roomId);
-  let q = document.getElementById('qrBesarMulti');
-  if(q) q.src = 'https://api.qrserver.com/v1/create-qr-code/?size=280x280&data=' + encodeURIComponent(link);
-  let kb = document.getElementById('kodeRoomBesarMulti');
-  if(kb) kb.textContent = roomId;
-  let m = document.getElementById('modalQRBesarMulti');
-  if(m) m.style.display = 'flex';
-}
-function tutupQRBesarMulti(){
-  let m = document.getElementById('modalQRBesarMulti');
-  if(m) m.style.display = 'none';
-}
 function renderLobbyPreview(){
   let el = document.getElementById('kartuLobbyPreview');
   if(!el || !myCard || !myCard.length) return;

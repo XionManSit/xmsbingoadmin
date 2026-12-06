@@ -439,7 +439,7 @@ body.theme-clean .theme-pill.active-theme {
   </div>
 
   <div id="formLoginBox">
-    <p class="small" style="margin:0 0 6px">Masuk sebagai <b>Pemain</b>, <b>Host</b>, atau <b>Admin</b> lewat satu pintu ini.</p>
+    <p class="small" style="margin:0 0 6px">Masuk sebagai <b>Pemain</b> atau <b>Admin</b> lewat satu pintu ini.</p>
     <label for="loginUser">Username</label>
     <input id="loginUser" type="text" autocomplete="username" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="next" placeholder="Contoh: budi" oninput="this.value=this.value.toLowerCase().replace(/\s+/g,'')">
     <label for="loginPin">PIN (Angka)</label>
@@ -519,7 +519,7 @@ body.theme-clean .theme-pill.active-theme {
 <!-- KARTU BANTUAN WHATSAPP (SELALU TAMPIL) -->
 <div class="card">
   <b style="font-size:16px">📩 Bantuan & Laporan</b>
-  <p class="small" style="margin:6px 0 0">Lupa PIN, ingin daftar jadi Host, atau ada bug? Hubungi Admin via WhatsApp.</p>
+  <p class="small" style="margin:6px 0 0">Lupa PIN atau ada bug? Hubungi Admin via WhatsApp.</p>
   <button class="btn" onclick="bukaWA()" style="background:#25D366;color:#fff">📩 Hubungi Admin via WhatsApp</button>
 </div>
 </div>
@@ -696,7 +696,12 @@ function renderTampilanUser(user){
   let badge = document.getElementById('badgeRoleAktif');
   if(badge){ badge.style.display = 'none'; badge.textContent = ''; }
   let menuAdm = document.getElementById('menuRoleAdmin');
-  if(menuAdm) menuAdm.classList.add('hidden');
+  if(menuAdm){
+    // V159: kartu Panel Admin MUNCUL kalau role admin - ini satu-satunya jalan ke Panel Admin dari halaman 2.
+    // Badge role tetap disembunyikan (peran dipilih di dalam game 75).
+    if(user.role === 'admin') menuAdm.classList.remove('hidden');
+    else menuAdm.classList.add('hidden');
+  }
   cekBannerUndangan();
 }
 
@@ -732,10 +737,30 @@ function lanjutUndanganRoom(){
 }
 
 
-async function lupaPin(){
+
+var _landingTanyaResolve = null, _landingTanyaMode = 'tanya';
+function bukaModalTanyaLanding(judul, isi, pakaiInput, ph){
+  var j = document.getElementById('tanyaLandingJudul'); if(j) j.textContent = judul;
+  var i = document.getElementById('tanyaLandingIsi'); if(i) i.textContent = isi;
+  var inp = document.getElementById('tanyaLandingInput');
+  if(inp){ inp.style.display = pakaiInput ? 'block' : 'none'; inp.value = ''; inp.placeholder = ph || ''; if(pakaiInput) setTimeout(function(){ try{ inp.focus(); }catch(e){} }, 50); }
+  var m = document.getElementById('modalTanyaLanding'); if(m) m.classList.remove('hidden');
+}
+function tanyaLanding(teks){ return new Promise(function(res){ _landingTanyaResolve = res; _landingTanyaMode = 'tanya'; bukaModalTanyaLanding('Konfirmasi', teks, false, ''); }); }
+function inputLanding(teks, ph){ return new Promise(function(res){ _landingTanyaResolve = res; _landingTanyaMode = 'input'; bukaModalTanyaLanding('Isi Dulu', teks, true, ph || ''); }); }
+function jawabLanding(ya){
+  var m = document.getElementById('modalTanyaLanding'); if(m) m.classList.add('hidden');
+  var r = _landingTanyaResolve; _landingTanyaResolve = null; if(!r) return;
+  if(_landingTanyaMode === 'input'){
+    if(!ya){ r(null); return; }
+    var v = document.getElementById('tanyaLandingInput').value || ''; r(v);
+  } else r(!!ya);
+}
+
+  async function lupaPin(){
   let user = (document.getElementById('loginUser').value || '').trim().toLowerCase().replace(/\s+/g,'');
   if(!user){
-    user = prompt('Username kamu yang lupa PIN:');
+    user = await inputLanding('Username kamu yang lupa PIN:', 'Misal: kowel');
     if(!user) return;
     user = user.trim().toLowerCase().replace(/\s+/g,'');
     let lu = document.getElementById('loginUser'); if(lu) lu.value = user;
@@ -778,7 +803,7 @@ async function prosesLogin(){
         try{ let lama = await apiReq('GET', '/config/superhost.json'); if(lama && lama.pin) sh = {pin: lama.pin}; }catch(e){}
       }
       if(!sh || !sh.pin){
-        if(!confirm('Belum ada PIN Admin. Jadikan PIN "' + pin + '" sebagai PIN Admin baru?')) return;
+        if(!(await tanyaLanding('Belum ada PIN Admin. Jadikan PIN "' + pin + '" sebagai PIN Admin baru?'))) return;
         let hashedNew = await hashPin(pin);
         await apiReq('PUT', '/config/admin.json', {pin: hashedNew});
         sh = {pin: hashedNew};
@@ -856,6 +881,7 @@ async function prosesLogin(){
     }
 
     let role = (uData && uData.role) ? uData.role : (hData ? 'host' : 'player');
+    if(role === 'host') role = 'player'; // V160: login Host dihapus - semua masuk sebagai Pemain, peran Host dipilih di dalam game 75.
     let hashedPin = cekUserPin.needsUpgrade ? (await hashPin(pin)) : savedPin;
 
     // Migrasi otomatis akun lama ke format SHA-256 terpusat di /config/users
@@ -966,7 +992,7 @@ async function keluarAkun(){
   let u = null;
   try{ u = parent.getAuthUser(); }catch(e){}
   if(u && u.username){
-    if(!confirm('Keluar dari akun "' + u.username + '"?')) return;
+    if(!(await tanyaLanding('Keluar dari akun "' + u.username + '"?'))) return;
     try{ await apiReq('DELETE', '/config/userAktif/' + encodeURIComponent(u.username) + '.json'); }catch(e){}
     if(u.role === 'host'){
       try{ await apiReq('DELETE', '/config/hostAktif/' + encodeURIComponent(u.username) + '.json'); }catch(e){}
@@ -1055,6 +1081,7 @@ async function pulihkanSesiLanding(){
         return;
       }
       let latestRole = (ud && ud.role) ? ud.role : (hd ? 'host' : 'player');
+      if(latestRole === 'host') latestRole = 'player'; // V160: login Host dihapus.
       if(latestRole !== u.role){
         u.role = latestRole;
         parent.setAuthUser(u);
@@ -1224,11 +1251,10 @@ function tutupTerimaKasih(){
 function tampilSambutan(nama, role){
   var j = document.getElementById('sambJudul');
   var isi = document.getElementById('sambIsi');
-  var sapaan = (role === 'admin') ? 'Selamat Datang, Admin!' : (role === 'host' ? 'Selamat Datang, Host!' : 'Selamat Datang, ' + nama + '!');
+  var sapaan = (role === 'admin') ? 'Selamat Datang, Admin!' : 'Selamat Datang, ' + nama + '!';
   if(j) j.textContent = sapaan;
   if(isi){
     if(role === 'admin') isi.textContent = 'Kamu masuk sebagai Admin. Kelola akun, kunci, dan pantau permainan dari Panel Admin.';
-    else if(role === 'host') isi.textContent = 'Senang kamu kembali, ' + nama + '! Kamu bisa buat Room dan pimpin permainan Bingo 75 hari ini.';
     else isi.textContent = 'Senang kamu kembali, ' + nama + '! Pilih Main Bingo 75 atau Multi Player, dan semoga dapat BINGO hari ini.';
   }
   var m = document.getElementById('modalSambutan');
@@ -1243,4 +1269,16 @@ function tutupSambutan(){
 }
 </script>
 
+
+<div id="modalTanyaLanding" class="hidden" style="position:fixed;inset:0;background:rgba(0,0,0,.65);z-index:10000;display:flex;align-items:center;justify-content:center;padding:16px" onclick="if(event.target===this) jawabLanding(false)">
+  <div style="background:#101828;color:#fff;border-radius:18px;padding:22px;width:100%;max-width:380px;box-shadow:0 20px 60px rgba(0,0,0,.5);text-align:center">
+    <b style="font-size:18px" id="tanyaLandingJudul">Konfirmasi</b>
+    <p style="margin:8px 0 0;opacity:.9;white-space:pre-line" id="tanyaLandingIsi">-</p>
+    <input id="tanyaLandingInput" type="text" style="display:none;width:100%;padding:12px;font-size:15px;margin-top:12px;border-radius:10px;border:2px solid #333;background:#fff;color:#111" placeholder="" onkeydown="if(event.key==='Enter') jawabLanding(true)">
+    <div style="display:flex;gap:8px;margin-top:16px">
+      <button onclick="jawabLanding(false)" style="background:#475569;color:#fff;flex:1;padding:12px;font-size:15px;font-weight:800;border-radius:10px;border:0;cursor:pointer">Batal</button>
+      <button onclick="jawabLanding(true)" style="background:#16a34a;color:#fff;flex:1;padding:12px;font-size:15px;font-weight:800;border-radius:10px;border:0;cursor:pointer">Oke</button>
+    </div>
+  </div>
+</div>
 </body></html>

@@ -1,7 +1,7 @@
 <!DOCTYPE html><html lang="id"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><meta name="xms-versi" content="6-split"><title>XMS Bingo - V6 (Login Terpadu)</title><meta name="theme-color" content="#0a0f24"><link rel="manifest" href="./manifest.json"><style>html,body{margin:0;padding:0;height:100%;overflow:hidden;background:#0f172a}body{padding-bottom:52px;box-sizing:border-box}iframe{width:100%;height:100vh;height:100svh;border:0;display:block;background:#fff;content-visibility:auto;contain:strict}</style></head><body>
 <iframe id="frame-landing" title="XMS Bingo - Masuk &amp; Daftar" src="landing.html"></iframe>
 <iframe id="frame-bingo75" title="XMS Bingo 75" style="display:none" src="bingo75.html"></iframe>
-<iframe id="frame-multi" title="XMS Bingo Multi Player" style="display:none" src="multi.html"></iframe>
+<iframe id="frame-multi" title="XMS Bingo Multi Player" style="display:none" src="multi.html"></iframe> <iframe id="frame-admin" title="XMS Bingo - Panel Admin" style="display:none" src="admin.html"></iframe>
 
 <script>
 // Shared Device ID & Unified Auth Controller (Pemain, Host, Admin)
@@ -42,10 +42,10 @@ function clearAuthUser(){
   showView('landing', true);
 }
 
-var IDS={landing:'frame-landing',bingo75:'frame-bingo75',multi:'frame-multi'};
+var IDS={landing:'frame-landing',bingo75:'frame-bingo75',multi:'frame-multi',admin:'frame-admin'};
 function showView(nama,dorong){
   if(!IDS[nama]) nama='landing';
-  if((nama==='bingo75' || nama==='multi') && !getAuthUser()){
+  if((nama==='bingo75' || nama==='multi' || nama==='admin') && !getAuthUser()){
     nama = 'landing';
   }
   for(var k in IDS){
@@ -69,7 +69,12 @@ function showView(nama,dorong){
       if(fb && fb.contentWindow && typeof fb.contentWindow.syncAuthBingo75==='function'){
         fb.contentWindow.syncAuthBingo75();
       }
-    } else if(nama==='multi'){
+    } else if(nama==='admin'){
+       var fa = document.getElementById('frame-admin');
+       if(fa && fa.contentWindow && typeof fa.contentWindow.syncAuthAdmin==='function'){
+         fa.contentWindow.syncAuthAdmin();
+       }
+     } else if(nama==='multi'){
       var fm = document.getElementById('frame-multi');
       if(fm && fm.contentWindow && typeof fm.contentWindow.syncAuthMulti==='function'){
         fm.contentWindow.syncAuthMulti();
@@ -91,7 +96,7 @@ function syncAllThemes(t){
   }
 }
 
-function jalankanDiFrame(frameId, fnName, arg){
+function jalankanDiFrame(frameId, fnName){ var _args = Array.prototype.slice.call(arguments, 2);
   var coba = 0;
   var t = setInterval(function(){
     coba++;
@@ -99,7 +104,7 @@ function jalankanDiFrame(frameId, fnName, arg){
       var fr = document.getElementById(frameId);
       if(fr && fr.contentWindow && typeof fr.contentWindow[fnName] === 'function'){
         clearInterval(t);
-        fr.contentWindow[fnName](arg);
+        fr.contentWindow[fnName].apply(fr.contentWindow, _args);
         return;
       }
     }catch(e){}
@@ -107,12 +112,7 @@ function jalankanDiFrame(frameId, fnName, arg){
   }, 80);
 }
 
-function openAdminPanel(){
-  var u = getAuthUser();
-  if(!u || u.role!=='admin'){ showView('landing',true); return; }
-  showView('bingo75',true);
-  jalankanDiFrame('frame-bingo75', 'masukModeAdmin');
-}
+function openAdminPanel(){ var u = getAuthUser(); if(!u || u.role!=='admin'){ showView('landing',true); return; } showView('admin',true); jalankanDiFrame('frame-admin', 'masukModeAdmin'); }
 
 function openBingo75Home(){
   var u = getAuthUser();
@@ -306,12 +306,12 @@ var XMS_DB = 'https://gen-lang-client-0952182913-default-rtdb.asia-southeast1.fi
 async function xmsApi(method, path, body){ try{ var r=await fetch(XMS_DB+path,{method:method,headers:{'Content-Type':'application/json'},body:body!==undefined?JSON.stringify(body):undefined,cache:'no-store'}); if(!r.ok) throw new Error('HTTP '+r.status); var tx=await r.text(); try{ return JSON.parse(tx); }catch(e){ return tx; } }catch(e){ throw e; } }
 function xmsGetTemaGaya(){ try{ var v=localStorage.getItem('xms_tema_gaya'); if(v==='royal'||v==='arcade'||v==='clean') return v; if(localStorage.getItem('xms_tema')==='terang') return 'clean'; }catch(e){} return 'royal'; }
 function xmsSetTemaGaya(v){ try{ localStorage.setItem('xms_tema_gaya',v); }catch(e){} xmsSyncTemaAll(); }
-function xmsSyncTemaAll(){ try{ var tema=xmsGetTemaGaya(); ['frame-landing','frame-bingo75','frame-multi'].forEach(function(fid){ try{ var fr=document.getElementById(fid); if(fr&&fr.contentWindow&&typeof fr.contentWindow.terapkanTemaGaya==='function') fr.contentWindow.terapkanTemaGaya(tema); }catch(e){} }); }catch(e){} }
+function xmsSyncTemaAll(){ try{ var tema=xmsGetTemaGaya(); ['frame-landing','frame-bingo75','frame-multi','frame-admin'].forEach(function(fid){ try{ var fr=document.getElementById(fid); if(fr&&fr.contentWindow&&typeof fr.contentWindow.terapkanTemaGaya==='function') fr.contentWindow.terapkanTemaGaya(tema); }catch(e){} }); }catch(e){} }
 var xmsServerOffset=0;
 function xmsServerNow(){ return Date.now()+xmsServerOffset; }
 async function xmsSyncServerTime(){ try{ var off=await xmsApi('GET','/config.json?shallow=true'); if(typeof off==='number') xmsServerOffset=off; }catch(e){} }
 setTimeout(xmsSyncServerTime,500); setInterval(xmsSyncServerTime,30000);
-async function xmsCekOnline(){ try{ await xmsApi('GET','/config.json?shallow=true'); ['frame-landing','frame-bingo75','frame-multi'].forEach(function(fid){ try{ var fr=document.getElementById(fid); if(fr&&fr.contentWindow&&typeof fr.contentWindow.xmsTerimaStatusOnline==='function') fr.contentWindow.xmsTerimaStatusOnline(true); }catch(e){} }); return true; }catch(e){ return false; } }
+async function xmsCekOnline(){ try{ await xmsApi('GET','/config.json?shallow=true'); ['frame-landing','frame-bingo75','frame-multi','frame-admin'].forEach(function(fid){ try{ var fr=document.getElementById(fid); if(fr&&fr.contentWindow&&typeof fr.contentWindow.xmsTerimaStatusOnline==='function') fr.contentWindow.xmsTerimaStatusOnline(true); }catch(e){} }); return true; }catch(e){ return false; } }
 setInterval(function(){ if(!document.hidden) xmsCekOnline(); },30000);
 async function xmsCekUpdate(){ try{ var r=await fetch(location.pathname+'?cek='+Date.now(),{headers:{Range:'bytes=0-7999'}}); var teks=await r.text(); var m=teks.match(/xms-versi"\s*content="(\d+)"/); if(m) return parseInt(m[1],10); }catch(e){} return null; }
 </script>

@@ -1,0 +1,980 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>XMS Bingo - Panel Admin</title>
+<style>
+*{box-sizing:border-box}/* V6 Anti-Leg Login: pas keyboard kebuka (input fokus), pause animasi berat + cegah iOS zoom */ input,select,textarea{font-size:16px !important} body:has(input:not([readonly]):focus,textarea:not([readonly]):focus,select:focus) .salju-natal,body:has(input:not([readonly]):focus,textarea:not([readonly]):focus,select:focus) .salju-natal span,body:has(input:not([readonly]):focus,textarea:not([readonly]):focus,select:focus) .hero-bola span{animation-play-state:paused !important} body:has(input:not([readonly]):focus,textarea:not([readonly]):focus,select:focus) .confetti{animation-play-state:paused !important} #popupPinHost{background:rgba(0,0,0,.6) !important;backdrop-filter:none} body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial;background:radial-gradient(ellipse at 50% 0%, #1E2A5A 0%, #0F1B3D 60%);color:#E8ECFF;padding:16px;touch-action:pan-y /* V133: kunci zoom - boleh scroll, tidak bisa zoom in/out */}
+/* V152: Mode Terang - buat main di luar / bawah matahari (layar gelap silau + susah dibaca). Per-HP (disimpan di localStorage). */
+body.tema-terang{background:linear-gradient(180deg,#E8EEF7 0%,#CBD5E1 100%);color:#111}
+body.tema-terang .card{box-shadow:0 2px 10px rgba(0,0,0,.12)}
+body.tema-terang .hero-bola span{box-shadow:0 2px 6px rgba(0,0,0,.2)}
+h1{font-size:28px;margin:6px 0 2px}.sub{color:#333;font-size:15px;margin-bottom:14px}
+.card{background:#fff;color:#1a1a1a;border:2px solid #222;border-radius:16px;padding:16px;margin-bottom:12px}.card input,.card select,.card textarea{color:#1a1a1a}input::placeholder,textarea::placeholder{color:#444;opacity:1}
+button{width:100%;padding:14px;border-radius:12px;border:2px solid #111;font-weight:800;font-size:16px;cursor:pointer;margin-top:8px}
+.btn-host{background:#7c2d12;color:#fff}.btn-player{background:#fff;color:#111}
+input{width:100%;padding:12px;border-radius:10px;border:2px solid #333;font-size:16px;margin-top:6px}
+input,select,textarea{font-size:16px !important} /* V132: jangan paksa zoom - semua input minimal 16px, di bawah itu iOS maksa nge-zoom pas diklik */
+.big{width:160px;height:160px;margin:12px auto;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:48px;font-weight:900;color:#fff;line-height:1;background:radial-gradient(circle at 35% 30%, #FF8A8A, #D32F2F 55%, #8E0000);box-shadow:0 0 40px rgba(255,60,60,.55), 0 10px 24px rgba(0,0,0,.5), inset 0 -8px 16px rgba(0,0,0,.35)}.status{font-weight:800;padding:8px;border-radius:8px;background:#dcfce7;color:#111;display:inline-block}
+#statusHome,#statusHost,#statusPlayer{position:fixed;top:6px;left:8px;z-index:999999;max-width:65vw} /* V130: pil status mengambang seperti badge VERSI - tetap kelihatan pas scroll */
+*{ -webkit-tap-highlight-color:transparent !important; } /* V134: tidak ada reaksi (kedip abu-abu) pas tap - tombol yang tidak bisa diklik diam saja, biar rapi */
+button:disabled{opacity:.7;cursor:not-allowed} /* V134: tombol disabled jelas redup + kursor dilarang */
+*{ -webkit-user-select:none !important; user-select:none !important; -webkit-touch-callout:none !important; } /* V135: teks tidak bisa di-select - biar tap kata tidak munculin popup cari Google (Touch to Search) */
+input,textarea,select{ -webkit-user-select:text !important; user-select:text !important; -webkit-touch-callout:default !important; } /* V135: input tetap bisa diketik + di-select isinya */
+.grid{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-top:10px}
+/* V154: header B-I-N-G-O di atas tiap papan bingo - sejajar dengan kolom angka */
+.bingo-header{margin-top:10px;margin-bottom:6px}
+.bingo-header + .grid{margin-top:0}
+.bingo-h{border:2px solid #111;border-radius:10px;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:18px;color:#fff;padding:6px 0}
+.bingo-h.b-B{background:radial-gradient(circle at 35% 30%, #FF8A8A, #D32F2F 60%)}
+.bingo-h.b-I{background:radial-gradient(circle at 35% 30%, #FFB066, #F97316 60%);color:#111}
+.bingo-h.b-N{background:radial-gradient(circle at 35% 30%, #FDE68A, #EAB308 60%);color:#111}
+.bingo-h.b-G{background:radial-gradient(circle at 35% 30%, #86EFAC, #22C55E 60%);color:#111}
+.bingo-h.b-O{background:radial-gradient(circle at 35% 30%, #93C5FD, #3B82F6 60%)}
+.cell{aspect-ratio:1;border:2px solid #111;border-radius:10px;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:18px;background:#fff}
+.cell.mark{background:#16a34a;color:#fff}.cell.free{background:#f59e0b;color:#111}
+.cell{pointer-events:none !important;cursor:default !important;user-select:none !important;-webkit-user-select:none !important;-webkit-tap-highlight-color:transparent !important}
+.grid{pointer-events:none !important}
+.kartu-kosong{border:2px dashed #999;border-radius:12px;padding:22px 12px;text-align:center;color:#555;font-weight:700;background:#fff}
+.hist{display:flex;flex-wrap:wrap;gap:6px}.hist .pill{width:auto;min-width:42px;height:32px;padding:0 6px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;color:#fff;box-shadow:0 2px 6px rgba(0,0,0,.35), inset 0 -3px 5px rgba(0,0,0,.25)}.hist .pill.b-B{background:radial-gradient(circle at 35% 30%, #FF8A8A, #D32F2F 60%)}.hist .pill.b-I{background:radial-gradient(circle at 35% 30%, #FFB066, #F97316 60%);color:#111}.hist .pill.b-N{background:radial-gradient(circle at 35% 30%, #FDE68A, #EAB308 60%);color:#111}.hist .pill.b-G{background:radial-gradient(circle at 35% 30%, #86EFAC, #22C55E 60%);color:#111}.hist .pill.b-O{background:radial-gradient(circle at 35% 30%, #93C5FD, #3B82F6 60%)}.pill{background:#111;color:#fff;padding:6px 10px;border-radius:999px;font-weight:700}
+.hidden{display:none}.small{font-size:14px;color:#000}.linkbox{word-break:break-all;background:#f3f4f6;padding:10px;border-radius:10px;font-size:13px}
+
+/* V20: kartu tambahan sejajar, bukan bersarang - padding tidak dobel */
+#daftarKartuSaya{ width:100% !important; margin:0 !important; padding:0 !important; }
+#daftarKartuSaya .card{ width:100% !important; max-width:460px !important; margin:10px auto !important; padding:16px !important; box-sizing:border-box !important; }
+/* V19: semua papan kartu ukurannya SAMA persis, warna tidak ditimpa */
+.grid{ display:grid !important; grid-template-columns:repeat(5,1fr) !important; gap:6px !important; width:100% !important; max-width:420px !important; margin:10px auto 0 auto !important; }
+.cell{ pointer-events:none !important; cursor:default !important; user-select:none !important; -webkit-user-select:none !important; -webkit-tap-highlight-color:transparent !important; aspect-ratio:1/1 !important; min-height:0 !important; height:auto !important; display:flex !important; align-items:center !important; justify-content:center !important; font-size:19px !important; font-weight:800 !important; border:2px solid #111 !important; border-radius:10px !important; box-sizing:border-box !important; }
+.cell.mark{ background:#16a34a !important; color:#fff !important; }
+.cell.free{ background:#f59e0b !important; color:#111 !important; }
+.cell.free.mark{background:#f59e0b !important;border-color:#b45309 !important;color:#111 !important} /* bintang FREE tetap oranye */
+.card{ box-sizing:border-box !important; width:100% !important; max-width:460px !important; margin:10px auto !important; padding:16px !important; }
+@keyframes bingoPelangi{ from{ filter:brightness(1) saturate(1.5); transform:scale(1);} to{ filter:brightness(1.3) saturate(2.2) hue-rotate(45deg); transform:scale(1.04);} }
+.grid.bingo-menang{ box-shadow:0 0 18px rgba(250,204,21,.9); border-radius:14px; }
+.grid.bingo-menang .cell.bingo-line{ animation:bingoPelangi 0.9s ease-in-out infinite alternate !important; box-shadow:0 0 0 3px #fff inset, 0 0 16px #facc15 !important; }
+#host.fokus-spin .sembunyi-fokus{ display:none !important; } /* V94: Mode Fokus SPIN */
+#player.fokus-spin .sembunyi-fokus-pemain{ display:none !important; } /* V114: Mode Fokus Pemain */
+.kartu{contain:content} .cell{contain:content} .angka-rolling{ animation:angkaGoyang .25s ease-in-out infinite alternate; color:#f59e0b !important; will-change:transform; transform:translateZ(0); }
+@keyframes jatuhConfetti{ 0%{transform:translateY(-30px) rotate(0deg);opacity:1} 100%{transform:translateY(600px) rotate(360deg);opacity:0} }
+.confetti{position:absolute;top:0;font-size:30px;animation:jatuhConfetti 2.5s ease-in infinite;pointer-events:none} /* V166: kartu pakai <table> asli - aturan untuk sel tabel (garis menang tetap animasi pelangi) */
+table.tabel-kartu{width:100%;border-collapse:separate;border-spacing:6px;margin-top:10px}
+table.tabel-kartu.bingo-menang{box-shadow:0 0 18px rgba(250,204,21,.9);border-radius:14px}
+table.tabel-kartu .sel-kartu.bingo-line{animation:bingoPelangi 0.9s ease-in-out infinite alternate !important;box-shadow:0 0 0 3px #fff inset,0 0 16px #facc15 !important}
+/* V98: angka muter dulu sebelum keluar */
+@keyframes angkaGoyang{ from{ transform:scale(1) translateZ(0); } to{ transform:scale(1.08) translateZ(0); } }
+/* V110: POP-UP tampilan awal - Login Host & Gabung jadi modal di atas halaman, bisa ditutup & dibuka lagi */
+.modal-awal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:99990;overflow-y:auto;padding:24px 12px}#popupInfo,#popupTanya,#popupWA,#popupBingo,#modalProfilHost{color:#111}
+.modal-awal .modal-box{background:#fff;color:#111;border:2px solid #111;border-radius:16px;padding:16px;max-width:420px;margin:6vh auto}
+/* V113: Halaman pertama biar menarik - bola BINGO loncat + contoh kartu + cara main */
+.hero-bola{display:flex;justify-content:center;gap:8px;margin:8px 0 4px}
+.hero-bola span{width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:18px;color:#fff;border:2px solid #111;animation:bolaLoncat 1.6s ease-in-out infinite; will-change:transform; transform:translateZ(0)}
+.hero-bola span:nth-child(1){background:#dc2626;animation-delay:0s}
+.hero-bola span:nth-child(2){background:#16a34a;animation-delay:.15s}
+.hero-bola span:nth-child(3){background:#ca8a04;animation-delay:.3s}
+.hero-bola span:nth-child(4){background:#dc2626;animation-delay:.45s}
+.hero-bola span:nth-child(5){background:#16a34a;animation-delay:.6s}
+@keyframes bolaLoncat{0%,100%{transform:translateY(0) translateZ(0)}50%{transform:translateY(-10px) translateZ(0)}}
+.contoh-bingo{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;margin-top:8px;text-align:center;font-weight:800}
+.contoh-bingo .h{background:#111;color:#fff;border-radius:8px;padding:6px 0}
+.contoh-bingo .c{background:#f5f5f5;border:1px solid #ccc;border-radius:8px;padding:8px 0}
+.contoh-bingo .c.kena{background:#facc15;border-color:#a16207}
+.contoh-bingo .c.free{background:#f59e0b;color:#111}
+.wrap{max-width:480px;margin:0 auto}
+.salju-natal{position:fixed;inset:0;pointer-events:none;z-index:999998;overflow:hidden}.salju-natal span{position:absolute;top:-30px;opacity:.55;animation:saljuJatuh linear infinite; will-change:transform}@keyframes saljuJatuh{to{transform:translateY(105vh) rotate(360deg)}}
+body{padding-bottom:70px}
+
+/* ==================== 3-THEME VISUAL SYSTEM (ROYAL / ARCADE / CLEAN) ==================== */
+:root, body.theme-royal {
+  --bg-page: radial-gradient(circle at 50% 0%, #172042 0%, #0a0f24 55%, #050814 100%);
+  --text-main: #ffffff;
+  --text-muted: #e2e8f0;
+  --title-grad: linear-gradient(135deg, #fef08a 0%, #fbbf24 55%, #ffffff 100%);
+  --title-shadow: 0 3px 14px rgba(245, 158, 11, 0.45);
+  --card-bg: rgba(15, 23, 48, 0.97);
+  --card-border: 1.5px solid rgba(251, 191, 36, 0.48);
+  --card-shadow: 0 12px 32px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+  --modal-bg: #111936;
+  --input-bg: #090e21;
+  --input-ro-bg: #172042;
+  --input-border: rgba(251, 191, 36, 0.55);
+  --placeholder-color: #cbd5e1;
+  --accent: #fde047;
+  --ok-text: #4ade80;
+  --warn-text: #fde047;
+  --danger-text: #fca5a5;
+  --box-warn-bg: rgba(161, 98, 7, 0.28);
+  --box-warn-border: #facc15;
+  --box-danger-bg: rgba(153, 27, 27, 0.32);
+  --box-danger-border: #f87171;
+  --btn-sec-bg: #1e293b;
+  --btn-sec-text: #ffffff;
+  --btn-dis-bg: #334155;
+  --btn-dis-text: #e2e8f0;
+  --tile-bg: #1e293b;
+  --tile-text: #ffffff;
+  --tile-border: rgba(251, 191, 36, 0.42);
+  --linkbox-bg: #090e21;
+  --particle-opacity: 0.45;
+}
+
+body.theme-arcade {
+  --bg-page: radial-gradient(circle at 20% 0%, #4c1d95 0%, #2e1065 48%, #170f38 100%);
+  --text-main: #ffffff;
+  --text-muted: #f3e8ff;
+  --title-grad: linear-gradient(135deg, #67e8f9 0%, #f9a8d4 50%, #fef08a 100%);
+  --title-shadow: 0 3px 16px rgba(244, 114, 182, 0.55);
+  --card-bg: rgba(34, 21, 77, 0.97);
+  --card-border: 1.5px solid rgba(196, 181, 253, 0.58);
+  --card-shadow: 0 12px 32px rgba(15, 7, 45, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.16);
+  --modal-bg: #22154d;
+  --input-bg: #140b33;
+  --input-ro-bg: #2e1d6b;
+  --input-border: rgba(56, 189, 248, 0.6);
+  --placeholder-color: #c4b5fd;
+  --accent: #67e8f9;
+  --ok-text: #4ade80;
+  --warn-text: #fde047;
+  --danger-text: #fda4af;
+  --box-warn-bg: rgba(180, 83, 9, 0.30);
+  --box-warn-border: #fde047;
+  --box-danger-bg: rgba(159, 18, 57, 0.35);
+  --box-danger-border: #fb7185;
+  --btn-sec-bg: #312e81;
+  --btn-sec-text: #ffffff;
+  --btn-dis-bg: #3b2d71;
+  --btn-dis-text: #e9d5ff;
+  --tile-bg: #312e81;
+  --tile-text: #ffffff;
+  --tile-border: rgba(196, 181, 253, 0.52);
+  --linkbox-bg: #140b33;
+  --particle-opacity: 0.55;
+}
+
+body.theme-clean {
+  --bg-page: linear-gradient(180deg, #f1f5f9 0%, #e2e8f0 100%);
+  --text-main: #090d16;
+  --text-muted: #1e293b;
+  --title-grad: linear-gradient(135deg, #090d16 0%, #1e3a8a 100%);
+  --title-shadow: 0 2px 8px rgba(15, 23, 42, 0.10);
+  --card-bg: #ffffff;
+  --card-border: 1.5px solid #cbd5e1;
+  --card-shadow: 0 10px 28px rgba(15, 23, 42, 0.09), 0 2px 6px rgba(15, 23, 42, 0.05);
+  --modal-bg: #ffffff;
+  --input-bg: #f8fafc;
+  --input-ro-bg: #e0e7ff;
+  --input-border: #94a3b8;
+  --placeholder-color: #475569;
+  --accent: #1d4ed8;
+  --ok-text: #15803d;
+  --warn-text: #92400e;
+  --danger-text: #b91c1c;
+  --box-warn-bg: #fef9c3;
+  --box-warn-border: #ca8a04;
+  --box-danger-bg: #fee2e2;
+  --box-danger-border: #dc2626;
+  --btn-sec-bg: #e2e8f0;
+  --btn-sec-text: #0f172a;
+  --btn-dis-bg: #cbd5e1;
+  --btn-dis-text: #1e293b;
+  --tile-bg: #f8fafc;
+  --tile-text: #090d16;
+  --tile-border: #94a3b8;
+  --linkbox-bg: #f1f5f9;
+  --particle-opacity: 0.22;
+}
+
+body {
+  background: var(--bg-page) !important;
+  color: var(--text-main) !important;
+  transition: background 0.35s ease, color 0.25s ease;
+}
+
+h1, .judul-utama {
+  background: var(--title-grad);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  filter: drop-shadow(var(--title-shadow));
+  letter-spacing: -0.5px;
+  font-weight: 900 !important;
+}
+
+.sub-utama {
+  color: var(--text-main) !important;
+  opacity: 0.95;
+}
+
+.card {
+  background: var(--card-bg) !important;
+  color: var(--text-main) !important;
+  border: var(--card-border) !important;
+  border-radius: 20px !important;
+  box-shadow: var(--card-shadow) !important;
+  transition: background 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
+}
+
+.card b, .card h2, .card h3, .card label, .card span:not(.badge):not(.pill):not(.status) {
+  color: inherit;
+}
+
+.small {
+  color: var(--text-muted) !important;
+  font-weight: 500;
+}
+
+.linkbox {
+  background: var(--linkbox-bg) !important;
+  color: var(--accent) !important;
+  border: 1.5px solid var(--input-border) !important;
+  font-weight: 900;
+}
+
+input, select, textarea {
+  background: var(--input-bg) !important;
+  color: var(--text-main) !important;
+  border: 1.5px solid var(--input-border) !important;
+  border-radius: 12px !important;
+  outline: none;
+  font-weight: 600;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+input:focus, select:focus, textarea:focus {
+  border-color: var(--accent) !important;
+  box-shadow: 0 0 0 3px rgba(251, 191, 36, 0.25);
+}
+input[readonly] {
+  background: var(--input-ro-bg) !important;
+  color: var(--accent) !important;
+  font-weight: 800 !important;
+}
+input::placeholder, textarea::placeholder {
+  color: var(--placeholder-color) !important;
+  opacity: 1 !important;
+}
+
+/* Status Pills (Always High Contrast) */
+.status, #badgeOnlineMengambang {
+  color: #090d16 !important;
+  font-weight: 900 !important;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3) !important;
+}
+
+/* Tactile 3D Game Buttons */
+button, .btn {
+  border: 0 !important;
+  border-radius: 14px !important;
+  box-shadow: 0 4px 0 rgba(0, 0, 0, 0.35), 0 6px 16px rgba(0, 0, 0, 0.22) !important;
+  transition: transform 0.12s ease, box-shadow 0.12s ease, filter 0.15s ease !important;
+  letter-spacing: 0.2px;
+}
+button:disabled {
+  opacity: 1 !important;
+  background: var(--btn-dis-bg) !important;
+  color: var(--btn-dis-text) !important;
+  box-shadow: none !important;
+  cursor: not-allowed;
+}
+button:active:not(:disabled), .btn:active {
+  transform: translateY(2px) !important;
+  box-shadow: 0 2px 0 rgba(0, 0, 0, 0.35), 0 3px 8px rgba(0, 0, 0, 0.2) !important;
+}
+.btn-host {
+  background: linear-gradient(135deg, #ea580c 0%, #9a3412 100%) !important;
+  color: #ffffff !important;
+}
+.btn-player {
+  background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%) !important;
+  color: #ffffff !important;
+}
+.btn-sec {
+  background: var(--btn-sec-bg) !important;
+  color: var(--btn-sec-text) !important;
+}
+
+/* Tab Buttons in Landing */
+.tab-btn {
+  background: var(--btn-sec-bg) !important;
+  color: var(--btn-sec-text) !important;
+  box-shadow: none !important;
+  border: 1.5px solid var(--input-border) !important;
+}
+.tab-btn.active {
+  background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%) !important;
+  color: #090d16 !important;
+  border-color: #fef08a !important;
+}
+body.theme-arcade .tab-btn.active {
+  background: linear-gradient(135deg, #06b6d4 0%, #7c3aed 100%) !important;
+  color: #ffffff !important;
+  border-color: #67e8f9 !important;
+}
+body.theme-clean .tab-btn.active {
+  background: #0f172a !important;
+  color: #ffffff !important;
+  border-color: #0f172a !important;
+}
+
+/* Hero BINGO Balls */
+.hero-bola span {
+  border: 2px solid rgba(255, 255, 255, 0.45) !important;
+  box-shadow: 0 6px 14px rgba(0, 0, 0, 0.35), inset 0 -4px 8px rgba(0, 0, 0, 0.3) !important;
+  color: #ffffff !important;
+}
+
+/* Bingo Grid & Table Tiles */
+.cell, table.tabel-kartu td.sel-kartu {
+  background: var(--tile-bg) !important;
+  color: var(--tile-text) !important;
+  border: 1.5px solid var(--tile-border) !important;
+  border-radius: 12px !important;
+  font-variant-numeric: tabular-nums;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.18);
+  transition: transform 0.2s ease, background 0.25s ease;
+}
+.cell.mark, table.tabel-kartu td.sel-kartu.mark {
+  background: linear-gradient(135deg, #22c55e 0%, #15803d 100%) !important;
+  color: #ffffff !important;
+  border-color: #86efac !important;
+  box-shadow: 0 0 12px rgba(34, 197, 94, 0.45) !important;
+}
+.cell.free, .cell.free.mark, table.tabel-kartu td.sel-kartu.free {
+  background: linear-gradient(135deg, #fbbf24 0%, #d97706 100%) !important;
+  color: #ffffff !important;
+  border-color: #fde68a !important;
+  box-shadow: 0 0 12px rgba(245, 158, 11, 0.45) !important;
+}
+.kartu-kosong {
+  background: var(--input-bg) !important;
+  color: var(--text-muted) !important;
+  border: 2px dashed var(--input-border) !important;
+}
+
+/* Modals & Popups */
+.modal-awal .modal-box,
+#popupInfo > div,
+#popupTanya > div,
+#popupWA > div,
+#popupBingo > div,
+#modalProfilHost > div,
+#modalQRBesar > div {
+  background: var(--modal-bg) !important;
+  color: var(--text-main) !important;
+  border: var(--card-border) !important;
+  border-radius: 22px !important;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.72) !important;
+}
+#modalProfilHost > div > div:first-child {
+  background: var(--modal-bg) !important;
+  border-bottom-color: var(--input-border) !important;
+}
+#popupInfo h3, #popupTanya h3, #popupWA h3, #popupBingo h2 {
+  color: var(--text-main) !important;
+}
+#popupInfo p, #popupTanya p, #popupWA p, #popupBingo p {
+  color: var(--text-muted) !important;
+}
+
+/* Special Role & Winner Cards in Dark Themes */
+body:not(.theme-clean) #menuRoleAdmin {
+  background: linear-gradient(135deg, rgba(109, 40, 217, 0.45), rgba(76, 29, 149, 0.72)) !important;
+  border-color: #a855f7 !important;
+}
+body:not(.theme-clean) #menuRoleAdmin b { color: #f3e8ff !important; }
+body:not(.theme-clean) #menuRoleHost {
+  background: linear-gradient(135deg, rgba(180, 83, 9, 0.45), rgba(124, 45, 18, 0.72)) !important;
+  border-color: #f59e0b !important;
+}
+body:not(.theme-clean) #menuRoleHost b { color: #fef08a !important; }
+
+#pemenangHost, #pemenangPlayer {
+  background: linear-gradient(135deg, #fef08a 0%, #facc15 100%) !important;
+  color: #090d16 !important;
+  border: 2px solid #eab308 !important;
+}
+#pemenangHost *, #pemenangPlayer * {
+  color: #090d16 !important;
+}
+
+#bannerPemenang {
+  background: linear-gradient(135deg, #16a34a 0%, #15803d 100%) !important;
+  color: #ffffff !important;
+}
+#bannerPemenang b, #bannerPemenang p {
+  color: #ffffff !important;
+}
+#bannerPemenang button {
+  background: #ffffff !important;
+  color: #090d16 !important;
+}
+
+/* Dynamic Lists inside Host & Admin */
+#daftarPemain > div, #daftarAdmin > div {
+  background: var(--input-bg) !important;
+  border: 1.5px solid var(--input-border) !important;
+  color: var(--text-main) !important;
+}
+#daftarAdmin [id^="editAdmin-"] {
+  background: var(--card-bg) !important;
+  border: 1px solid var(--input-border) !important;
+}
+
+/* Ambient Particles */
+.salju-natal span {
+  opacity: var(--particle-opacity) !important;
+}
+
+/* Theme Quick Pill Bar on Landing */
+.theme-bar {
+  display: flex;
+  justify-content: center;
+  gap: 6px;
+  margin: 10px 0 4px;
+  flex-wrap: wrap;
+}
+.theme-pill {
+  width: auto !important;
+  margin: 0 !important;
+  padding: 7px 12px !important;
+  font-size: 12px !important;
+  font-weight: 800 !important;
+  border-radius: 999px !important;
+  background: var(--card-bg) !important;
+  color: var(--text-main) !important;
+  border: var(--card-border) !important;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.25) !important;
+}
+.theme-pill.active-theme {
+  background: linear-gradient(135deg, #fbbf24 0%, #d97706 100%) !important;
+  color: #090d16 !important;
+  border-color: #fef08a !important;
+  transform: scale(1.04);
+}
+body.theme-arcade .theme-pill.active-theme {
+  background: linear-gradient(135deg, #06b6d4 0%, #7c3aed 100%) !important;
+  color: #ffffff !important;
+}
+body.theme-clean .theme-pill.active-theme {
+  background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%) !important;
+  color: #ffffff !important;
+}
+
+body{max-width:900px;margin:0 auto;padding:12px 12px 40px}
+#headerAdmin{position:sticky;top:0;z-index:50;background:#fff;border:2px solid #111;border-radius:14px;padding:10px 12px;display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:12px}
+</style></head>
+<body>
+<div id="headerAdmin"><b style="font-size:17px">👑 PANEL ADMIN</b><span class="small">Login sebagai: <b id="namaAdminLogin">-</b></span><button onclick="keluarAdmin()" style="background:#111;color:#fff;padding:8px 14px;font-size:13px;width:auto;margin:0">🏠 Kembali</button></div>
+<div id="isiAdminDitolak" style="display:none" class="card"><b>⛔ Akses ditolak.</b><p class="small">Halaman ini hanya untuk Admin. Login dulu sebagai Admin.</p><button onclick="try{ parent.switchView('landing'); }catch(e){}" style="background:#111;color:#fff">🔑 Ke Halaman Login</button></div>
+<div id="kontenAdmin">
+<div id="admin" >
+<span class="status" id="statusAdmin">Terhubung ✓ Admin</span>
+<div class="card"><div style="display:flex;justify-content:space-between;align-items:center"><b>👑 ADMIN</b><button id="btnAdminPin" onclick="toggleAdminPin()" style="background:#111;color:#fff;padding:8px 12px;font-size:13px;width:auto">▲ Minimize</button></div><div id="isiAdminPin" style="margin-top:10px"><p class="small">Mengatur Host Unlimited. Yang online kelihatan 🟢 + kode room-nya. Kalau ada Host yang menyalahgunakan, Admin berhak ambil alih / lepas paksa.</p><p class="small">PIN Admin lama:</p><input id="pinAdminLama" type="tel" inputmode="numeric" pattern="[0-9]*" oninput="this.value=this.value.replace(/[^0-9]/g,'')" placeholder="PIN Admin lama" style="width:100%;padding:10px;font-size:16px"><p class="small">PIN Admin baru:</p><input id="pinAdminBaru" type="tel" inputmode="numeric" pattern="[0-9]*" oninput="this.value=this.value.replace(/[^0-9]/g,'')" placeholder="PIN Admin baru, min 4 angka" style="width:100%;padding:10px;font-size:16px;margin-top:6px"><button onclick="simpanPinAdmin()" style="background:#7c3aed;color:#fff;margin-top:6px">Simpan PIN Admin</button></div></div>
+<div class="card"><b>🔑 Permintaan Reset PIN (Lupa PIN)</b><p class="small">Pemain yang pencet "Lupa PIN?" muncul di sini. Admin pencet "Reset jadi 1234", lalu kasih tahu pemainnya lewat WA biar dia login pakai PIN 1234, terus suruh dia Ganti PIN sendiri.</p><div id="daftarResetPin" class="small">Memuat...</div></div> <div class="card"><b>📊 Statistik Akun & Room</b><p class="small" id="statAdmin">Memuat...</p></div>
+<div class="card"><b>🔍 Cari & Filter Akun</b><input id="cariHostAdmin" type="text" placeholder="Cari username..." oninput="window._cariHost=this.value; refreshAdmin()" style="width:100%;padding:10px;font-size:15px"><div style="display:flex;gap:6px;margin-top:8px;flex-wrap:wrap"><button onclick="setFilterAdmin('all',this)" style="background:#111;color:#fff;padding:8px 12px;font-size:13px;width:auto">Semua</button><button onclick="setFilterAdmin('host',this)" style="background:#7c2d12;color:#fff;padding:8px 12px;font-size:13px;width:auto">🎙️ Host</button><button onclick="setFilterAdmin('player',this)" style="background:#2563eb;color:#fff;padding:8px 12px;font-size:13px;width:auto">👤 Pemain</button><button onclick="setFilterAdmin('online',this)" style="background:#15803d;color:#fff;padding:8px 12px;font-size:13px;width:auto">🟢 Online</button><button onclick="setFilterAdmin('nyangkut',this)" style="background:#b45309;color:#fff;padding:8px 12px;font-size:13px;width:auto">🟡 Kunci Nyangkut</button><button onclick="setFilterAdmin('nonaktif',this)" style="background:#b00;color:#fff;padding:8px 12px;font-size:13px;width:auto">⛔ Nonaktif</button></div><label class="small">Urutkan:</label><select id="urutHostAdmin" onchange="window._urutHost=this.value; refreshAdmin()" style="width:100%;padding:10px;font-size:15px"><option value="nama">Nama A-Z</option><option value="online">Online duluan</option><option value="role">Host duluan</option></select><div style="display:flex;gap:6px;margin-top:8px;flex-wrap:wrap"><button onclick="minimizeSemuaHost(true)" style="background:#111;color:#fff;padding:8px 12px;font-size:13px;width:auto">📂 Minimize Semua</button><button onclick="minimizeSemuaHost(false)" style="background:#111;color:#fff;padding:8px 12px;font-size:13px;width:auto">📂 Buka Semua</button></div></div>
+<div class="card"><b>📣 Broadcast ke Semua Room</b><p class="small">1 pesan muncul & dibacakan di semua Room yang lagi jalan.</p><input id="pesanBroadcast" type="text" placeholder="Misal: Game istirahat 10 menit ya" style="width:100%;padding:10px;font-size:15px"><button onclick="kirimBroadcast()" style="background:#7c3aed;color:#fff;margin-top:8px">📣 Kirim Broadcast</button><p class="small" id="infoBroadcast"></p></div>
+<div class="card"><b>📜 Log Aktivitas Admin</b><div id="logAdmin" class="small">Belum ada log.</div><button onclick="hapusLogAdmin()" style="background:#111;color:#fff;padding:8px 12px;font-size:13px;width:auto;margin-top:6px">🗑️ Hapus Log</button></div>
+<div class="card"><b>📋 Daftar Semua Akun (Host & Pemain)</b><p class="small" id="infoAdmin">Memuat...</p><div id="daftarAdmin"></div></div>
+<div style="text-align:left"><button onclick="keluarAdmin()" style="background:#111;color:#fff;padding:10px 14px;font-size:14px;width:auto">🏠 Kembali ke Beranda</button></div>
+</div>
+</div>
+<div id="popupInfo" style="position:fixed;inset:0;background:rgba(0,0,0,0.7);z-index:1000001;display:none;align-items:center;justify-content:center;padding:20px"><div style="background:#fff;border-radius:16px;padding:20px;max-width:360px;width:100%;text-align:center"><h3 style="margin:0 0 8px">ℹ️ Info</h3><p id="teksPopupInfo" style="margin:0 0 14px;color:#333;white-space:pre-line"></p><button onclick="tutupPopupInfo()" style="background:#111;color:#fff">Oke</button></div></div>
+<div id="popupTanya" style="position:fixed;inset:0;background:rgba(0,0,0,0.7);z-index:1000001;display:none;align-items:center;justify-content:center;padding:20px"><div style="background:#fff;border-radius:16px;padding:20px;max-width:360px;width:100%;text-align:center"><h3 style="margin:0 0 8px">❓ Konfirmasi</h3><p id="teksPopupTanya" style="margin:0 0 14px;color:#111;white-space:pre-line"></p><div style="display:flex;gap:10px"><button onclick="jawabTanya(false)" style="background:#333;color:#fff;flex:1">Batal</button><button onclick="jawabTanya(true)" style="background:#b00;color:#fff;flex:1">Ya</button></div></div></div>
+<div id="popupWA" style="position:fixed;inset:0;background:rgba(0,0,0,0.7);z-index:1000001;display:none;align-items:center;justify-content:center;padding:20px"><div style="background:#fff;border-radius:16px;padding:20px;max-width:360px;width:100%;text-align:center"><h3 style="margin:0 0 8px">⚠️ Login Gagal</h3><p id="teksPopupWA" style="margin:0 0 14px;color:#333"></p><a href="https://wa.me/qr/VKA34QOB5H62G1" target="_blank" rel="noopener" style="display:block;background:#25D366;color:#fff;padding:12px;border-radius:12px;font-weight:800;text-decoration:none">📲 Hubungi Admin via WhatsApp</a><button onclick="tutupPopupWA()" style="background:#111;color:#fff;margin-top:10px">Tutup</button></div></div>
+<script>
+const DB = "https://gen-lang-client-0952182913-default-rtdb.asia-southeast1.firebasedatabase.app";
+let deviceId = (function(){ try{ if(parent && typeof parent.getDeviceId==='function') return parent.getDeviceId(); }catch(e){} return localStorage.getItem('xms_device_id'); })();
+
+async function api(method, path, body){ try{ if(parent && typeof parent.xmsApi==='function') return await parent.xmsApi(method, path, body); }catch(e){}
+  // Coba fetch dulu, kalau gagal coba XHR
+  try{
+    let r = await fetch(DB + path, {method: method, headers:{'Content-Type':'application/json'}, body: body?JSON.stringify(body):undefined});
+    if(!r.ok) throw new Error('fetch HTTP '+r.status);
+    let t = await r.text(); try{ return JSON.parse(t); }catch(e){ return t; }
+  }catch(e1){
+
+    return new Promise((resolve, reject)=>{
+      let x = new XMLHttpRequest();
+      x.open(method, DB + path, true);
+      x.setRequestHeader('Content-Type','application/json');
+      x.timeout = 8000;
+      x.onload = ()=>{ if(x.status>=200 && x.status<300){ try{ resolve(JSON.parse(x.responseText)); }catch(e){ resolve(x.responseText); } } else reject(new Error('XHR HTTP '+x.status)); };
+      x.onerror = ()=> reject(new Error('XHR network error'));
+      x.ontimeout = ()=> reject(new Error('XHR timeout 8 detik'));
+      x.send(body?JSON.stringify(body):null);
+    });
+  }
+}
+
+async function hashPin(pin){
+  let plain = String(pin || '').trim();
+  if(plain.startsWith('sha256:')) return plain;
+  try{
+    if(window.crypto && window.crypto.subtle && typeof TextEncoder !== 'undefined'){
+      let buf = await window.crypto.subtle.digest('SHA-256', new TextEncoder().encode('XMS_BINGO_V6:' + plain));
+      let arr = Array.from(new Uint8Array(buf));
+      return 'sha256:' + arr.map(b => b.toString(16).padStart(2, '0')).join('');
+    }
+  }catch(e){}
+  return 'sha256:' + _sha256Fallback('XMS_BINGO_V6:' + plain);
+}
+
+function _sha256Fallback(ascii){
+  function rightRotate(v, amount){ return (v >>> amount) | (v << (32 - amount)); }
+  var mathPow = Math.pow, maxWord = mathPow(2, 32), i, j, result = '';
+  var words = [], asciiBitLength = ascii.length * 8;
+  var hash = [0x6a09e667,0xbb67ae85,0x3c6ef372,0xa54ff53a,0x510e527f,0x9b05688c,0x1f83d9ab,0x5be0cd19];
+  var k = [
+    0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,
+    0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,
+    0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,
+    0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,
+    0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,
+    0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,
+    0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,
+    0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2
+  ];
+  ascii += '\x80';
+  while (ascii.length % 64 - 56) ascii += '\x00';
+  for (i = 0; i < ascii.length; i++) {
+    j = ascii.charCodeAt(i);
+    words[i >> 2] |= j << ((3 - i) % 4) * 8;
+  }
+  words[words.length] = ((asciiBitLength / maxWord) | 0);
+  words[words.length] = (asciiBitLength);
+  for (j = 0; j < words.length;) {
+    var w = words.slice(j, j += 16), oldHash = hash.slice(0);
+    for (i = 0; i < 64; i++) {
+      var w15 = w[i - 15], w2 = w[i - 2];
+      var a = hash[0], e = hash[4];
+      var temp1 = hash[7]
+        + (rightRotate(e, 6) ^ rightRotate(e, 11) ^ rightRotate(e, 25))
+        + ((e & hash[5]) ^ ((~e) & hash[6]))
+        + k[i]
+        + (w[i] = (i < 16) ? w[i] : (
+            w[i - 16]
+            + (rightRotate(w15, 7) ^ rightRotate(w15, 18) ^ (w15 >>> 3))
+            + w[i - 7]
+            + (rightRotate(w2, 17) ^ rightRotate(w2, 19) ^ (w2 >>> 10))
+          ) | 0);
+      var temp2 = (rightRotate(a, 2) ^ rightRotate(a, 13) ^ rightRotate(a, 22))
+        + ((a & hash[1]) ^ (a & hash[2]) ^ (hash[1] & hash[2]));
+      hash = [(temp1 + temp2) | 0].concat(hash);
+      hash[4] = (hash[4] + temp1) | 0;
+      hash.pop();
+    }
+    for (i = 0; i < 8; i++) hash[i] = (hash[i] + oldHash[i]) | 0;
+  }
+  for (i = 0; i < 8; i++) {
+    for (j = 3; j + 1; j--) {
+      var b = (hash[i] >> (j * 8)) & 255;
+      result += ((b < 16) ? 0 : '') + b.toString(16);
+    }
+  }
+  return result;
+}
+
+async function verifikasiPin(inputPin, storedPin){
+  let rawIn = String(inputPin || '').trim();
+  let rawSt = String(storedPin || '').trim();
+  if(!rawIn || !rawSt) return {ok: false, needsUpgrade: false};
+  if(rawSt.startsWith('sha256:')){
+    let h = await hashPin(rawIn);
+    return {ok: (h === rawSt), needsUpgrade: false};
+  }
+  return {ok: (rawIn === rawSt), needsUpgrade: (rawIn === rawSt)};
+}
+
+function serverNow(){ try{ if(parent && typeof parent.xmsServerNow==='function') return parent.xmsServerNow(); }catch(e){} return Date.now()+serverOffset; }
+
+function popupInfo(pesan, cb){ let el=document.getElementById('teksPopupInfo'); if(el) el.textContent=pesan; let p=document.getElementById('popupInfo'); if(p) p.style.display='flex'; _popupInfoCallback=(typeof cb==='function')?cb:null; }
+
+function tutupPopupInfo(){ let p=document.getElementById('popupInfo'); if(p) p.style.display='none'; let cb=_popupInfoCallback; _popupInfoCallback=null; if(cb){ try{ cb(); }catch(e){} } }
+
+function tanya(pesan){ return new Promise((resolve)=>{ _tanyaResolve=resolve; let el=document.getElementById('teksPopupTanya'); if(el) el.textContent=pesan; let p=document.getElementById('popupTanya'); if(p) p.style.display='flex'; }); }
+
+function jawabTanya(ya){ let p=document.getElementById('popupTanya'); if(p) p.style.display='none'; let r=_tanyaResolve; _tanyaResolve=null; if(r) r(!!ya); }
+
+function getTemaGaya(){
+  try{
+    let t = localStorage.getItem('xms_tema_gaya');
+    if(t==='royal' || t==='arcade' || t==='clean') return t;
+    if(localStorage.getItem('xms_tema')==='terang') return 'clean';
+  }catch(e){}
+  return 'royal';
+}
+
+function terapkanTemaGaya(t){
+  t = (t==='arcade' || t==='clean') ? t : 'royal';
+  temaTerang = (t === 'clean');
+  try{
+    document.body.classList.remove('theme-royal','theme-arcade','theme-clean','tema-terang');
+    document.body.classList.add('theme-' + t);
+  }catch(e){}
+  let ico = (t==='arcade') ? '✦' : (t==='clean' ? '•' : '✨');
+  document.querySelectorAll('#bgParticles span').forEach(s => s.textContent = ico);
+  ['royal','arcade','clean'].forEach(k => {
+    let b = document.getElementById('btnTema' + k[0].toUpperCase() + k.slice(1));
+    if(b){
+      let labels = {royal:'👑 Royal Casino', arcade:'🕹️ Modern Arcade', clean:'☀️ Clean Modern'};
+      b.textContent = (k === t ? '✅ ' : '') + labels[k];
+      b.style.outline = (k === t) ? '2px solid #facc15' : 'none';
+    }
+  });
+}
+
+function xmsTerimaStatusOnline(online){ try{ var e=document.getElementById("badgeOnlineMengambang"); if(e) e.textContent=online?"🟢 Online":"🔴 Offline"; }catch(err){} }
+
+function tampilkanPopupWA(pesan){ let el=document.getElementById('teksPopupWA'); if(el) el.textContent=pesan; let p=document.getElementById('popupWA'); if(p) p.style.display='flex'; }
+
+function tutupPopupWA(){ let p=document.getElementById('popupWA'); if(p) p.style.display='none'; }
+
+function tampilkanAdmin(){ tampilkanResetPin(); refreshAdmin(); if(window._adminTimer) clearInterval(window._adminTimer); window._adminTimer=setInterval(refreshAdmin, 6000); }
+
+async function refreshAdmin(){
+  try{
+    let users = await api('GET','/config/users.json') || {};
+    let hosts = await api('GET','/config/hosts.json') || {};
+    let locks = await api('GET','/config/hostAktif.json') || {};
+    let userLocks = await api('GET','/config/userAktif.json') || {};
+
+    let allAccounts = {};
+    for(let k in hosts){
+      allAccounts[k] = {
+        username: k,
+        pin: String(hosts[k].pin || ''),
+        role: 'host',
+        nonaktif: !!hosts[k].nonaktif
+      };
+    }
+    for(let k in users){
+      if(k === 'admin') continue;
+      allAccounts[k] = {
+        username: k,
+        pin: String(users[k].pin || (allAccounts[k] && allAccounts[k].pin) || ''),
+        role: users[k].role || (allAccounts[k] ? 'host' : 'player'),
+        nonaktif: !!(users[k].nonaktif || (allAccounts[k] && allAccounts[k].nonaktif))
+      };
+    }
+
+    let info=document.getElementById('infoAdmin'); if(info) info.textContent='Terakhir dicek: '+new Date().toLocaleTimeString('id-ID');
+    let dk=document.getElementById('daftarAdmin'); if(!dk) return;
+    let names=Object.keys(allAccounts);
+
+    var cari=(window._cariHost||'').toLowerCase().trim();
+    var filt=window._filterHost||'all';
+    var urut=window._urutHost||'nama';
+    var _st={};
+    names.forEach(function(_u){
+      var _acc = allAccounts[_u];
+      var _l = locks[_u];
+      var _ul = userLocks[_u];
+      var _kRoom = _l && _l.roomId;
+      var _onRoom = _kRoom && serverNow()-(_l.waktu||0)<30000;
+      var _onApp = _ul && serverNow()-(_ul.waktu||0)<60000;
+      var _ny = _kRoom && !_onRoom;
+      _st[_u]={
+        role: _acc.role,
+        kunciRoom: !!_kRoom,
+        kunciDevice: !!(_ul && _onApp),
+        online: !!(_onRoom || _onApp),
+        nyangkut: !!_ny,
+        nonaktif: !!_acc.nonaktif
+      };
+    });
+
+    if(cari) names=names.filter(function(n){ return n.toLowerCase().indexOf(cari)>=0; });
+    if(filt==='host') names=names.filter(function(n){ return _st[n].role==='host'; });
+    if(filt==='player') names=names.filter(function(n){ return _st[n].role==='player'; });
+    if(filt==='online') names=names.filter(function(n){ return _st[n].online; });
+    if(filt==='nyangkut') names=names.filter(function(n){ return _st[n].nyangkut; });
+    if(filt==='nonaktif') names=names.filter(function(n){ return _st[n].nonaktif; });
+
+    if(urut==='online') names.sort(function(a,b){ return (_st[b].online - _st[a].online) || a.localeCompare(b); });
+    else if(urut==='role') names.sort(function(a,b){ return ((_st[b].role==='host') - (_st[a].role==='host')) || a.localeCompare(b); });
+    else names.sort(function(a,b){ return a.localeCompare(b); });
+
+    var _tot=Object.keys(allAccounts).length;
+    var _totHost=Object.keys(_st).filter(k=>_st[k].role==='host').length;
+    var _totPlayer=Object.keys(_st).filter(k=>_st[k].role==='player').length;
+    var _on2=Object.keys(_st).filter(k=>_st[k].online).length;
+    var _room=Object.keys(_st).filter(k=>_st[k].kunciRoom).length;
+    var _statEl=document.getElementById('statAdmin');
+    if(_statEl) _statEl.innerHTML='Total Akun: <b>'+_tot+'</b> (🎙️ Host: <b>'+_totHost+'</b> • 👤 Pemain: <b>'+_totPlayer+'</b>) • 🟢 Online: <b>'+_on2+'</b> • Room Jalan: <b>'+_room+'</b>';
+    tampilkanLogAdmin();
+
+    if(!names.length){ dk.innerHTML='<div class="small">Tidak ada akun yang cocok dengan filter.</div>'; return; }
+    let html='';
+    for(let idx=0; idx<names.length; idx++){
+      let u=names[idx];
+      let acc=allAccounts[u];
+      let st=_st[u];
+      let lock=locks[u];
+      let adaKunci = st.kunciRoom;
+      let online = st.online;
+      let nyangkut = st.nyangkut;
+      let jml=''; let roomTxt='-';
+      if(adaKunci){ roomTxt=lock.roomId; try{ let r=await api('GET','/rooms/'+lock.roomId+'.json'); jml = r && r.pemain ? Object.keys(r.pemain).length : 0; }catch(e){} }
+      let umurKunci = adaKunci ? Math.max(0, Math.round((serverNow()-(lock.waktu||0))/1000)) : 0;
+      let roleBadge = acc.role==='host'
+        ? '<span style="background:#7c2d12;color:#fff;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:800;margin-left:6px">🎙️ HOST</span>'
+        : '<span style="background:#2563eb;color:#fff;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:800;margin-left:6px">👤 PEMAIN</span>';
+
+      html += '<div style="border:2px solid #111;border-radius:12px;padding:12px;margin-bottom:10px"><div style="display:flex;justify-content:space-between;align-items:center;gap:6px"><div style="display:flex;align-items:center;flex-wrap:wrap"><b style="font-size:17px">'+u+'</b>'+roleBadge+'</div><span style="font-size:12px;font-weight:800;color:'+(online?'#15803d':(nyangkut?'#b45309':'#888'))+'">'+(online?'🟢 ONLINE':(nyangkut?'🟡 NYANGKUT':'⚪ Offline'))+'</span><button onclick="toggleHostAdmin('+idx+',this)" style="background:#111;color:#fff;padding:6px 10px;font-size:12px;width:auto;margin:0">▲</button></div>'
+        + '<div id="isiHost-'+idx+'" style="margin-top:6px">'
+        + '<div class="small">Status: '+(acc.nonaktif?'<b style="color:var(--danger-text)">⛔ Nonaktif</b>':'Aktif')+(adaKunci?' • Room: <b>'+roomTxt+'</b> • Pemain: '+jml+(nyangkut?' ('+umurKunci+'d lalu)':''):'')+'</div>'
+        + '<div style="display:flex;gap:6px;margin-top:8px;flex-wrap:wrap">'
+        + (acc.role==='player'
+            ? '<button onclick="ubahRoleUserOlehAdmin(\''+u+'\',\'host\')" style="background:#7c2d12;color:#fff;padding:8px 12px;font-size:13px;width:auto;margin:0">⬆️ Jadikan Host</button>'
+            : '<button onclick="ubahRoleUserOlehAdmin(\''+u+'\',\'player\')" style="background:#2563eb;color:#fff;padding:8px 12px;font-size:13px;width:auto;margin:0">⬇️ Jadikan Pemain</button>')
+        + '<button onclick="toggleEditAdmin('+idx+',this)" style="background:#111;color:#fff;padding:8px 12px;font-size:13px;width:auto;margin:0">✏️ Ubah Username & PIN ▼</button>'
+        + '</div>'
+        + '<div id="editAdmin-'+idx+'" style="display:none;margin-top:8px;padding:10px;background:#f8fafc;border-radius:10px;color:#111">'
+        + '<label class="small">Username baru</label><input id="userAdmin-'+idx+'" type="text" value="'+u+'" style="width:100%;padding:10px;font-size:15px">'
+        + '<label class="small">PIN lama (kosongkan jika reset Admin)</label><input id="pinLamaAdmin-'+idx+'" type="tel" inputmode="numeric" oninput="this.value=this.value.replace(/\\D/g,\'\')" placeholder="Kosongkan untuk reset" style="width:100%;padding:10px;font-size:15px">'
+        + '<label class="small">PIN baru (kosongkan jika tidak ganti PIN)</label><input id="pinAdmin-'+idx+'" type="tel" inputmode="numeric" oninput="this.value=this.value.replace(/\\D/g,\'\')" value="'+(String(acc.pin||'').startsWith('sha256:')?'':String(acc.pin||''))+'" placeholder="'+(String(acc.pin||'').startsWith('sha256:')?'🔒 Terenkripsi (isi angka baru untuk ubah)':'Minimal 4 angka')+'" style="width:100%;padding:10px;font-size:15px;margin-top:6px">' 
+        + '<button onclick="simpanHostOlehAdmin(\''+u+'\','+idx+')" style="background:#16a34a;color:#fff;padding:8px 12px;font-size:13px;width:auto">💾 Simpan Perubahan</button>'
+        + '</div>'
+        + '<div style="display:flex;gap:6px;margin-top:8px;flex-wrap:wrap">'
+        + (adaKunci?'<button onclick="ambilAlihHost(\''+u+'\',\''+lock.roomId+'\')" style="background:#7c3aed;color:#fff;padding:8px 12px;font-size:13px;width:auto;margin:0">👑 Ambil Alih Room</button><button onclick="lepasPaksaHost(\''+u+'\',\''+lock.roomId+'\')" style="background:#b00;color:#fff;padding:8px 12px;font-size:13px;width:auto;margin:0">⛔ Lepas Paksa Room</button>':'')
+        + (st.kunciDevice || st.kunciRoom ? '<button onclick="lepasKunciUser(\''+u+'\')" style="background:#0369a1;color:#fff;padding:8px 12px;font-size:13px;width:auto;margin:0">🔓 Lepas Kunci HP</button>' : '')
+        + '<button onclick="toggleNonaktifHost(\''+u+'\')" style="background:#b45309;color:#fff;padding:8px 12px;font-size:13px;width:auto;margin:0">'+(acc.nonaktif?'✅ Aktifkan Lagi':'⛔ Nonaktifkan')+'</button>'
+        + '<button onclick="hapusHostOlehAdmin(\''+u+'\',\''+(adaKunci?lock.roomId:'')+'\')" style="background:#111;color:#fff;padding:8px 12px;font-size:13px;width:auto;margin:0">🗑️ Hapus Akun</button>'
+        + '</div></div></div>';
+    }
+    let aktif=document.activeElement;
+    if(aktif && aktif.tagName==='INPUT' && dk.contains(aktif)){ return; }
+    let simpanNilai={}; try{ dk.querySelectorAll('input').forEach(function(el){ simpanNilai[el.id]=el.value; }); }catch(e2){}
+    if(html !== window._lastAdminHtml){ dk.innerHTML=html; window._lastAdminHtml=html; }
+    try{ Object.keys(simpanNilai).forEach(function(id){ let el=document.getElementById(id); if(el && el.value!==simpanNilai[id]) el.value=simpanNilai[id]; }); }catch(e2){}
+    tampilkanResetPin();
+  }catch(e){ let dk=document.getElementById('daftarAdmin'); if(dk) dk.innerHTML='<div class="small">Gagal memuat: '+e.message+'</div>'; }
+}
+
+async function tampilkanResetPin(){
+  let dk = document.getElementById('daftarResetPin'); if(!dk) return;
+  let req = {};
+  try{ req = await api('GET','/config/mintaResetPin.json') || {}; }catch(e){}
+  let names = Object.keys(req);
+  if(!names.length){ dk.innerHTML = 'Tidak ada permintaan reset PIN.'; return; }
+  let html = '';
+  for(let u of names){
+    let w = req[u] && req[u].waktu ? new Date(req[u].waktu).toLocaleString('id-ID') : '-';
+    html += '<div style="border:2px solid #111;border-radius:10px;padding:10px;margin-bottom:8px;display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap">'
+      + '<div><b>' + u + '</b><br><span style="opacity:.7">Minta reset: ' + w + '</span></div>'
+      + '<div style="display:flex;gap:6px"><button onclick="resetPinOlehAdmin(\'' + u + '\')" style="background:#16a34a;color:#fff;padding:8px 12px;font-size:13px;width:auto;margin:0">🔑 Reset jadi 1234</button>'
+      + '<button onclick="tolakResetPin(\'' + u + '\')" style="background:#888;color:#fff;padding:8px 12px;font-size:13px;width:auto;margin:0">✕ Tolak</button></div></div>';
+  }
+  dk.innerHTML = html;
+}
+
+async function resetPinOlehAdmin(u){
+  if(!await tanya('Reset PIN akun "' + u + '" jadi 1234?')) return;
+  try{
+    let hashed = await hashPin('1234');
+    let ud = await api('GET','/config/users/' + encodeURIComponent(u) + '.json');
+    if(ud){ await api('PUT','/config/users/' + encodeURIComponent(u) + '.json', Object.assign({}, ud, {pin: hashed})); }
+    else { await api('PUT','/config/users/' + encodeURIComponent(u) + '.json', {username: u, pin: hashed, role: 'player', createdAt: serverNow()}); }
+    try{ await api('DELETE','/config/mintaResetPin/' + encodeURIComponent(u) + '.json'); }catch(e){}
+    try{ await api('DELETE','/config/userAktif/' + encodeURIComponent(u) + '.json'); }catch(e){}
+    try{ await api('DELETE','/config/kunciLogin/' + encodeURIComponent(u) + '.json'); }catch(e){}
+    catatLogAdmin('Reset PIN (lupa PIN): "' + u + '" -> 1234');
+    popupInfo('PIN "' + u + '" sudah direset jadi 1234. Kasih tahu dia lewat WA, suruh login pakai 1234 lalu Ganti PIN sendiri.');
+    tampilkanResetPin(); refreshAdmin();
+  }catch(e){ popupInfo('Gagal reset PIN: ' + e.message); }
+}
+
+async function tolakResetPin(u){
+  try{ await api('DELETE','/config/mintaResetPin/' + encodeURIComponent(u) + '.json'); }catch(e){}
+  tampilkanResetPin();
+}
+
+async function simpanPinAdmin(){
+  let pLama=(document.getElementById('pinAdminLama').value||'').trim();
+  let p=(document.getElementById('pinAdminBaru').value||'').trim();
+  if(!/^\d{4,}$/.test(p)){ popupInfo('PIN Admin hanya angka, minimal 4 angka.'); return; }
+  try{
+    let sh = await api('GET','/config/admin.json');
+    let cekAdm = await verifikasiPin(pLama, sh && sh.pin);
+    if(!sh || !cekAdm.ok){ popupInfo('PIN Admin lama salah. Cek lagi.'); return; }
+    await api('PUT','/config/admin.json', {pin: await hashPin(p)});
+    document.getElementById('pinAdminLama').value=''; document.getElementById('pinAdminBaru').value='';
+    popupInfo('PIN Admin tersimpan & terenkripsi.');
+  }catch(e){ popupInfo('Gagal simpan PIN Admin: '+e.message); }
+}
+
+async function kirimBroadcast(){ var pesan=(document.getElementById('pesanBroadcast').value||'').trim(); if(!pesan){ popupInfo('Isi pesan broadcast dulu.'); return; } if(!await tanya('Kirim broadcast ke SEMUA room yang lagi jalan?\n\n"'+pesan+'"')) return; try{ var locks = await api('GET','/config/hostAktif.json') || {}; var n=0; var payloadPengumuman = {teks: pesan, waktu: serverNow()}; for(var u in locks){ var r = locks[u] && locks[u].roomId; if(r){ try{ await api('PATCH','/rooms/'+r+'.json',{pengumuman:payloadPengumuman}); n++; }catch(e){} } } try{ await api('PUT','/config/broadcast.json',{pesan:pesan, waktu:serverNow()}); }catch(e){} var info=document.getElementById('infoBroadcast'); if(info) info.textContent='Broadcast terkirim ke '+n+' room: "'+pesan+'"'; document.getElementById('pesanBroadcast').value=''; catatLogAdmin('Broadcast ke '+n+' room: "'+pesan+'"'); popupInfo('Broadcast terkirim ke '+n+' room.'); }catch(e){ popupInfo('Gagal broadcast: '+e.message); } }
+
+function tampilkanLogAdmin(){ try{ var el=document.getElementById('logAdmin'); if(!el) return; var arr=[]; try{ arr=JSON.parse(localStorage.getItem('xms_log_admin')||'[]'); }catch(e){} if(!arr.length){ el.innerHTML='Belum ada log.'; return; } el.innerHTML = arr.map(function(x){ return '<div style="border-bottom:1px solid #eee;padding:4px 0">'+x+'</div>'; }).join(''); }catch(e){} }
+
+function catatLogAdmin(teks){ try{ var arr = []; try{ arr = JSON.parse(localStorage.getItem('xms_log_admin')||'[]'); }catch(e){ arr=[]; } arr.unshift(new Date().toLocaleString('id-ID')+' - '+teks); arr = arr.slice(0,50); localStorage.setItem('xms_log_admin', JSON.stringify(arr)); tampilkanLogAdmin(); try{ tampilkanResetPin(); }catch(e){} }catch(e){} }
+
+function hapusLogAdmin(){ try{ localStorage.removeItem('xms_log_admin'); tampilkanLogAdmin(); popupInfo('Log dihapus.'); }catch(e){} }
+
+function setFilterAdmin(f, btn){ window._filterHost = f; try{ var p = btn && btn.parentElement; if(p){ p.querySelectorAll('button').forEach(function(b){ b.style.outline=''; }); if(btn) btn.style.outline='3px solid #facc15'; } }catch(e){} refreshAdmin(); }
+
+async function toggleHostAdmin(idx, btn){ try{ var el=document.getElementById('isiHost-'+idx); if(!el) return; var sembunyi = el.style.display==='none'; el.style.display = sembunyi ? 'block' : 'none'; if(btn) btn.textContent = sembunyi ? '▲ Minimize' : '▼ Lihat'; }catch(e){} }
+
+async function ubahRoleUserOlehAdmin(u, roleBaru){
+  var labelRole = (roleBaru === 'host') ? 'HOST' : 'PEMAIN';
+  if(!await tanya('Ubah role akun "'+u+'" menjadi '+labelRole+'?')) return;
+  try{
+    var ud = await api('GET','/config/users/'+encodeURIComponent(u)+'.json');
+    var hd = await api('GET','/config/hosts/'+encodeURIComponent(u)+'.json');
+    var pin = (ud && ud.pin != null) ? String(ud.pin) : (hd ? String(hd.pin) : '1234');
+    var nonaktif = !!((ud && ud.nonaktif) || (hd && hd.nonaktif));
+    var userObj = {username: u, pin: pin, role: roleBaru, createdAt: (ud && ud.createdAt) || serverNow()};
+    if(nonaktif) userObj.nonaktif = true;
+    await api('PUT','/config/users/'+encodeURIComponent(u)+'.json', userObj);
+    if(roleBaru === 'host'){
+      var hostObj = {pin: pin};
+      if(nonaktif) hostObj.nonaktif = true;
+      await api('PUT','/config/hosts/'+encodeURIComponent(u)+'.json', hostObj);
+    } else {
+      await api('DELETE','/config/hosts/'+encodeURIComponent(u)+'.json');
+      try{ await api('DELETE','/config/hostAktif/'+encodeURIComponent(u)+'.json'); }catch(e){}
+    }
+    catatLogAdmin('Ubah role "'+u+'" -> '+labelRole);
+    popupInfo('Role "'+u+'" berhasil diubah menjadi '+labelRole+'.');
+    refreshAdmin();
+  }catch(e){ popupInfo('Gagal ubah role: '+e.message); }
+}
+
+async function simpanHostOlehAdmin(uLama, idx){
+  let uBaru=(document.getElementById('userAdmin-'+idx).value||'').trim().toLowerCase().replace(/[^a-z0-9_]/g,'');
+  let pLama=(document.getElementById('pinLamaAdmin-'+idx).value||'').trim();
+  let pBaru=(document.getElementById('pinAdmin-'+idx).value||'').trim();
+  if(!uBaru || uBaru.length<3){ popupInfo('Username minimal 3 huruf/angka, tanpa spasi.'); return; }
+  if(uBaru==='admin'){ popupInfo('Username "admin" dipakai untuk Admin.'); return; }
+  if(pBaru && !/^\d{4,}$/.test(pBaru)){ popupInfo('PIN hanya angka, minimal 4 angka.'); return; }
+  try{
+    let users = await api('GET','/config/users.json') || {};
+    let hosts = await api('GET','/config/hosts.json') || {};
+    let curAcc = users[uLama] || (hosts[uLama] ? {username:uLama, pin:hosts[uLama].pin, role:'host', nonaktif:hosts[uLama].nonaktif} : null);
+    if(pLama){
+      let cekLama = await verifikasiPin(pLama, curAcc && curAcc.pin);
+      if(!curAcc || !cekLama.ok){ popupInfo('PIN lama salah. Kosongkan kalau mau reset.'); return; }
+    }
+    if(uBaru!==uLama && (users[uBaru] || hosts[uBaru])){ popupInfo('Username "'+uBaru+'" sudah dipakai akun lain.'); return; }
+    let pinSimpan = pBaru ? (await hashPin(pBaru)) : ((curAcc && curAcc.pin) ? String(curAcc.pin) : (await hashPin('1234')));
+    let roleSimpan = (curAcc && curAcc.role) || 'player';
+    let newUserObj = {username: uBaru, pin: pinSimpan, role: roleSimpan, createdAt: (curAcc && curAcc.createdAt) || serverNow()};
+    if(curAcc && curAcc.nonaktif) newUserObj.nonaktif = true;
+    await api('PUT','/config/users/'+encodeURIComponent(uBaru)+'.json', newUserObj);
+    if(uBaru!==uLama) await api('DELETE','/config/users/'+encodeURIComponent(uLama)+'.json');
+
+    if(roleSimpan === 'host'){
+      let hObj = {pin: pinSimpan}; if(newUserObj.nonaktif) hObj.nonaktif = true;
+      await api('PUT','/config/hosts/'+encodeURIComponent(uBaru)+'.json', hObj);
+      if(uBaru!==uLama) await api('DELETE','/config/hosts/'+encodeURIComponent(uLama)+'.json');
+    }
+    if(uBaru!==uLama){
+      try{ let locks=await api('GET','/config/hostAktif.json')||{}; if(locks[uLama]){ await api('PUT','/config/hostAktif/'+encodeURIComponent(uBaru)+'.json', {roomId:locks[uLama].roomId, waktu:serverNow(), username:uBaru, deviceId:locks[uLama].deviceId}); await api('DELETE','/config/hostAktif/'+encodeURIComponent(uLama)+'.json'); } }catch(e){}
+      try{ await api('DELETE','/config/userAktif/'+encodeURIComponent(uLama)+'.json'); }catch(e){}
+    }
+    catatLogAdmin('Update akun: '+uLama+' -> '+uBaru);
+    popupInfo('Akun tersimpan: '+uBaru); refreshAdmin();
+  }catch(e){ popupInfo('Gagal simpan akun: '+e.message); }
+}
+
+async function hapusHostOlehAdmin(u, roomIdTarget){
+  if(!await tanya('HAPUS Akun "'+u+'"?\n\nUsername + PIN-nya hilang permanen dan tidak bisa login lagi.'+(roomIdTarget?'\nRoom-nya juga ikut ditutup.':''))) return;
+  try{
+    await api('DELETE','/config/users/'+encodeURIComponent(u)+'.json');
+    await api('DELETE','/config/hosts/'+encodeURIComponent(u)+'.json');
+    try{ catatLogAdmin('Hapus Akun: "'+u+'"'); }catch(e){}
+  }catch(e){ popupInfo('Gagal hapus akun: '+e.message); return; }
+  let targetRoom = roomIdTarget;
+  if(!targetRoom){ try{ let lockDel = await api('GET','/config/hostAktif/'+encodeURIComponent(u)+'.json'); if(lockDel && lockDel.roomId) targetRoom = lockDel.roomId; }catch(e){} }
+  if(targetRoom){
+    let sesiLamaHapus=null;
+    try{ let rHapus = await api('GET','/rooms/'+targetRoom+'.json'); if(rHapus) sesiLamaHapus = rHapus.sesi || null; }catch(e){}
+    try{ await api('PATCH','/rooms/'+targetRoom+'.json',{hostKeluar:true, diambilAlih:true, status:'ditutup'}); }catch(e){}
+    setTimeout(async()=>{ try{
+      let cekHapus = await api('GET','/rooms/'+targetRoom+'.json');
+      if(!cekHapus) return;
+      if(((cekHapus && cekHapus.sesi) || null) !== sesiLamaHapus) return;
+      await api('DELETE','/rooms/'+targetRoom+'.json');
+    }catch(e){} }, 2500);
+  }
+  try{ await api('DELETE','/config/hostAktif/'+encodeURIComponent(u)+'.json'); }catch(e){}
+  try{ await api('DELETE','/config/userAktif/'+encodeURIComponent(u)+'.json'); }catch(e){}
+  popupInfo('Akun "'+u+'" sudah dihapus.'); refreshAdmin();
+}
+
+async function lepasKunciUser(u){
+  if(!await tanya('Lepas kunci perangkat akun "'+u+'"? Akun ini akan bisa login lagi dari HP lain.')) return;
+  try{
+    await api('DELETE','/config/userAktif/'+encodeURIComponent(u)+'.json');
+    await api('DELETE','/config/hostAktif/'+encodeURIComponent(u)+'.json');
+    catatLogAdmin('Lepas kunci perangkat: "'+u+'"');
+    popupInfo('Kunci perangkat "'+u+'" sudah dilepas.');
+    refreshAdmin();
+  }catch(e){ popupInfo('Gagal lepas kunci: '+e.message); }
+}
+
+async function toggleNonaktifHost(u){
+  try{
+    var users = await api('GET','/config/users.json') || {};
+    var hosts = await api('GET','/config/hosts.json') || {};
+    var curNon = (users[u] && users[u].nonaktif) || (hosts[u] && hosts[u].nonaktif);
+    var baru = !curNon;
+    if(users[u]){ users[u].nonaktif = baru; if(!baru) delete users[u].nonaktif; await api('PUT','/config/users/'+encodeURIComponent(u)+'.json', users[u]); }
+    if(hosts[u]){ hosts[u].nonaktif = baru; if(!baru) delete hosts[u].nonaktif; await api('PUT','/config/hosts/'+encodeURIComponent(u)+'.json', hosts[u]); }
+    if(baru){ try{ await api('DELETE','/config/userAktif/'+encodeURIComponent(u)+'.json'); }catch(e){} }
+    catatLogAdmin((baru?'NONAKTIFKAN':'AKTIFKAN LAGI')+' Akun "'+u+'"');
+    popupInfo(baru ? 'Akun "'+u+'" dinonaktifkan. Dia tidak bisa login sampai diaktifkan lagi.' : 'Akun "'+u+'" diaktifkan lagi.');
+    refreshAdmin();
+  }catch(e){ popupInfo('Gagal: '+e.message); }
+}
+
+function toggleEditAdmin(idx, btn){ let w=document.getElementById('editAdmin-'+idx); if(!w) return; let buka=w.style.display==='none'; w.style.display=buka?'block':'none'; if(btn) btn.textContent=(buka?'✏️ Ubah Username & PIN ▲':'✏️ Ubah Username & PIN ▼'); }
+
+function toggleAdminPin(){ let w=document.getElementById('isiAdminPin'); if(!w) return; let buka=w.style.display==='none'; w.style.display=buka?'block':'none'; let b=document.getElementById('btnAdminPin'); if(b) b.textContent=buka?'▲ Minimize':'▼ Tampilkan'; }
+
+async function lepasPaksaHost(u, roomIdTarget){
+  if(!await tanya('LEPAS PAKSA Host "'+u+'"?\n\nHost + SEMUA pemain di room itu balik ke menu awal.')) return;
+  let sesiLamaPaksa=null;
+  try{ let rPaksa = await api('GET','/rooms/'+roomIdTarget+'.json'); if(rPaksa) sesiLamaPaksa = rPaksa.sesi || null; }catch(e){}
+  try{ await api('PATCH','/rooms/'+roomIdTarget+'.json',{hostKeluar:true, diambilAlih:true, status:'ditutup'}); }catch(e){}
+  try{ await api('DELETE','/config/hostAktif/'+encodeURIComponent(u)+'.json'); }catch(e){}
+  setTimeout(async()=>{ try{
+    let cekPaksa = await api('GET','/rooms/'+roomIdTarget+'.json');
+    if(!cekPaksa) return;
+    if(((cekPaksa && cekPaksa.sesi) || null) !== sesiLamaPaksa) return;
+    await api('DELETE','/rooms/'+roomIdTarget+'.json');
+  }catch(e){} }, 2500);
+  popupInfo('Host "'+u+'" sudah dilepas paksa. Kuncinya sudah dihapus, dia bisa login lagi.'); refreshAdmin();
+}
+
+function minimizeSemuaHost(tutup){ try{ document.querySelectorAll('[id^="isiHost-"]').forEach(function(el){ el.style.display = tutup ? 'none' : 'block'; }); document.querySelectorAll('#daftarAdmin button').forEach(function(b){ if(b.textContent.indexOf('Minimize')>=0 || b.textContent.indexOf('Lihat')>=0){ b.textContent = tutup ? '▼ Lihat' : '▲ Minimize'; } }); }catch(e){} }
+
+// ===== Auth Admin (halaman sendiri) =====
+function syncAuthAdmin(){
+  let auth = null;
+  try{ if(parent && typeof parent.getAuthUser === 'function') auth = parent.getAuthUser(); }catch(e){}
+  if(!auth){ try{ let raw = localStorage.getItem('xms_auth'); if(raw) auth = JSON.parse(raw); }catch(e){} }
+  if(!auth || auth.role !== 'admin'){
+    let dk = document.getElementById('isiAdminDitolak'); if(dk) dk.style.display = 'block';
+    let kp = document.getElementById('kontenAdmin'); if(kp) kp.style.display = 'none';
+    return null;
+  }
+  let dk2 = document.getElementById('isiAdminDitolak'); if(dk2) dk2.style.display = 'none';
+  let kp2 = document.getElementById('kontenAdmin'); if(kp2) kp2.style.display = 'block';
+  let nm = document.getElementById('namaAdminLogin'); if(nm) nm.textContent = auth.username;
+  return auth;
+}
+window.masukModeAdmin = function(){
+  let auth = syncAuthAdmin();
+  if(!auth){ popupInfo('Akses ditolak. Bukan akun Admin.'); return; }
+  tampilkanAdmin();
+};
+window.syncAuthAdmin = syncAuthAdmin;
+function keluarAdmin(){
+  try{ if(window._adminTimer) clearInterval(window._adminTimer); }catch(e){}
+  try{ parent.switchView('landing'); }catch(e){}
+}
+// Ambil Alih Room: server + game-nya tetap di bingo75, halaman ini hanya meneruskan.
+async function ambilAlihHost(u, roomIdTarget){
+  try{ parent.switchView('bingo75'); }catch(e){}
+  try{ parent.jalankanDiFrame('frame-bingo75', 'ambilAlihHost', u, roomIdTarget); }catch(e){}
+}
+document.addEventListener('DOMContentLoaded', function(){ try{ if(syncAuthAdmin()) tampilkanAdmin(); }catch(e){} });
+
+</script>
+</body></html>

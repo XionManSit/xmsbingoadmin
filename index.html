@@ -114,6 +114,13 @@ function openAdminPanel(){
   jalankanDiFrame('frame-bingo75', 'masukModeAdmin');
 }
 
+function openBingo75Home(){
+  var u = getAuthUser();
+  if(!u){ showView('landing',true); return; }
+  // Masuk ke game 75 dulu, pilih Host / Pemain DI DALAM game, bukan di luar
+  showView('bingo75',true);
+  jalankanDiFrame('frame-bingo75', 'tampilHomeBingo75');
+}
 function openHostCreateRoom(){   var u = getAuthUser();   if(!u){ showView('landing',true); return; } // SEMUA PEMAIN BISA JADI HOST
   showView('bingo75',true);
   jalankanDiFrame('frame-bingo75', 'bukaBuatRoomHost');

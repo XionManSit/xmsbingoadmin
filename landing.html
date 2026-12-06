@@ -338,11 +338,9 @@ body:not(.theme-clean) #menuRoleAdmin {
   border-color: #a855f7 !important;
 }
 body:not(.theme-clean) #menuRoleAdmin b { color: #f3e8ff !important; }
-body:not(.theme-clean) #menuRoleHost {
   background: linear-gradient(135deg, rgba(180, 83, 9, 0.45), rgba(124, 45, 18, 0.72)) !important;
   border-color: #f59e0b !important;
 }
-body:not(.theme-clean) #menuRoleHost b { color: #fef08a !important; }
 
 #pemenangHost, #pemenangPlayer {
   background: linear-gradient(135deg, #fef08a 0%, #facc15 100%) !important;
@@ -415,6 +413,8 @@ body.theme-clean .theme-pill.active-theme {
   background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%) !important;
   color: #ffffff !important;
 }
+#modalPilihRole.hidden{display:none !important}
+#modalTerimaKasih.hidden,#modalSambutan.hidden{display:none !important}
 </style></head>
 <body>
 <div class="salju-natal" id="bgParticles" aria-hidden="true"><span style="left:6%;animation-duration:12s;animation-delay:0s">✨</span><span style="left:20%;animation-duration:15s;animation-delay:2s;font-size:12px">✨</span><span style="left:35%;animation-duration:11s;animation-delay:1s">✨</span><span style="left:50%;animation-duration:14s;animation-delay:3s;font-size:18px">✨</span><span style="left:65%;animation-duration:13s;animation-delay:0.5s">✨</span><span style="left:79%;animation-duration:16s;animation-delay:2.5s;font-size:12px">✨</span><span style="left:90%;animation-duration:12s;animation-delay:1.5s">✨</span></div>
@@ -454,14 +454,14 @@ body.theme-clean .theme-pill.active-theme {
   </div>
 
   <div id="formDaftarBox" class="hidden">
-    <p class="small" style="margin:0 0 6px">Akun baru otomatis terdaftar sebagai <b>Pemain</b>. (Akun Host diatur oleh Admin).</p>
+    <p class="small" style="margin:0 0 6px">Akun baru terdaftar sebagai <b>Pemain</b>. Setelah daftar, kamu akan diminta <b>Login</b> dulu sebelum bisa main.</p>
     <label for="regUser">Buat Username</label>
     <input id="regUser" type="text" autocomplete="username" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="next" placeholder="Min 3 huruf/angka, tanpa spasi" maxlength="20" oninput="this.value=this.value.toLowerCase().replace(/[^a-z0-9_]/g,'')">
     <label for="regPin">Buat PIN (Angka)</label>
     <input id="regPin" type="tel" inputmode="numeric" pattern="[0-9]*" enterkeyhint="next" placeholder="Minimal 4 angka" oninput="this.value=this.value.replace(/[^0-9]/g,'')">
     <label for="regPin2">Ulangi PIN</label>
     <input id="regPin2" type="tel" inputmode="numeric" pattern="[0-9]*" enterkeyhint="done" placeholder="Ketik ulang PIN yang sama" oninput="this.value=this.value.replace(/[^0-9]/g,'')" onkeydown="if(event.key==='Enter') prosesDaftar()">
-    <button id="btnDaftar" class="btn" onclick="prosesDaftar()" style="background:#2563eb;color:#fff;margin-top:14px">📝 DAFTAR & MASUK</button>
+    <button id="btnDaftar" class="btn" onclick="prosesDaftar()" style="background:#2563eb;color:#fff;margin-top:14px">📝 DAFTAR</button>
   </div>
 
   <div id="authAlert" class="alert-box alert-err"></div>
@@ -506,15 +506,11 @@ body.theme-clean .theme-pill.active-theme {
   <div class="card" style="padding:0;overflow:hidden">
     <div style="padding:16px 16px 12px"><b style="font-size:20px">🎱 Bingo 75</b>
       <p class="small" id="onlineBingo75" style="margin:6px 0 0;font-weight:800;color:var(--ok-text)">⏳ Menghubungkan...</p>
-      <p class="small" style="margin:4px 0 0">Satu kotak, dua pilihan. Namamu otomatis: <b class="namaOtomatisTxt">-</b></p>
+      <p class="small" style="margin:4px 0 0">Masuk ke game 75, pilih Host / Pemain di dalam. Namamu otomatis: <b class="namaOtomatisTxt">-</b></p>
     </div>
-    <div id="menuRoleHost" class="hidden" style="padding:0 16px 12px">
-      <p class="small" style="margin:0 0 6px;font-weight:800;color:#7c2d12">🎙️ Jadi Host — buat room & pimpin permainan</p>
-      <button class="btn" onclick="parent.openHostCreateRoom()" style="background:#7c2d12;color:#fff;margin:0">🎙️ Buat Room sebagai Host</button>
-    </div>
-    <div style="border-top:1px dashed #ccc;padding:12px 16px 16px">
+    <div style="border-top:0 #ccc;padding:12px 16px 16px">
       <p class="small" style="margin:0 0 6px;font-weight:800">▶️ Jadi Pemain — gabung ke room Host pakai Kode Room</p>
-      <button class="btn" onclick="parent.openBingo75Player()" style="background:#111;color:#fff;margin:0">▶️ Gabung Room Bingo 75</button>
+      <button class="btn" onclick="parent.openBingo75Home()" style="margin:0">🎱 ▶️ Main Bingo 75</button>
     </div>
   </div>
 
@@ -714,7 +710,6 @@ function renderTampilanUser(user){
   }
 
   document.getElementById('menuRoleAdmin').classList.toggle('hidden', user.role !== 'admin');
-  document.getElementById('menuRoleHost').classList.toggle('hidden', user.role !== 'host');
   cekBannerUndangan();
 }
 
@@ -807,7 +802,8 @@ async function prosesLogin(){
       parent.setAuthUser(authObj);
       document.getElementById('loginPin').value = '';
       renderTampilanUser(authObj);
-      parent.openAdminPanel();
+      _sambutanLanjutan = function(){ try{ parent.openAdminPanel(); }catch(e){} };
+      tampilSambutan('admin', 'admin');
       return;
     }
 
@@ -888,9 +884,11 @@ async function prosesLogin(){
     document.getElementById('loginPin').value = '';
     renderTampilanUser(authObj);
 
-    if(parent.pendingRoomCode || parent.pendingMultiCode){
-      lanjutUndanganRoom();
-    }
+    // SAMBUTAN LOGIN: tampilkan dulu, undangan room dilanjutkan setelah tombol Mulai Main dipencet
+    _sambutanLanjutan = function(){
+      if(parent.pendingRoomCode || parent.pendingMultiCode){ try{ lanjutUndanganRoom(); }catch(e){} }
+    };
+    tampilSambutan(user, role);
   }catch(e){
     tampilAlertAuth('Gagal terhubung ke server: ' + e.message, false);
   }finally{
@@ -948,21 +946,15 @@ async function prosesDaftar(){
       waktu: serverNow()
     });
 
-    let authObj = {username: user, role: 'player', loginAt: serverNow()};
-    try{ if(parent && typeof parent.catatAktivitasUser === 'function') parent.catatAktivitasUser(); }catch(e){}
-      parent.setAuthUser(authObj);
+    // DAFTAR BERHASIL: jangan langsung masuk. Tampilkan Terima Kasih + Peringatan, lalu suruh Login.
     document.getElementById('regUser').value = '';
     document.getElementById('regPin').value = '';
     document.getElementById('regPin2').value = '';
-    renderTampilanUser(authObj);
-
-    if(parent.pendingRoomCode || parent.pendingMultiCode){
-      lanjutUndanganRoom();
-    }
+    tampilTerimaKasih(user);
   }catch(e){
     tampilAlertAuth('Gagal mendaftar: ' + e.message, false);
   }finally{
-    btn.disabled = false; btn.textContent = '📝 DAFTAR & MASUK';
+    btn.disabled = false; btn.textContent = '📝 DAFTAR';
   }
 }
 
@@ -1177,4 +1169,73 @@ document.addEventListener('gesturestart', function(e){ e.preventDefault(); });
 
 function xmsTerimaStatusOnline(online){ try{ var els=document.querySelectorAll('#onlineBingo75,#onlineMulti,#badgeOnlineMengambang,#onlineBingo'); els.forEach(function(e){ e.textContent=online?'🟢 Online':'🔴 Offline'; }); }catch(e){} }
 </script>
-<div id="menuMelayang" style="position:fixed;bottom:16px;left:16px;z-index:9999;display:flex;flex-direction:column;align-items:flex-start;gap:8px"><div id="popupMenuFloat" style="display:none;flex-direction:column;gap:8px;background:rgba(15,23,42,0.95);padding:12px;border-radius:18px;box-shadow:0 10px 28px rgba(0,0,0,0.55);min-width:210px;border:1px solid rgba(255,255,255,0.15)"><button id="btnSuaraFloat" onclick="toggleSuaraFloat()" style="background:#16a34a;color:#fff;padding:10px 14px;font-size:14px;width:100%;border-radius:10px;margin:0;white-space:nowrap;font-weight:800;cursor:pointer">🔊 Suara: ON</button><div style="font-size:11px;font-weight:800;color:#e2e8f0;margin-top:4px;padding-left:2px">🎨 PILIH TEMA TAMPILAN:</div><button id="btnTemaRoyal" onclick="setTemaGaya('royal')" style="background:#1e293b;color:#fde047;padding:9px 12px;font-size:13px;width:100%;border-radius:10px;margin:0;text-align:left;font-weight:800;cursor:pointer">👑 Royal Casino</button><button id="btnTemaArcade" onclick="setTemaGaya('arcade')" style="background:#312e81;color:#38bdf8;padding:9px 12px;font-size:13px;width:100%;border-radius:10px;margin:0;text-align:left;font-weight:800;cursor:pointer">🕹️ Modern Arcade</button><button id="btnTemaClean" onclick="setTemaGaya('clean')" style="background:#f8fafc;color:#0f172a;padding:9px 12px;font-size:13px;width:100%;border-radius:10px;margin:0;text-align:left;font-weight:800;cursor:pointer">☀️ Clean Modern</button><button onclick="togglePopupMenuFloat()" style="background:#475569;color:#fff;padding:8px 14px;font-size:13px;width:100%;border-radius:10px;margin:2px 0 0;font-weight:800;cursor:pointer">✕ Tutup</button></div><button id="btnMenuFloat" onclick="togglePopupMenuFloat()" style="background:#111;color:#fff;padding:10px 18px;font-size:14px;width:auto;border-radius:999px;margin:0;white-space:nowrap;box-shadow:0 6px 20px rgba(0,0,0,0.45);font-weight:800;cursor:pointer">☰ Tema & Suara</button></div></body></html>
+<div id="menuMelayang" style="position:fixed;bottom:16px;left:16px;z-index:9999;display:flex;flex-direction:column;align-items:flex-start;gap:8px"><div id="popupMenuFloat" style="display:none;flex-direction:column;gap:8px;background:rgba(15,23,42,0.95);padding:12px;border-radius:18px;box-shadow:0 10px 28px rgba(0,0,0,0.55);min-width:210px;border:1px solid rgba(255,255,255,0.15)"><button id="btnSuaraFloat" onclick="toggleSuaraFloat()" style="background:#16a34a;color:#fff;padding:10px 14px;font-size:14px;width:100%;border-radius:10px;margin:0;white-space:nowrap;font-weight:800;cursor:pointer">🔊 Suara: ON</button><div style="font-size:11px;font-weight:800;color:#e2e8f0;margin-top:4px;padding-left:2px">🎨 PILIH TEMA TAMPILAN:</div><button id="btnTemaRoyal" onclick="setTemaGaya('royal')" style="background:#1e293b;color:#fde047;padding:9px 12px;font-size:13px;width:100%;border-radius:10px;margin:0;text-align:left;font-weight:800;cursor:pointer">👑 Royal Casino</button><button id="btnTemaArcade" onclick="setTemaGaya('arcade')" style="background:#312e81;color:#38bdf8;padding:9px 12px;font-size:13px;width:100%;border-radius:10px;margin:0;text-align:left;font-weight:800;cursor:pointer">🕹️ Modern Arcade</button><button id="btnTemaClean" onclick="setTemaGaya('clean')" style="background:#f8fafc;color:#0f172a;padding:9px 12px;font-size:13px;width:100%;border-radius:10px;margin:0;text-align:left;font-weight:800;cursor:pointer">☀️ Clean Modern</button><button onclick="togglePopupMenuFloat()" style="background:#475569;color:#fff;padding:8px 14px;font-size:13px;width:100%;border-radius:10px;margin:2px 0 0;font-weight:800;cursor:pointer">✕ Tutup</button></div><button id="btnMenuFloat" onclick="togglePopupMenuFloat()" style="background:#111;color:#fff;padding:10px 18px;font-size:14px;width:auto;border-radius:999px;margin:0;white-space:nowrap;box-shadow:0 6px 20px rgba(0,0,0,0.45);font-weight:800;cursor:pointer">☰ Tema & Suara</button></div>
+
+
+
+<!-- MODAL TERIMA KASIH SUDAH DAFTAR -->
+<div id="modalTerimaKasih" class="hidden" style="position:fixed;inset:0;background:rgba(0,0,0,.65);z-index:9999;display:flex;align-items:center;justify-content:center;padding:16px" onclick="if(event.target===this) tutupTerimaKasih()">
+  <div style="background:#101828;color:#fff;border-radius:18px;padding:22px;width:100%;max-width:380px;box-shadow:0 20px 60px rgba(0,0,0,.5);text-align:center">
+    <div style="font-size:44px">🎉</div>
+    <b style="font-size:20px">Terima Kasih, <span id="tkNama">-</span>!</b>
+    <p style="margin:8px 0 0;opacity:.9">Akunmu berhasil dibuat dan sudah terdaftar sebagai <b>Pemain</b>.</p>
+    <div style="background:#fef3c7;color:#78350f;border-radius:12px;padding:12px;margin:14px 0 0;text-align:left;font-size:13px;line-height:1.5">
+      <b>⚠️ PENTING — Jaga Akunmu:</b><br>
+      1. Jangan bagikan PIN ke siapa pun, termasuk yang ngaku Admin.<br>
+      2. 1 akun hanya untuk 1 HP. Kalau login di HP lain, HP lama akan keluar.<br>
+      3. Kalau PIN salah 5x, akun terkunci 1 menit.
+    </div>
+    <p style="margin:12px 0 0;font-size:14px">Sekarang <b>silakan Login</b> pakai Username &amp; PIN yang baru kamu buat.</p>
+    <button class="btn" onclick="tutupTerimaKasih()" style="background:#16a34a;color:#fff;margin:14px 0 0;width:100%;padding:13px;font-size:15px">✅ OK, Saya Mengerti — Login Sekarang</button>
+  </div>
+</div>
+<!-- MODAL SAMBUTAN LOGIN -->
+<div id="modalSambutan" class="hidden" style="position:fixed;inset:0;background:rgba(0,0,0,.65);z-index:9999;display:flex;align-items:center;justify-content:center;padding:16px" onclick="if(event.target===this) tutupSambutan()">
+  <div style="background:#101828;color:#fff;border-radius:18px;padding:22px;width:100%;max-width:380px;box-shadow:0 20px 60px rgba(0,0,0,.5);text-align:center">
+    <div style="font-size:44px">👋</div>
+    <b style="font-size:20px" id="sambJudul">Selamat Datang!</b>
+    <p style="margin:8px 0 0;opacity:.9" id="sambIsi">-</p>
+    <button class="btn" onclick="tutupSambutan()" style="background:#2563eb;color:#fff;margin:14px 0 0;width:100%;padding:13px;font-size:15px">🎮 Mulai Main</button>
+  </div>
+</div>
+<script>
+var _sambutanLanjutan = null;
+function tampilTerimaKasih(nama){
+  var n = document.getElementById('tkNama'); if(n) n.textContent = nama;
+  var m = document.getElementById('modalTerimaKasih');
+  if(!m) return;
+  m.classList.remove('hidden'); m.style.display = 'flex';
+}
+function tutupTerimaKasih(){
+  var m = document.getElementById('modalTerimaKasih');
+  if(m){ m.classList.add('hidden'); m.style.display = 'none'; }
+  try{ pilihTabAuth('login'); }catch(e){}
+  var lu = document.getElementById('loginUser');
+  var n = document.getElementById('tkNama');
+  if(lu && n) lu.value = n.textContent;
+  var lp = document.getElementById('loginPin'); if(lp) lp.focus();
+  tampilAlertAuth('Akun berhasil dibuat. Silakan Login pakai Username & PIN barumu.', false);
+}
+function tampilSambutan(nama, role){
+  var j = document.getElementById('sambJudul');
+  var isi = document.getElementById('sambIsi');
+  var sapaan = (role === 'admin') ? 'Selamat Datang, Admin!' : (role === 'host' ? 'Selamat Datang, Host!' : 'Selamat Datang, ' + nama + '!');
+  if(j) j.textContent = sapaan;
+  if(isi){
+    if(role === 'admin') isi.textContent = 'Kamu masuk sebagai Admin. Kelola akun, kunci, dan pantau permainan dari Panel Admin.';
+    else if(role === 'host') isi.textContent = 'Senang kamu kembali, ' + nama + '! Kamu bisa buat Room dan pimpin permainan Bingo 75 hari ini.';
+    else isi.textContent = 'Senang kamu kembali, ' + nama + '! Pilih Main Bingo 75 atau Multi Player, dan semoga dapat BINGO hari ini.';
+  }
+  var m = document.getElementById('modalSambutan');
+  if(!m) return;
+  m.classList.remove('hidden'); m.style.display = 'flex';
+}
+function tutupSambutan(){
+  var m = document.getElementById('modalSambutan');
+  if(m){ m.classList.add('hidden'); m.style.display = 'none'; }
+  var fn = _sambutanLanjutan; _sambutanLanjutan = null;
+  if(typeof fn === 'function'){ try{ fn(); }catch(e){} }
+}
+</script>
+
+</body></html>

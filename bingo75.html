@@ -489,7 +489,7 @@ body.theme-clean .theme-pill.active-theme {
 <h1 style="text-align:center;margin:8px 0 2px">XMS Bingo</h1><p style="text-align:center;margin:0 0 2px;font-weight:700">Main Bingo Bareng — Gampang & Seru! 🎉</p>
 <div class="hero-bola"><span>B</span><span>I</span><span>N</span><span>G</span><span>O</span></div>
 <span class="status" id="statusHome" style="background:#fef08a">Menghubungkan ke server...</span>
-<div class="card" id="cardHost"><div style="display:flex;justify-content:space-between;align-items:center"><b>🎮 Mulai Bermain (<span id="lblUserB75">-</span>)</b><button id="btnCardHost" onclick="toggleCardHost()" style="background:#111;color:#fff;padding:8px 12px;font-size:13px;width:auto">▲ Minimize</button></div><div id="isiCardHost" style="margin-top:10px"><button id="btnJadiHostHome" class="btn-host" style="display:none" onclick="bukaPinHost()">🎙️ BUAT ROOM SEBAGAI HOST</button><button class="btn-player" onclick="kePemain()">🎲 JOIN ROOM (PEMAIN)</button>
+<div class="card" id="cardHost"><div style="display:flex;justify-content:space-between;align-items:center"><b>🎮 Pilih Role — Mau main sebagai apa? (<span id="lblUserB75">-</span>)</b><button id="btnCardHost" onclick="toggleCardHost()" style="background:#111;color:#fff;padding:8px 12px;font-size:13px;width:auto">▲ Minimize</button></div><div id="isiCardHost" style="margin-top:10px"><button id="btnJadiHostHome" class="btn-host" style="display:none" onclick="bukaPinHost()">🎙️ JADI HOST — Buat Room</button><button class="btn-player" onclick="kePemain()">▶️ JADI PEMAIN — Join Room</button>
 </div></div>
 <div class="card"><div style="display:flex;justify-content:space-between;align-items:center"><b>🎮 Cara Main</b><button id="btnCaraMain" onclick="toggleCaraMain()" style="background:#111;color:#fff;padding:8px 12px;font-size:13px;width:auto">▶️ Lihat</button></div><div id="isiCaraMain" style="display:none;margin-top:8px"><p class="small" style="margin:0">1️⃣ Host pencet <b>JADI HOST</b>, isi PIN + Kode Room (angka).<br>2️⃣ Bagikan Kode Room / Link / QR ke pemain.<br>3️⃣ Pemain pencet <b>JOIN ROOM</b>, isi nama, tunggu disetujui, lalu SPIN! 🎲<br>4️⃣ Kartu 5x5, angka 1–75 (kolom B-I-N-G-O, FREE di tengah). Dapat <b>1 garis</b> (mendatar / tegak / diagonal) = <b>BINGO, menang!</b> 🏆</p></div></div>
 <div class="card"><b>🎯 Contoh Menang (Diagonal)</b><table class="tabel-kartu" style="width:100%;border-collapse:separate;border-spacing:6px;margin-top:10px"><tr><th style="background:#D32F2F;color:#fff;border:2px solid #111;border-radius:10px;padding:8px 0;text-align:center;font-weight:900;font-size:18px">B</th><th style="background:#F97316;color:#fff;border:2px solid #111;border-radius:10px;padding:8px 0;text-align:center;font-weight:900;font-size:18px">I</th><th style="background:#EAB308;color: #111;border:2px solid #111;border-radius:10px;padding:8px 0;text-align:center;font-weight:900;font-size:18px">N</th><th style="background:#22C55E;color:#fff;border:2px solid #111;border-radius:10px;padding:8px 0;text-align:center;font-weight:900;font-size:18px">G</th><th style="background:#3B82F6;color:#fff;border:2px solid #111;border-radius:10px;padding:8px 0;text-align:center;font-weight:900;font-size:18px">O</th></tr><tr><td class="sel-kartu mark" style="border:2px solid #111;border-radius:10px;padding:12px 0;text-align:center;font-weight:800;font-size:18px;background:#16a34a;color:#fff">5</td><td class="sel-kartu" style="border:2px solid #111;border-radius:10px;padding:12px 0;text-align:center;font-weight:800;font-size:18px;background:#fff;color:#111">18</td><td class="sel-kartu" style="border:2px solid #111;border-radius:10px;padding:12px 0;text-align:center;font-weight:800;font-size:18px;background:#fff;color:#111">33</td><td class="sel-kartu" style="border:2px solid #111;border-radius:10px;padding:12px 0;text-align:center;font-weight:800;font-size:18px;background:#fff;color:#111">52</td><td class="sel-kartu" style="border:2px solid #111;border-radius:10px;padding:12px 0;text-align:center;font-weight:800;font-size:18px;background:#fff;color:#111">63</td></tr><tr><td class="sel-kartu" style="border:2px solid #111;border-radius:10px;padding:12px 0;text-align:center;font-weight:800;font-size:18px;background:#fff;color:#111">12</td><td class="sel-kartu mark" style="border:2px solid #111;border-radius:10px;padding:12px 0;text-align:center;font-weight:800;font-size:18px;background:#16a34a;color:#fff">22</td><td class="sel-kartu" style="border:2px solid #111;border-radius:10px;padding:12px 0;text-align:center;font-weight:800;font-size:18px;background:#fff;color:#111">41</td><td class="sel-kartu" style="border:2px solid #111;border-radius:10px;padding:12px 0;text-align:center;font-weight:800;font-size:18px;background:#fff;color:#111">58</td><td class="sel-kartu" style="border:2px solid #111;border-radius:10px;padding:12px 0;text-align:center;font-weight:800;font-size:18px;background:#fff;color:#111">71</td></tr><tr><td class="sel-kartu" style="border:2px solid #111;border-radius:10px;padding:12px 0;text-align:center;font-weight:800;font-size:18px;background:#fff;color:#111">7</td><td class="sel-kartu" style="border:2px solid #111;border-radius:10px;padding:12px 0;text-align:center;font-weight:800;font-size:18px;background:#fff;color:#111">29</td><td class="sel-kartu mark free" style="border:2px solid #111;border-radius:10px;padding:12px 0;text-align:center;font-weight:800;font-size:18px;background:#f59e0b;color:#fff">⭐</td><td class="sel-kartu" style="border:2px solid #111;border-radius:10px;padding:12px 0;text-align:center;font-weight:800;font-size:18px;background:#fff;color:#111">47</td><td class="sel-kartu" style="border:2px solid #111;border-radius:10px;padding:12px 0;text-align:center;font-weight:800;font-size:18px;background:#fff;color:#111">68</td></tr><tr><td class="sel-kartu" style="border:2px solid #111;border-radius:10px;padding:12px 0;text-align:center;font-weight:800;font-size:18px;background:#fff;color:#111">14</td><td class="sel-kartu" style="border:2px solid #111;border-radius:10px;padding:12px 0;text-align:center;font-weight:800;font-size:18px;background:#fff;color:#111">16</td><td class="sel-kartu" style="border:2px solid #111;border-radius:10px;padding:12px 0;text-align:center;font-weight:800;font-size:18px;background:#fff;color:#111">38</td><td class="sel-kartu mark" style="border:2px solid #111;border-radius:10px;padding:12px 0;text-align:center;font-weight:800;font-size:18px;background:#16a34a;color:#fff">60</td><td class="sel-kartu" style="border:2px solid #111;border-radius:10px;padding:12px 0;text-align:center;font-weight:800;font-size:18px;background:#fff;color:#111">75</td></tr><tr><td class="sel-kartu" style="border:2px solid #111;border-radius:10px;padding:12px 0;text-align:center;font-weight:800;font-size:18px;background:#fff;color:#111">3</td><td class="sel-kartu" style="border:2px solid #111;border-radius:10px;padding:12px 0;text-align:center;font-weight:800;font-size:18px;background:#fff;color:#111">25</td><td class="sel-kartu" style="border:2px solid #111;border-radius:10px;padding:12px 0;text-align:center;font-weight:800;font-size:18px;background:#fff;color:#111">44</td><td class="sel-kartu" style="border:2px solid #111;border-radius:10px;padding:12px 0;text-align:center;font-weight:800;font-size:18px;background:#fff;color:#111">49</td><td class="sel-kartu mark" style="border:2px solid #111;border-radius:10px;padding:12px 0;text-align:center;font-weight:800;font-size:18px;background:#16a34a;color:#fff">66</td></tr></table><p class="small" style="margin:8px 0 0">Hijau = angka sudah keluar. 5, 22, ⭐, 60, 66 (diagonal) = <b>1 garis</b> → <b>BINGO!</b> 🏆</p></div><div class="modal-awal" id="pinHost" onclick="if(event.target===this) tutupPinHost()"><div class="modal-box"><div style="display:flex;justify-content:space-between;align-items:center"><b>🎙️ Buat Room Host</b><button onclick="tutupPinHost()" style="background:#111;color:#fff;padding:6px 12px;font-size:14px;width:auto;border-radius:8px">✕</button></div><p class="small" style="margin:6px 0 8px">Akun Host aktif: <b id="lblHostLoginName">-</b></p><label>Kode Room (angka, maks 6 digit)</label><input id="inputKodeRoom" type="tel" inputmode="numeric" pattern="[0-9]*" maxlength="6" oninput="this.value=this.value.replace(/[^0-9]/g,'').slice(0,6)" placeholder="Contoh: 123456" onkeydown="if(event.key==='Enter') konfirmasiPinHost()"><p class="small" style="margin:4px 0 0">Pilih angka yang gampang diingat dan bagikan ke pemain.</p><button class="btn-host" onclick="konfirmasiPinHost()">🚀 BUAT ROOM SEKARANG</button><button onclick="tutupPinHost()">Batal</button><p class="small" id="infoPinHost" style="margin:6px 0 0"></p></div></div>
@@ -689,7 +689,7 @@ function syncAuthBingo75(){
   }
   let lbl = document.getElementById('lblUserB75'); if(lbl) lbl.textContent = auth.username;
   let lblH = document.getElementById('lblHostLoginName'); if(lblH) lblH.textContent = auth.username;
-  let btnH = document.getElementById('btnJadiHostHome'); if(btnH) btnH.style.display = (auth.role === 'host') ? 'block' : 'none';
+  let btnH = document.getElementById('btnJadiHostHome'); if(btnH) btnH.style.display = 'block'; // SEMUA BISA JADI HOST
   let inpNama = document.getElementById('nama');
   if(inpNama && auth.role !== 'admin'){ inpNama.value = auth.username; inpNama.readOnly = true; }
   return auth;
@@ -705,9 +705,20 @@ window.masukModeAdmin = function(){
   setStatus(true, 'Terhubung ✓ Admin');
   tampilkanAdmin();
 };
+
+window.tampilHomeBingo75 = function(){
+  try{ syncAuthBingo75(); }catch(e){}
+  try{ document.getElementById('admin').classList.add('hidden'); }catch(e){}
+  try{ document.getElementById('host').classList.add('hidden'); }catch(e){}
+  try{ document.getElementById('player').classList.add('hidden'); }catch(e){}
+  try{ document.getElementById('home').classList.remove('hidden'); }catch(e){}
+  try{ tutupPinHost(); }catch(e){}
+  try{ var j=document.getElementById('join'); if(j) j.style.display='none'; }catch(e){}
+  try{ pulihkanCardHost(); }catch(e){}
+};
 window.bukaBuatRoomHost = function(){
   let auth = syncAuthBingo75();
-  if(!auth || auth.role !== 'host'){ popupInfo('Akun kamu belum memiliki akses Host. Hubungi Admin.'); return; }
+  if(!auth){ popupInfo('Login dulu.'); return; } // SEMUA PEMAIN BISA JADI HOST
   if(mode === 'host' && roomId) return;
   document.getElementById('admin').classList.add('hidden');
   document.getElementById('player').classList.add('hidden');
@@ -945,7 +956,15 @@ function acakKartu(){
   let cols=[[1,15],[16,30],[31,45],[46,60],[61,75]]; let card=[];
  for(let c=0;c<5;c++){ let pool=[]; for(let n=cols[c][0];n<=cols[c][1];n++) pool.push(n); pool.sort(()=>Math.random()-0.5); card.push(pool.slice(0,5)); }
  let flat=[]; for(let r=0;r<5;r++) for(let c=0;c<5;c++) flat.push(card[c][r]); flat[12]='FREE'; return flat; }
-function bukaPinHost(){ try{ let auth=syncAuthBingo75(); if(!auth || auth.role!=='host'){ popupInfo('Akun kamu bukan Host. Minta Admin mengaktifkan akses Host.'); return; } var c=document.getElementById('pinHost'); if(c) c.style.display='block'; var i=document.getElementById('inputKodeRoom'); if(i) i.focus(); }catch(e){ popupInfo('Gagal buka form Host: '+e.message); } }
+function bukaPinHost(){
+  // SEMUA PEMAIN BISA JADI HOST - tidak ada cek role di sini
+  try{
+    let auth=syncAuthBingo75();
+    if(!auth){ popupInfo('Login dulu.'); return; }
+    var c=document.getElementById('pinHost'); if(c) c.style.display='block';
+    var i=document.getElementById('inputKodeRoom'); if(i) i.focus();
+  }catch(e){ popupInfo('Gagal buka form Host: '+e.message); }
+}
 function tutupPinHost(){ var c=document.getElementById('pinHost'); if(c) c.style.display='none'; }
 function tutupJoin(){ var j=document.getElementById('join'); if(j) j.style.display='none'; pulihkanCardHost(); }
 function kePemain(){ try{ let auth=syncAuthBingo75(); if(!auth) return; var j=document.getElementById('join'); if(!j){ popupInfo('Form gabung tidak ketemu, refresh halaman.'); return; } var n=document.getElementById('nama'); if(n){ n.value=auth.username; n.readOnly=true; } j.style.display='block'; var k=document.getElementById('kode'); if(k) k.focus(); }catch(e){ popupInfo('Gagal buka form pemain: '+e.message); } }
@@ -1320,9 +1339,9 @@ async function hapusHostOlehAdmin(u, roomIdTarget){
 async function konfirmasiPinHost(){
   let infoEl=document.getElementById('infoPinHost'); if(infoEl) infoEl.textContent='Mengecek room...';
   let auth = syncAuthBingo75();
-  if(!auth || auth.role !== 'host'){
-    if(infoEl) infoEl.textContent='Akun bukan Host.';
-    popupInfo('Akun kamu belum memiliki akses Host. Hubungi Admin.');
+  if(!auth){
+    if(infoEl) infoEl.textContent='Login dulu.';
+    popupInfo('Login dulu.');
     return;
   }
   let user = auth.username;

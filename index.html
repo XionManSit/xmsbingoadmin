@@ -1,0 +1,311 @@
+<!DOCTYPE html><html lang="id"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><meta name="xms-versi" content="6-split"><title>XMS Bingo - V6 (Login Terpadu)</title><meta name="theme-color" content="#0a0f24"><link rel="manifest" href="./manifest.json"><style>html,body{margin:0;padding:0;height:100%;overflow:hidden;background:#0f172a}iframe{width:100%;height:100vh;height:100svh;border:0;display:block;background:#fff;content-visibility:auto;contain:strict}</style></head><body>
+<iframe id="frame-landing" title="XMS Bingo - Masuk &amp; Daftar" src="landing.html"></iframe>
+<iframe id="frame-bingo75" title="XMS Bingo 75" style="display:none" src="bingo75.html"></iframe>
+<iframe id="frame-multi" title="XMS Bingo Multi Player" style="display:none" src="multi.html"></iframe>
+
+<script>
+// Shared Device ID & Unified Auth Controller (Pemain, Host, Admin)
+var _devId = localStorage.getItem('xms_device_id');
+if(!_devId){
+  _devId = 'HP-' + Math.random().toString(36).slice(2,8).toUpperCase() + '-' + Date.now().toString(36);
+  try{ localStorage.setItem('xms_device_id', _devId); }catch(e){}
+}
+function getDeviceId(){ return _devId; }
+
+var pendingRoomCode = '';
+var pendingMultiCode = '';
+try{
+  var _qp = new URLSearchParams(location.search);
+  if(_qp.get('room')) pendingRoomCode = String(_qp.get('room')).replace(/[^0-9]/g,'').slice(0,6);
+  if(_qp.get('multi')) pendingMultiCode = String(_qp.get('multi')).replace(/[^0-9]/g,'').slice(0,6);
+}catch(e){}
+
+function getAuthUser(){
+  try{
+    var raw = localStorage.getItem('xms_auth');
+    if(!raw) return null;
+    var obj = JSON.parse(raw);
+    return (obj && obj.username) ? obj : null;
+  }catch(e){ return null; }
+}
+function setAuthUser(userObj){
+  try{ localStorage.setItem('xms_auth', JSON.stringify(userObj)); }catch(e){}
+}
+function clearAuthUser(){
+  try{
+    localStorage.removeItem('xms_auth');
+    localStorage.removeItem('xms_host_room');
+    localStorage.removeItem('xms_host_user');
+    localStorage.removeItem('xms_last_player');
+    localStorage.removeItem('xms_last_multi');
+  }catch(e){}
+  showView('landing', true);
+}
+
+var IDS={landing:'frame-landing',bingo75:'frame-bingo75',multi:'frame-multi'};
+function showView(nama,dorong){
+  if(!IDS[nama]) nama='landing';
+  if((nama==='bingo75' || nama==='multi') && !getAuthUser()){
+    nama = 'landing';
+  }
+  for(var k in IDS){
+    var f=document.getElementById(IDS[k]);
+    if(f){
+      var aktif=(k===nama);
+      f.style.display=aktif?'block':'none';
+      f.style.visibility=aktif?'visible':'hidden';
+      f.style.contentVisibility=aktif?'visible':'hidden';
+      try{ if(aktif){ f.removeAttribute('inert'); } else { f.setAttribute('inert',''); } }catch(e){}
+    }
+  }
+  try{
+    if(nama==='landing'){
+      var fl = document.getElementById('frame-landing');
+      if(fl && fl.contentWindow && typeof fl.contentWindow.renderTampilanUser==='function'){
+        fl.contentWindow.renderTampilanUser(getAuthUser());
+      }
+    } else if(nama==='bingo75'){
+      var fb = document.getElementById('frame-bingo75');
+      if(fb && fb.contentWindow && typeof fb.contentWindow.syncAuthBingo75==='function'){
+        fb.contentWindow.syncAuthBingo75();
+      }
+    } else if(nama==='multi'){
+      var fm = document.getElementById('frame-multi');
+      if(fm && fm.contentWindow && typeof fm.contentWindow.syncAuthMulti==='function'){
+        fm.contentWindow.syncAuthMulti();
+      }
+    }
+  }catch(e){}
+  if(dorong && location.hash!=='#'+nama){ try{ history.pushState({view:nama},'', '#'+nama); }catch(e){} }
+  try{ window.scrollTo(0,0); }catch(e){}
+}
+function switchView(nama){ showView(nama,true); }
+function syncAllThemes(t){
+  for(var k in IDS){
+    try{
+      var fr = document.getElementById(IDS[k]);
+      if(fr && fr.contentWindow && typeof fr.contentWindow.terapkanTemaGaya === 'function'){
+        fr.contentWindow.terapkanTemaGaya(t);
+      }
+    }catch(e){}
+  }
+}
+
+function jalankanDiFrame(frameId, fnName, arg){
+  var coba = 0;
+  var t = setInterval(function(){
+    coba++;
+    try{
+      var fr = document.getElementById(frameId);
+      if(fr && fr.contentWindow && typeof fr.contentWindow[fnName] === 'function'){
+        clearInterval(t);
+        fr.contentWindow[fnName](arg);
+        return;
+      }
+    }catch(e){}
+    if(coba >= 25) clearInterval(t);
+  }, 80);
+}
+
+function openAdminPanel(){
+  var u = getAuthUser();
+  if(!u || u.role!=='admin'){ showView('landing',true); return; }
+  showView('bingo75',true);
+  jalankanDiFrame('frame-bingo75', 'masukModeAdmin');
+}
+
+function openHostCreateRoom(){   var u = getAuthUser();   if(!u){ showView('landing',true); return; } // SEMUA PEMAIN BISA JADI HOST
+  showView('bingo75',true);
+  jalankanDiFrame('frame-bingo75', 'bukaBuatRoomHost');
+}
+
+function openBingo75Player(kodeOpt){
+  var u = getAuthUser();
+  if(!u){ if(kodeOpt) pendingRoomCode = String(kodeOpt); showView('landing',true); return; }
+  showView('bingo75',true);
+  jalankanDiFrame('frame-bingo75', 'bukaJoinTerpadu', kodeOpt || '');
+}
+
+function openMultiPlayer(kodeOpt){
+  var u = getAuthUser();
+  if(!u){ if(kodeOpt) pendingMultiCode = String(kodeOpt); showView('landing',true); return; }
+  showView('multi',true);
+  jalankanDiFrame('frame-multi', 'syncAuthMulti');
+  if(kodeOpt){
+    jalankanDiFrame('frame-multi', 'bukaJoinMultiTerpadu', kodeOpt);
+  }
+}
+
+
+// ==================== PENGAWAS KETAT: 1 AKUN = 1 HP & 5 MENIT IDLE AUTO-LOGOUT ====================
+var _DB_MASTER = 'https://gen-lang-client-0952182913-default-rtdb.asia-southeast1.firebasedatabase.app';
+var _lastUserActivity = Date.now();
+var _lastServerHeartbeat = 0;
+var _isLoggingOutIdle = false;
+
+function catatAktivitasUser(){
+  _lastUserActivity = Date.now();
+}
+['pointerdown','touchstart','keydown','click','scroll'].forEach(function(ev){
+  window.addEventListener(ev, catatAktivitasUser, {passive: true, capture: true});
+});
+
+async function paksaKeluarSesi(pesanAlasan, hapusServerLock){
+  if(_isLoggingOutIdle) return;
+  _isLoggingOutIdle = true;
+  try{
+    var u = getAuthUser();
+    if(hapusServerLock && u && u.username){
+      try{
+        await fetch(_DB_MASTER + '/config/userAktif/' + encodeURIComponent(u.username) + '.json', {method: 'DELETE', keepalive: true});
+      }catch(e){}
+      if(u.role === 'host'){
+        try{
+          await fetch(_DB_MASTER + '/config/hostAktif/' + encodeURIComponent(u.username) + '.json', {method: 'DELETE', keepalive: true});
+        }catch(e){}
+      }
+    }
+    // Bersihkan room aktif jika sedang di dalam Bingo 75 atau Multi Player
+    try{
+      var fb = document.getElementById('frame-bingo75');
+      if(fb && fb.contentWindow && typeof fb.contentWindow.stopRoomStream75 === 'function'){
+        fb.contentWindow.stopRoomStream75();
+      }
+    }catch(e){}
+    try{
+      var fm = document.getElementById('frame-multi');
+      if(fm && fm.contentWindow && typeof fm.contentWindow.stopMultiStream === 'function'){
+        fm.contentWindow.stopMultiStream();
+      }
+    }catch(e){}
+
+    clearAuthUser();
+    try{
+      var fl = document.getElementById('frame-landing');
+      if(fl && fl.contentWindow){
+        if(typeof fl.contentWindow.renderTampilanUser === 'function') fl.contentWindow.renderTampilanUser(null);
+        if(typeof fl.contentWindow.tampilAlertAuth === 'function') fl.contentWindow.tampilAlertAuth(pesanAlasan, false);
+      }
+    }catch(e){}
+  }finally{
+    setTimeout(function(){ _isLoggingOutIdle = false; }, 1500);
+  }
+}
+
+setInterval(async function(){
+  var u = getAuthUser();
+  if(!u || !u.username) return;
+  var now = Date.now();
+
+  // 1. Cek batas diam (idle) 5 menit (300.000 ms) tanpa reaksi pengguna
+  if(now - _lastUserActivity >= 300000){
+    await paksaKeluarSesi('Anda keluar otomatis karena 5 menit tidak ada reaksi. Silakan login ulang.', true);
+    return;
+  }
+
+  // 2. Cek kunci perangkat di server tiap 12 detik (pastikan akun tidak diambil/dipakai HP lain & perbarui waktu aktif)
+  if(now - _lastServerHeartbeat >= 12000){
+    _lastServerHeartbeat = now;
+    try{
+      var r = await fetch(_DB_MASTER + '/config/userAktif/' + encodeURIComponent(u.username) + '.json', {cache: 'no-store'});
+      if(r.ok){
+        var lock = await r.json();
+        if(lock && lock.deviceId && lock.deviceId !== _devId){
+          // Akun dipakai di perangkat lain -> langsung keluarkan HP ini tanpa menghapus kunci HP baru
+          await paksaKeluarSesi('Akun "' + u.username + '" baru saja masuk di HP lain. Sesi di HP ini ditutup.', false);
+          return;
+        }
+        // Perbarui timestamp aktif di server agar kunci tetap hidup selama user masih berinteraksi
+        await fetch(_DB_MASTER + '/config/userAktif/' + encodeURIComponent(u.username) + '.json', {
+          method: 'PUT',
+          headers: {'Content-Type': 'application/json'},
+          body: JSON.stringify({username: u.username, role: u.role, deviceId: _devId, waktu: Date.now()})
+        });
+      }
+    }catch(e){}
+  }
+}, 3000);
+
+window.addEventListener('popstate',function(){ var h=(location.hash||'').replace('#','')||'landing'; showView(h,false); });
+(function(){
+  var h=(location.hash||'').replace('#','')||'landing';
+  if(pendingMultiCode && getAuthUser()){
+    var mCode = pendingMultiCode;
+    pendingMultiCode = '';
+    openMultiPlayer(mCode);
+  } else if(pendingRoomCode && getAuthUser()){
+    var code = pendingRoomCode;
+    pendingRoomCode = '';
+    openBingo75Player(code);
+  } else {
+    showView(h,false);
+  }
+})();
+</script>
+<script>
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', function() {
+    navigator.serviceWorker.register('./sw.js')
+      .then(function(reg) { console.log('[XMS] SW aktif:', reg.scope); })
+      .catch(function(err) { console.log('[XMS] SW gagal (tetap jalan online):', err); });
+  });
+}
+</script>
+
+<div id="idleCountdown" style="display:none;position:fixed;bottom:8px;right:8px;z-index:999999;background:#111;color:#fff;font-size:12px;font-weight:800;padding:6px 10px;border-radius:999px;box-shadow:0 4px 12px rgba(0,0,0,.35)">⏳ Auto-logout dalam 5:00</div>
+<div id="xmsAudioBar" style="position:fixed;bottom:8px;left:8px;z-index:999999;display:flex;gap:6px">
+  <button id="xmsMusikBtn" onclick="xmsMusikToggle()" style="background:#7c3aed;color:#fff;border:0;padding:8px 12px;border-radius:999px;font-size:12px;font-weight:800;box-shadow:0 4px 12px rgba(0,0,0,.35);cursor:pointer">🎵 Musik: OFF</button>
+  <button id="xmsSuaraBtn" onclick="xmsSuaraToggle()" style="background:#16a34a;color:#fff;border:0;padding:8px 12px;border-radius:999px;font-size:12px;font-weight:800;box-shadow:0 4px 12px rgba(0,0,0,.35);cursor:pointer">🔊 Suara: ON</button>
+</div>
+<script>
+// ===== PUSAT: Countdown Idle 5 menit =====
+function updateIdleCountdown(){
+  try{
+    var el=document.getElementById('idleCountdown'); if(!el) return;
+    var u=getAuthUser(); if(!u||!u.username){ el.style.display='none'; return; }
+    var sisa=300000-(Date.now()-_lastUserActivity);
+    if(sisa<=0){ el.style.display='none'; return; }
+    var m=Math.floor(sisa/60000), d=Math.floor((sisa%60000)/1000);
+    el.textContent='⏳ Auto-logout dalam '+m+':'+(d<10?'0':'')+d;
+    el.style.background=sisa<60000?'#dc2626':'#111'; el.style.display='block';
+  }catch(e){}
+}
+setInterval(updateIdleCountdown,1000);
+// ===== PUSAT: Suara + Musik =====
+var _xmsCtx=null,_xmsMusikTimer=null,_xmsMusikIdx=0;
+function xmsSuaraAktif(){ try{ return localStorage.getItem('xms_suara')!=='OFF'; }catch(e){ return true; } }
+function xmsMusikAktif(){ try{ return localStorage.getItem('xms_musik')==='ON'; }catch(e){ return false; } }
+function xmsBukaAudio(){ try{ if(!_xmsCtx) _xmsCtx=new (window.AudioContext||window.webkitAudioContext)(); if(_xmsCtx.state==='suspended') _xmsCtx.resume(); }catch(e){} }
+function xmsBeep(freq){ try{ if(!xmsSuaraAktif()) return; xmsBukaAudio(); if(!_xmsCtx) return; var o=_xmsCtx.createOscillator(),g=_xmsCtx.createGain(); o.type='sine'; o.frequency.value=freq||880; g.gain.value=0.15; o.connect(g); g.connect(_xmsCtx.destination); o.start(); o.stop(_xmsCtx.currentTime+0.3); }catch(e){} }
+function xmsBicara(teks){ try{ if(!xmsSuaraAktif()) return; xmsBukaAudio(); xmsBeep(880); if(typeof speechSynthesis==='undefined') return; try{ speechSynthesis.cancel(); }catch(e){} var u=new SpeechSynthesisUtterance(teks); u.lang='id-ID'; u.rate=1; u.volume=1; try{ var vs=speechSynthesis.getVoices()||[]; for(var i=0;i<vs.length;i++){ if((vs[i].lang||'').toLowerCase().indexOf('id')===0){ u.voice=vs[i]; break; } } }catch(e){} speechSynthesis.speak(u); }catch(e){} }
+var _xmsLagu=[523,659,784,659,587,659,784,1047,784,659,587,523,0,523,659,784];
+function xmsMusikMainSatuNada(){ try{ if(!_xmsCtx) return; var nada=_xmsLagu[_xmsMusikIdx%_xmsLagu.length]; _xmsMusikIdx++; if(!nada) return; var o=_xmsCtx.createOscillator(),g=_xmsCtx.createGain(); o.type='triangle'; o.frequency.value=nada; g.gain.value=0.05; o.connect(g); g.connect(_xmsCtx.destination); o.start(); o.stop(_xmsCtx.currentTime+0.32); }catch(e){} }
+function xmsMusikMulai(){ try{ xmsBukaAudio(); if(!_xmsCtx) return; if(_xmsMusikTimer) return; _xmsMusikTimer=setInterval(xmsMusikMainSatuNada,380); try{ localStorage.setItem('xms_musik','ON'); }catch(e){} var b=document.getElementById('xmsMusikBtn'); if(b) b.textContent='🎵 Musik: ON'; }catch(e){} }
+function xmsMusikStop(){ try{ if(_xmsMusikTimer){ clearInterval(_xmsMusikTimer); _xmsMusikTimer=null; } try{ localStorage.setItem('xms_musik','OFF'); }catch(e){} var b=document.getElementById('xmsMusikBtn'); if(b) b.textContent='🎵 Musik: OFF'; }catch(e){} }
+function xmsMusikToggle(){ if(_xmsMusikTimer) xmsMusikStop(); else xmsMusikMulai(); }
+function xmsSuaraToggle(){ try{ var on=!xmsSuaraAktif(); localStorage.setItem('xms_suara',on?'ON':'OFF'); var b=document.getElementById('xmsSuaraBtn'); if(b){ b.textContent=on?'🔊 Suara: ON':'🔇 Suara: OFF'; b.style.background=on?'#16a34a':'#b00'; } if(on) xmsBicara('Suara diaktifkan'); }catch(e){} }
+// ===== PUSAT: Wake Lock =====
+var _xmsWakeSentinel=null,_xmsWakeTerakhir=0;
+async function xmsMintaWakeLock(){ try{ if(!('wakeLock' in navigator)) return; if(Date.now()-_xmsWakeTerakhir<5000) return; _xmsWakeTerakhir=Date.now(); if(_xmsWakeSentinel&&!_xmsWakeSentinel.released) return; _xmsWakeSentinel=await navigator.wakeLock.request('screen'); try{ _xmsWakeSentinel.addEventListener('release',function(){ _xmsWakeSentinel=null; }); }catch(e){} }catch(e){} }
+document.addEventListener('pointerdown',function(){ xmsBukaAudio(); if(xmsMusikAktif()) xmsMusikMulai(); xmsMintaWakeLock(); },{passive:true});
+document.addEventListener('visibilitychange',function(){ if(!document.hidden) xmsMintaWakeLock(); });
+setInterval(function(){ if(!document.hidden) xmsMintaWakeLock(); },60000);
+xmsMintaWakeLock();
+(function(){ try{ var sb=document.getElementById('xmsSuaraBtn'); if(sb){ var on=xmsSuaraAktif(); sb.textContent=on?'🔊 Suara: ON':'🔇 Suara: OFF'; sb.style.background=on?'#16a34a':'#b00'; } var mb=document.getElementById('xmsMusikBtn'); if(mb&&xmsMusikAktif()) mb.textContent='🎵 Musik: ON (sentuh layar untuk mulai)'; }catch(e){} })();
+</script>
+
+<script>
+var XMS_DB = 'https://gen-lang-client-0952182913-default-rtdb.asia-southeast1.firebasedatabase.app';
+async function xmsApi(method, path, body){ try{ var r=await fetch(XMS_DB+path,{method:method,headers:{'Content-Type':'application/json'},body:body!==undefined?JSON.stringify(body):undefined,cache:'no-store'}); if(!r.ok) throw new Error('HTTP '+r.status); var tx=await r.text(); try{ return JSON.parse(tx); }catch(e){ return tx; } }catch(e){ throw e; } }
+function xmsGetTemaGaya(){ try{ var v=localStorage.getItem('xms_tema_gaya'); if(v==='royal'||v==='arcade'||v==='clean') return v; if(localStorage.getItem('xms_tema')==='terang') return 'clean'; }catch(e){} return 'royal'; }
+function xmsSetTemaGaya(v){ try{ localStorage.setItem('xms_tema_gaya',v); }catch(e){} xmsSyncTemaAll(); }
+function xmsSyncTemaAll(){ try{ var tema=xmsGetTemaGaya(); ['frame-landing','frame-bingo75','frame-multi'].forEach(function(fid){ try{ var fr=document.getElementById(fid); if(fr&&fr.contentWindow&&typeof fr.contentWindow.terapkanTemaGaya==='function') fr.contentWindow.terapkanTemaGaya(tema); }catch(e){} }); }catch(e){} }
+var xmsServerOffset=0;
+function xmsServerNow(){ return Date.now()+xmsServerOffset; }
+async function xmsSyncServerTime(){ try{ var off=await xmsApi('GET','/config.json?shallow=true'); if(typeof off==='number') xmsServerOffset=off; }catch(e){} }
+setTimeout(xmsSyncServerTime,500); setInterval(xmsSyncServerTime,30000);
+async function xmsCekOnline(){ try{ await xmsApi('GET','/config.json?shallow=true'); ['frame-landing','frame-bingo75','frame-multi'].forEach(function(fid){ try{ var fr=document.getElementById(fid); if(fr&&fr.contentWindow&&typeof fr.contentWindow.xmsTerimaStatusOnline==='function') fr.contentWindow.xmsTerimaStatusOnline(true); }catch(e){} }); return true; }catch(e){ return false; } }
+setInterval(function(){ if(!document.hidden) xmsCekOnline(); },30000);
+async function xmsCekUpdate(){ try{ var r=await fetch(location.pathname+'?cek='+Date.now(),{headers:{Range:'bytes=0-7999'}}); var teks=await r.text(); var m=teks.match(/xms-versi"\s*content="(\d+)"/); if(m) return parseInt(m[1],10); }catch(e){} return null; }
+</script>
+</body></html>

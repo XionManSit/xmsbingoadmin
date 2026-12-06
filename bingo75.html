@@ -1,0 +1,2200 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="utf-8"><meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,minimum-scale=1,user-scalable=no">
+<meta name="xms-versi" content="6">
+<meta name="theme-color" content="#111111">
+<title>XMS Bingo</title>
+<style>
+*{box-sizing:border-box}/* V6 Anti-Leg Login: pas keyboard kebuka (input fokus), pause animasi berat + cegah iOS zoom */ input,select,textarea{font-size:16px !important} body:has(input:not([readonly]):focus,textarea:not([readonly]):focus,select:focus) .salju-natal,body:has(input:not([readonly]):focus,textarea:not([readonly]):focus,select:focus) .salju-natal span,body:has(input:not([readonly]):focus,textarea:not([readonly]):focus,select:focus) .hero-bola span{animation-play-state:paused !important} body:has(input:not([readonly]):focus,textarea:not([readonly]):focus,select:focus) .confetti{animation-play-state:paused !important} #popupPinHost{background:rgba(0,0,0,.6) !important;backdrop-filter:none} body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial;background:radial-gradient(ellipse at 50% 0%, #1E2A5A 0%, #0F1B3D 60%);color:#E8ECFF;padding:16px;touch-action:pan-y /* V133: kunci zoom - boleh scroll, tidak bisa zoom in/out */}
+/* V152: Mode Terang - buat main di luar / bawah matahari (layar gelap silau + susah dibaca). Per-HP (disimpan di localStorage). */
+body.tema-terang{background:linear-gradient(180deg,#E8EEF7 0%,#CBD5E1 100%);color:#111}
+body.tema-terang .card{box-shadow:0 2px 10px rgba(0,0,0,.12)}
+body.tema-terang .hero-bola span{box-shadow:0 2px 6px rgba(0,0,0,.2)}
+h1{font-size:28px;margin:6px 0 2px}.sub{color:#333;font-size:15px;margin-bottom:14px}
+.card{background:#fff;color:#1a1a1a;border:2px solid #222;border-radius:16px;padding:16px;margin-bottom:12px}.card input,.card select,.card textarea{color:#1a1a1a}input::placeholder,textarea::placeholder{color:#444;opacity:1}
+button{width:100%;padding:14px;border-radius:12px;border:2px solid #111;font-weight:800;font-size:16px;cursor:pointer;margin-top:8px}
+.btn-host{background:#7c2d12;color:#fff}.btn-player{background:#fff;color:#111}
+input{width:100%;padding:12px;border-radius:10px;border:2px solid #333;font-size:16px;margin-top:6px}
+input,select,textarea{font-size:16px !important} /* V132: jangan paksa zoom - semua input minimal 16px, di bawah itu iOS maksa nge-zoom pas diklik */
+.big{width:160px;height:160px;margin:12px auto;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:48px;font-weight:900;color:#fff;line-height:1;background:radial-gradient(circle at 35% 30%, #FF8A8A, #D32F2F 55%, #8E0000);box-shadow:0 0 40px rgba(255,60,60,.55), 0 10px 24px rgba(0,0,0,.5), inset 0 -8px 16px rgba(0,0,0,.35)}.status{font-weight:800;padding:8px;border-radius:8px;background:#dcfce7;color:#111;display:inline-block}
+#statusHome,#statusHost,#statusPlayer{position:fixed;top:6px;left:8px;z-index:999999;max-width:65vw} /* V130: pil status mengambang seperti badge VERSI - tetap kelihatan pas scroll */
+*{ -webkit-tap-highlight-color:transparent !important; } /* V134: tidak ada reaksi (kedip abu-abu) pas tap - tombol yang tidak bisa diklik diam saja, biar rapi */
+button:disabled{opacity:.7;cursor:not-allowed} /* V134: tombol disabled jelas redup + kursor dilarang */
+*{ -webkit-user-select:none !important; user-select:none !important; -webkit-touch-callout:none !important; } /* V135: teks tidak bisa di-select - biar tap kata tidak munculin popup cari Google (Touch to Search) */
+input,textarea,select{ -webkit-user-select:text !important; user-select:text !important; -webkit-touch-callout:default !important; } /* V135: input tetap bisa diketik + di-select isinya */
+.grid{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-top:10px}
+/* V154: header B-I-N-G-O di atas tiap papan bingo - sejajar dengan kolom angka */
+.bingo-header{margin-top:10px;margin-bottom:6px}
+.bingo-header + .grid{margin-top:0}
+.bingo-h{border:2px solid #111;border-radius:10px;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:18px;color:#fff;padding:6px 0}
+.bingo-h.b-B{background:radial-gradient(circle at 35% 30%, #FF8A8A, #D32F2F 60%)}
+.bingo-h.b-I{background:radial-gradient(circle at 35% 30%, #FFB066, #F97316 60%)}
+.bingo-h.b-N{background:radial-gradient(circle at 35% 30%, #FDE68A, #EAB308 60%);color:#111}
+.bingo-h.b-G{background:radial-gradient(circle at 35% 30%, #86EFAC, #22C55E 60%)}
+.bingo-h.b-O{background:radial-gradient(circle at 35% 30%, #93C5FD, #3B82F6 60%)}
+.cell{aspect-ratio:1;border:2px solid #111;border-radius:10px;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:18px;background:#fff}
+.cell.mark{background:#16a34a;color:#fff}.cell.free{background:#f59e0b;color:#fff}
+.cell{pointer-events:none !important;cursor:default !important;user-select:none !important;-webkit-user-select:none !important;-webkit-tap-highlight-color:transparent !important}
+.grid{pointer-events:none !important}
+.kartu-kosong{border:2px dashed #999;border-radius:12px;padding:22px 12px;text-align:center;color:#555;font-weight:700;background:#fff}
+.hist{display:flex;flex-wrap:wrap;gap:6px}.hist .pill{width:auto;min-width:42px;height:32px;padding:0 6px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;color:#fff;box-shadow:0 2px 6px rgba(0,0,0,.35), inset 0 -3px 5px rgba(0,0,0,.25)}.hist .pill.b-B{background:radial-gradient(circle at 35% 30%, #FF8A8A, #D32F2F 60%)}.hist .pill.b-I{background:radial-gradient(circle at 35% 30%, #FFB066, #F97316 60%)}.hist .pill.b-N{background:radial-gradient(circle at 35% 30%, #FDE68A, #EAB308 60%);color:#111}.hist .pill.b-G{background:radial-gradient(circle at 35% 30%, #86EFAC, #22C55E 60%)}.hist .pill.b-O{background:radial-gradient(circle at 35% 30%, #93C5FD, #3B82F6 60%)}.pill{background:#111;color:#fff;padding:6px 10px;border-radius:999px;font-weight:700}
+.hidden{display:none}.small{font-size:14px;color:#000}.linkbox{word-break:break-all;background:#f3f4f6;padding:10px;border-radius:10px;font-size:13px}
+
+/* V20: kartu tambahan sejajar, bukan bersarang - padding tidak dobel */
+#daftarKartuSaya{ width:100% !important; margin:0 !important; padding:0 !important; }
+#daftarKartuSaya .card{ width:100% !important; max-width:460px !important; margin:10px auto !important; padding:16px !important; box-sizing:border-box !important; }
+/* V19: semua papan kartu ukurannya SAMA persis, warna tidak ditimpa */
+.grid{ display:grid !important; grid-template-columns:repeat(5,1fr) !important; gap:6px !important; width:100% !important; max-width:420px !important; margin:10px auto 0 auto !important; }
+.cell{ pointer-events:none !important; cursor:default !important; user-select:none !important; -webkit-user-select:none !important; -webkit-tap-highlight-color:transparent !important; aspect-ratio:1/1 !important; min-height:0 !important; height:auto !important; display:flex !important; align-items:center !important; justify-content:center !important; font-size:19px !important; font-weight:800 !important; border:2px solid #111 !important; border-radius:10px !important; box-sizing:border-box !important; }
+.cell.mark{ background:#16a34a !important; color:#fff !important; }
+.cell.free{ background:#f59e0b !important; color:#fff !important; }
+.cell.free.mark{background:#f59e0b !important;border-color:#b45309 !important;color:#fff !important} /* bintang FREE tetap oranye */
+.card{ box-sizing:border-box !important; width:100% !important; max-width:460px !important; margin:10px auto !important; padding:16px !important; }
+@keyframes bingoPelangi{ from{ filter:brightness(1) saturate(1.5); transform:scale(1);} to{ filter:brightness(1.3) saturate(2.2) hue-rotate(45deg); transform:scale(1.04);} }
+.grid.bingo-menang{ box-shadow:0 0 18px rgba(250,204,21,.9); border-radius:14px; }
+.grid.bingo-menang .cell.bingo-line{ animation:bingoPelangi 0.9s ease-in-out infinite alternate !important; box-shadow:0 0 0 3px #fff inset, 0 0 16px #facc15 !important; }
+#host.fokus-spin .sembunyi-fokus{ display:none !important; } /* V94: Mode Fokus SPIN */
+#player.fokus-spin .sembunyi-fokus-pemain{ display:none !important; } /* V114: Mode Fokus Pemain */
+.kartu{contain:content} .cell{contain:content} .angka-rolling{ animation:angkaGoyang .25s ease-in-out infinite alternate; color:#f59e0b !important; will-change:transform; transform:translateZ(0); }
+@keyframes jatuhConfetti{ 0%{transform:translateY(-30px) rotate(0deg);opacity:1} 100%{transform:translateY(600px) rotate(360deg);opacity:0} }
+.confetti{position:absolute;top:0;font-size:30px;animation:jatuhConfetti 2.5s ease-in infinite;pointer-events:none} /* V166: kartu pakai <table> asli - aturan untuk sel tabel (garis menang tetap animasi pelangi) */
+table.tabel-kartu{width:100%;border-collapse:separate;border-spacing:6px;margin-top:10px}
+table.tabel-kartu.bingo-menang{box-shadow:0 0 18px rgba(250,204,21,.9);border-radius:14px}
+table.tabel-kartu .sel-kartu.bingo-line{animation:bingoPelangi 0.9s ease-in-out infinite alternate !important;box-shadow:0 0 0 3px #fff inset,0 0 16px #facc15 !important}
+/* V98: angka muter dulu sebelum keluar */
+@keyframes angkaGoyang{ from{ transform:scale(1) translateZ(0); } to{ transform:scale(1.08) translateZ(0); } }
+/* V110: POP-UP tampilan awal - Login Host & Gabung jadi modal di atas halaman, bisa ditutup & dibuka lagi */
+.modal-awal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:99990;overflow-y:auto;padding:24px 12px}#popupInfo,#popupTanya,#popupWA,#popupBingo,#modalProfilHost{color:#111}
+.modal-awal .modal-box{background:#fff;color:#111;border:2px solid #111;border-radius:16px;padding:16px;max-width:420px;margin:6vh auto}
+/* V113: Halaman pertama biar menarik - bola BINGO loncat + contoh kartu + cara main */
+.hero-bola{display:flex;justify-content:center;gap:8px;margin:8px 0 4px}
+.hero-bola span{width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:18px;color:#fff;border:2px solid #111;animation:bolaLoncat 1.6s ease-in-out infinite; will-change:transform; transform:translateZ(0)}
+.hero-bola span:nth-child(1){background:#dc2626;animation-delay:0s}
+.hero-bola span:nth-child(2){background:#16a34a;animation-delay:.15s}
+.hero-bola span:nth-child(3){background:#ca8a04;animation-delay:.3s}
+.hero-bola span:nth-child(4){background:#dc2626;animation-delay:.45s}
+.hero-bola span:nth-child(5){background:#16a34a;animation-delay:.6s}
+@keyframes bolaLoncat{0%,100%{transform:translateY(0) translateZ(0)}50%{transform:translateY(-10px) translateZ(0)}}
+.contoh-bingo{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;margin-top:8px;text-align:center;font-weight:800}
+.contoh-bingo .h{background:#111;color:#fff;border-radius:8px;padding:6px 0}
+.contoh-bingo .c{background:#f5f5f5;border:1px solid #ccc;border-radius:8px;padding:8px 0}
+.contoh-bingo .c.kena{background:#facc15;border-color:#a16207}
+.contoh-bingo .c.free{background:#f59e0b;color:#fff}
+.wrap{max-width:480px;margin:0 auto}
+.salju-natal{position:fixed;inset:0;pointer-events:none;z-index:999998;overflow:hidden}.salju-natal span{position:absolute;top:-30px;opacity:.55;animation:saljuJatuh linear infinite; will-change:transform}@keyframes saljuJatuh{to{transform:translateY(105vh) rotate(360deg)}}
+body{padding-bottom:70px}
+
+/* ==================== 3-THEME VISUAL SYSTEM (ROYAL / ARCADE / CLEAN) ==================== */
+:root, body.theme-royal {
+  --bg-page: radial-gradient(circle at 50% 0%, #172042 0%, #0a0f24 55%, #050814 100%);
+  --text-main: #ffffff;
+  --text-muted: #e2e8f0;
+  --title-grad: linear-gradient(135deg, #fef08a 0%, #fbbf24 55%, #ffffff 100%);
+  --title-shadow: 0 3px 14px rgba(245, 158, 11, 0.45);
+  --card-bg: rgba(15, 23, 48, 0.97);
+  --card-border: 1.5px solid rgba(251, 191, 36, 0.48);
+  --card-shadow: 0 12px 32px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+  --modal-bg: #111936;
+  --input-bg: #090e21;
+  --input-ro-bg: #172042;
+  --input-border: rgba(251, 191, 36, 0.55);
+  --placeholder-color: #94a3b8;
+  --accent: #fde047;
+  --ok-text: #4ade80;
+  --warn-text: #fde047;
+  --danger-text: #fca5a5;
+  --box-warn-bg: rgba(161, 98, 7, 0.28);
+  --box-warn-border: #facc15;
+  --box-danger-bg: rgba(153, 27, 27, 0.32);
+  --box-danger-border: #f87171;
+  --btn-sec-bg: #1e293b;
+  --btn-sec-text: #ffffff;
+  --btn-dis-bg: #334155;
+  --btn-dis-text: #e2e8f0;
+  --tile-bg: #1e293b;
+  --tile-text: #ffffff;
+  --tile-border: rgba(251, 191, 36, 0.42);
+  --linkbox-bg: #090e21;
+  --particle-opacity: 0.45;
+}
+
+body.theme-arcade {
+  --bg-page: radial-gradient(circle at 20% 0%, #4c1d95 0%, #2e1065 48%, #170f38 100%);
+  --text-main: #ffffff;
+  --text-muted: #f3e8ff;
+  --title-grad: linear-gradient(135deg, #67e8f9 0%, #f9a8d4 50%, #fef08a 100%);
+  --title-shadow: 0 3px 16px rgba(244, 114, 182, 0.55);
+  --card-bg: rgba(34, 21, 77, 0.97);
+  --card-border: 1.5px solid rgba(196, 181, 253, 0.58);
+  --card-shadow: 0 12px 32px rgba(15, 7, 45, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.16);
+  --modal-bg: #22154d;
+  --input-bg: #140b33;
+  --input-ro-bg: #2e1d6b;
+  --input-border: rgba(56, 189, 248, 0.6);
+  --placeholder-color: #c4b5fd;
+  --accent: #67e8f9;
+  --ok-text: #4ade80;
+  --warn-text: #fde047;
+  --danger-text: #fda4af;
+  --box-warn-bg: rgba(180, 83, 9, 0.30);
+  --box-warn-border: #fde047;
+  --box-danger-bg: rgba(159, 18, 57, 0.35);
+  --box-danger-border: #fb7185;
+  --btn-sec-bg: #312e81;
+  --btn-sec-text: #ffffff;
+  --btn-dis-bg: #3b2d71;
+  --btn-dis-text: #e9d5ff;
+  --tile-bg: #312e81;
+  --tile-text: #ffffff;
+  --tile-border: rgba(196, 181, 253, 0.52);
+  --linkbox-bg: #140b33;
+  --particle-opacity: 0.55;
+}
+
+body.theme-clean {
+  --bg-page: linear-gradient(180deg, #f1f5f9 0%, #e2e8f0 100%);
+  --text-main: #090d16;
+  --text-muted: #1e293b;
+  --title-grad: linear-gradient(135deg, #090d16 0%, #1e3a8a 100%);
+  --title-shadow: 0 2px 8px rgba(15, 23, 42, 0.10);
+  --card-bg: #ffffff;
+  --card-border: 1.5px solid #cbd5e1;
+  --card-shadow: 0 10px 28px rgba(15, 23, 42, 0.09), 0 2px 6px rgba(15, 23, 42, 0.05);
+  --modal-bg: #ffffff;
+  --input-bg: #f8fafc;
+  --input-ro-bg: #e0e7ff;
+  --input-border: #94a3b8;
+  --placeholder-color: #475569;
+  --accent: #1d4ed8;
+  --ok-text: #15803d;
+  --warn-text: #92400e;
+  --danger-text: #b91c1c;
+  --box-warn-bg: #fef9c3;
+  --box-warn-border: #ca8a04;
+  --box-danger-bg: #fee2e2;
+  --box-danger-border: #dc2626;
+  --btn-sec-bg: #e2e8f0;
+  --btn-sec-text: #0f172a;
+  --btn-dis-bg: #cbd5e1;
+  --btn-dis-text: #1e293b;
+  --tile-bg: #f8fafc;
+  --tile-text: #090d16;
+  --tile-border: #94a3b8;
+  --linkbox-bg: #f1f5f9;
+  --particle-opacity: 0.22;
+}
+
+body {
+  background: var(--bg-page) !important;
+  color: var(--text-main) !important;
+  transition: background 0.35s ease, color 0.25s ease;
+}
+
+h1, .judul-utama {
+  background: var(--title-grad);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  filter: drop-shadow(var(--title-shadow));
+  letter-spacing: -0.5px;
+  font-weight: 900 !important;
+}
+
+.sub-utama {
+  color: var(--text-main) !important;
+  opacity: 0.95;
+}
+
+.card {
+  background: var(--card-bg) !important;
+  color: var(--text-main) !important;
+  border: var(--card-border) !important;
+  border-radius: 20px !important;
+  box-shadow: var(--card-shadow) !important;
+  transition: background 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
+}
+
+.card b, .card h2, .card h3, .card label, .card span:not(.badge):not(.pill):not(.status) {
+  color: inherit;
+}
+
+.small {
+  color: var(--text-muted) !important;
+  font-weight: 500;
+}
+
+.linkbox {
+  background: var(--linkbox-bg) !important;
+  color: var(--accent) !important;
+  border: 1.5px solid var(--input-border) !important;
+  font-weight: 900;
+}
+
+input, select, textarea {
+  background: var(--input-bg) !important;
+  color: var(--text-main) !important;
+  border: 1.5px solid var(--input-border) !important;
+  border-radius: 12px !important;
+  outline: none;
+  font-weight: 600;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+input:focus, select:focus, textarea:focus {
+  border-color: var(--accent) !important;
+  box-shadow: 0 0 0 3px rgba(251, 191, 36, 0.25);
+}
+input[readonly] {
+  background: var(--input-ro-bg) !important;
+  color: var(--accent) !important;
+  font-weight: 800 !important;
+}
+input::placeholder, textarea::placeholder {
+  color: var(--placeholder-color) !important;
+  opacity: 1 !important;
+}
+
+/* Status Pills (Always High Contrast) */
+.status, #badgeOnlineMengambang {
+  color: #090d16 !important;
+  font-weight: 900 !important;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3) !important;
+}
+
+/* Tactile 3D Game Buttons */
+button, .btn {
+  border: 0 !important;
+  border-radius: 14px !important;
+  box-shadow: 0 4px 0 rgba(0, 0, 0, 0.35), 0 6px 16px rgba(0, 0, 0, 0.22) !important;
+  transition: transform 0.12s ease, box-shadow 0.12s ease, filter 0.15s ease !important;
+  letter-spacing: 0.2px;
+}
+button:disabled {
+  opacity: 1 !important;
+  background: var(--btn-dis-bg) !important;
+  color: var(--btn-dis-text) !important;
+  box-shadow: none !important;
+  cursor: not-allowed;
+}
+button:active:not(:disabled), .btn:active {
+  transform: translateY(2px) !important;
+  box-shadow: 0 2px 0 rgba(0, 0, 0, 0.35), 0 3px 8px rgba(0, 0, 0, 0.2) !important;
+}
+.btn-host {
+  background: linear-gradient(135deg, #ea580c 0%, #9a3412 100%) !important;
+  color: #ffffff !important;
+}
+.btn-player {
+  background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%) !important;
+  color: #ffffff !important;
+}
+.btn-sec {
+  background: var(--btn-sec-bg) !important;
+  color: var(--btn-sec-text) !important;
+}
+
+/* Tab Buttons in Landing */
+.tab-btn {
+  background: var(--btn-sec-bg) !important;
+  color: var(--btn-sec-text) !important;
+  box-shadow: none !important;
+  border: 1.5px solid var(--input-border) !important;
+}
+.tab-btn.active {
+  background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%) !important;
+  color: #090d16 !important;
+  border-color: #fef08a !important;
+}
+body.theme-arcade .tab-btn.active {
+  background: linear-gradient(135deg, #06b6d4 0%, #7c3aed 100%) !important;
+  color: #ffffff !important;
+  border-color: #67e8f9 !important;
+}
+body.theme-clean .tab-btn.active {
+  background: #0f172a !important;
+  color: #ffffff !important;
+  border-color: #0f172a !important;
+}
+
+/* Hero BINGO Balls */
+.hero-bola span {
+  border: 2px solid rgba(255, 255, 255, 0.45) !important;
+  box-shadow: 0 6px 14px rgba(0, 0, 0, 0.35), inset 0 -4px 8px rgba(0, 0, 0, 0.3) !important;
+  color: #ffffff !important;
+}
+
+/* Bingo Grid & Table Tiles */
+.cell, table.tabel-kartu td.sel-kartu {
+  background: var(--tile-bg) !important;
+  color: var(--tile-text) !important;
+  border: 1.5px solid var(--tile-border) !important;
+  border-radius: 12px !important;
+  font-variant-numeric: tabular-nums;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.18);
+  transition: transform 0.2s ease, background 0.25s ease;
+}
+.cell.mark, table.tabel-kartu td.sel-kartu.mark {
+  background: linear-gradient(135deg, #22c55e 0%, #15803d 100%) !important;
+  color: #ffffff !important;
+  border-color: #86efac !important;
+  box-shadow: 0 0 12px rgba(34, 197, 94, 0.45) !important;
+}
+.cell.free, .cell.free.mark, table.tabel-kartu td.sel-kartu.free {
+  background: linear-gradient(135deg, #fbbf24 0%, #d97706 100%) !important;
+  color: #ffffff !important;
+  border-color: #fde68a !important;
+  box-shadow: 0 0 12px rgba(245, 158, 11, 0.45) !important;
+}
+.kartu-kosong {
+  background: var(--input-bg) !important;
+  color: var(--text-muted) !important;
+  border: 2px dashed var(--input-border) !important;
+}
+
+/* Modals & Popups */
+.modal-awal .modal-box,
+#popupInfo > div,
+#popupTanya > div,
+#popupWA > div,
+#popupBingo > div,
+#modalProfilHost > div,
+#modalQRBesar > div {
+  background: var(--modal-bg) !important;
+  color: var(--text-main) !important;
+  border: var(--card-border) !important;
+  border-radius: 22px !important;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.72) !important;
+}
+#modalProfilHost > div > div:first-child {
+  background: var(--modal-bg) !important;
+  border-bottom-color: var(--input-border) !important;
+}
+#popupInfo h3, #popupTanya h3, #popupWA h3, #popupBingo h2, #modalQRBesar h2 {
+  color: var(--text-main) !important;
+}
+#popupInfo p, #popupTanya p, #popupWA p, #popupBingo p, #modalQRBesar p {
+  color: var(--text-muted) !important;
+}
+
+/* Special Role & Winner Cards in Dark Themes */
+body:not(.theme-clean) #menuRoleAdmin {
+  background: linear-gradient(135deg, rgba(109, 40, 217, 0.45), rgba(76, 29, 149, 0.72)) !important;
+  border-color: #a855f7 !important;
+}
+body:not(.theme-clean) #menuRoleAdmin b { color: #f3e8ff !important; }
+body:not(.theme-clean) #menuRoleHost {
+  background: linear-gradient(135deg, rgba(180, 83, 9, 0.45), rgba(124, 45, 18, 0.72)) !important;
+  border-color: #f59e0b !important;
+}
+body:not(.theme-clean) #menuRoleHost b { color: #fef08a !important; }
+
+#pemenangHost, #pemenangPlayer {
+  background: linear-gradient(135deg, #fef08a 0%, #facc15 100%) !important;
+  color: #090d16 !important;
+  border: 2px solid #eab308 !important;
+}
+#pemenangHost *, #pemenangPlayer * {
+  color: #090d16 !important;
+}
+
+#bannerPemenang {
+  background: linear-gradient(135deg, #16a34a 0%, #15803d 100%) !important;
+  color: #ffffff !important;
+}
+#bannerPemenang b, #bannerPemenang p {
+  color: #ffffff !important;
+}
+#bannerPemenang button {
+  background: #ffffff !important;
+  color: #090d16 !important;
+}
+
+/* Dynamic Lists inside Host & Admin */
+#daftarPemain > div, #daftarAdmin > div {
+  background: var(--input-bg) !important;
+  border: 1.5px solid var(--input-border) !important;
+  color: var(--text-main) !important;
+}
+#daftarAdmin [id^="editAdmin-"] {
+  background: var(--card-bg) !important;
+  border: 1px solid var(--input-border) !important;
+}
+
+/* Ambient Particles */
+.salju-natal span {
+  opacity: var(--particle-opacity) !important;
+}
+
+/* Theme Quick Pill Bar on Landing */
+.theme-bar {
+  display: flex;
+  justify-content: center;
+  gap: 6px;
+  margin: 10px 0 4px;
+  flex-wrap: wrap;
+}
+.theme-pill {
+  width: auto !important;
+  margin: 0 !important;
+  padding: 7px 12px !important;
+  font-size: 12px !important;
+  font-weight: 800 !important;
+  border-radius: 999px !important;
+  background: var(--card-bg) !important;
+  color: var(--text-main) !important;
+  border: var(--card-border) !important;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.25) !important;
+}
+.theme-pill.active-theme {
+  background: linear-gradient(135deg, #fbbf24 0%, #d97706 100%) !important;
+  color: #090d16 !important;
+  border-color: #fef08a !important;
+  transform: scale(1.04);
+}
+body.theme-arcade .theme-pill.active-theme {
+  background: linear-gradient(135deg, #06b6d4 0%, #7c3aed 100%) !important;
+  color: #ffffff !important;
+}
+body.theme-clean .theme-pill.active-theme {
+  background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%) !important;
+  color: #ffffff !important;
+}
+</style></head><body>
+<div class="salju-natal" id="bgParticles" aria-hidden="true"><span style="left:6%;animation-duration:12s;animation-delay:0s">✨</span><span style="left:20%;animation-duration:15s;animation-delay:2s;font-size:12px">✨</span><span style="left:35%;animation-duration:11s;animation-delay:1s">✨</span><span style="left:50%;animation-duration:14s;animation-delay:3s;font-size:18px">✨</span><span style="left:65%;animation-duration:13s;animation-delay:0.5s">✨</span><span style="left:79%;animation-duration:16s;animation-delay:2.5s;font-size:12px">✨</span><span style="left:90%;animation-duration:12s;animation-delay:1.5s">✨</span></div>
+<div class="wrap"><div id="versiBadge" style="position:fixed;top:6px;right:8px;background:#111;color:#fff;padding:6px 10px;border-radius:999px;font-size:13px;font-weight:800;z-index:999999">VERSI V6</div>
+<!-- V38: Tombol Profil/Pengaturan Host di pojok kanan atas - PIN disembunyikan di balik ikon ini -->
+
+<div id="modalProfilHost" onclick="if(event.target===this) tutupProfilHost()" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.6);z-index:1000000;align-items:flex-start;justify-content:center;padding:12px;overflow-y:auto">
+  <div style="background:#fff;border-radius:16px;padding:16px;width:100%;max-width:360px;max-height:88vh;overflow-y:auto;margin:auto"><div style="position:sticky;top:-16px;background:#fff;display:flex;justify-content:space-between;align-items:center;padding:12px 0 12px;z-index:2;border-bottom:1px solid #eee"><b style="font-size:18px">⚙️ Pengaturan</b><button onclick="tutupProfilHost()" style="background:#111;color:#fff;border-radius:50%;width:36px;height:36px;min-width:36px;font-size:16px;line-height:1;padding:0">✕</button></div>
+    
+    <div id="areaPengaturanPemain" style="display:none"><button id="btnSuaraPengaturan" onclick="toggleSuara()" style="background:#16a34a;color:#fff;width:100%;margin-bottom:12px">🔊 Suara: ON</button><div style="border:2px solid #b00;border-radius:12px;padding:12px;margin-bottom:12px"><b>🚪 Keluar Game</b><p class="small" style="margin:4px 0">Namamu akan dihapus dari daftar Host, dan kamu balik ke menu awal.</p><button onclick="keluarGame()" style="background:#b00;color:#fff;width:100%">🚪 Keluar Game (Nama Dihapus)</button></div></div>
+<div id="areaPengaturanHost"><div style="display:flex;align-items:center;gap:10px;margin-bottom:10px"><div id="fotoProfilPreview" style="width:48px;height:48px;min-width:48px;border-radius:50%;background:var(--input-bg);border:1.5px solid var(--input-border);display:inline-flex;align-items:center;justify-content:center;font-size:24px;overflow:hidden">👤</div><div style="flex:1"><b style="font-size:14px">Foto Profil Host</b><p class="small" style="margin:0">Ketuk Ganti kalau mau ubah.</p></div><button onclick="bukaGantiFoto()" style="width:auto;padding:8px 14px;font-size:13px;background:#111;color:#fff">Ganti</button></div>
+    <div id="areaGantiFoto" style="display:none;margin-bottom:10px"><p class="small" style="margin:0 0 6px">Pilih avatar:</p><div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px"><button onclick="gantiAvatar('😎')" style="width:44px;height:44px;min-width:44px;font-size:22px;padding:0">😎</button><button onclick="gantiAvatar('🔥')" style="width:44px;height:44px;min-width:44px;font-size:22px;padding:0">🔥</button><button onclick="gantiAvatar('👑')" style="width:44px;height:44px;min-width:44px;font-size:22px;padding:0">👑</button><button onclick="gantiAvatar('🦁')" style="width:44px;height:44px;min-width:44px;font-size:22px;padding:0">🦁</button><button onclick="gantiAvatar('🎲')" style="width:44px;height:44px;min-width:44px;font-size:22px;padding:0">🎲</button><button onclick="gantiAvatar('👤')" style="width:44px;height:44px;min-width:44px;font-size:22px;padding:0">👤</button></div>
+    <p class="small" style="margin:0 0 4px">Atau tempel link foto:</p><input id="fotoProfilUrl" type="text" placeholder="https://...jpg" style="width:100%;padding:10px;font-size:14px"><button onclick="simpanFotoProfil()" style="background:#111;color:#fff;margin-top:6px;width:100%">Simpan Foto Profil</button></div><hr>
+    <button id="btnAkunHost" onclick="toggleAkunHost()" style="background:#111;color:#fff;margin-top:4px;width:100%;text-align:left">👤 Akun Host (<span id="namaAkunHost">-</span>) <span id="panahAkunHost">▼</span></button>
+    <div id="isiAkunHost" style="display:none">
+    <p class="small" style="margin:4px 0">Tiap Host punya username + PIN sendiri. Host UNLIMITED. Ganti di sini, langsung tersimpan di server.</p>
+    <input id="pinLamaHost" type="tel" inputmode="numeric" pattern="[0-9]*" oninput="this.value=this.value.replace(/[^0-9]/g,'')" placeholder="PIN lama (wajib isi)" style="width:100%;padding:10px;font-size:16px">
+    <input id="usernameBaru" type="text" placeholder="Username baru, misal host1" style="width:100%;padding:10px;font-size:16px;margin-top:6px">
+    <input id="pinBaru" type="tel" inputmode="numeric" pattern="[0-9]*" oninput="this.value=this.value.replace(/[^0-9]/g,'')" placeholder="PIN baru, min 4 angka" style="width:100%;padding:10px;font-size:16px;margin-top:6px">
+    <button onclick="simpanAkunHost()" style="background:#111;color:#fff;margin-top:8px;width:100%">Simpan Username & PIN</button>
+    </div>
+    <button onclick="lepasHost()" style="background:#b00;color:#fff;margin-top:8px;width:100%">🚪 Lepas Host (Biar Host Lain Bisa Masuk)</button>
+    <p class="small" id="infoPin">Akun Host tersimpan di server.</p></div>
+  </div>
+</div>
+<div id="popupWA" style="position:fixed;inset:0;background:rgba(0,0,0,0.7);z-index:1000001;display:none;align-items:center;justify-content:center;padding:20px"><div style="background:#fff;border-radius:16px;padding:20px;max-width:360px;width:100%;text-align:center"><h3 style="margin:0 0 8px">⚠️ Login Gagal</h3><p id="teksPopupWA" style="margin:0 0 14px;color:#333"></p><a href="https://wa.me/qr/VKA34QOB5H62G1" target="_blank" rel="noopener" style="display:block;background:#25D366;color:#fff;padding:12px;border-radius:12px;font-weight:800;text-decoration:none">📲 Hubungi Admin via WhatsApp</a><button onclick="tutupPopupWA()" style="background:#111;color:#fff;margin-top:10px">Tutup</button></div></div>
+<div id="popupInfo" style="position:fixed;inset:0;background:rgba(0,0,0,0.7);z-index:1000001;display:none;align-items:center;justify-content:center;padding:20px"><div style="background:#fff;border-radius:16px;padding:20px;max-width:360px;width:100%;text-align:center"><h3 style="margin:0 0 8px">ℹ️ Info</h3><p id="teksPopupInfo" style="margin:0 0 14px;color:#333;white-space:pre-line"></p><button onclick="tutupPopupInfo()" style="background:#111;color:#fff">Oke</button></div></div>
+<div id="popupTanya" style="position:fixed;inset:0;background:rgba(0,0,0,0.7);z-index:1000001;display:none;align-items:center;justify-content:center;padding:20px"><div style="background:#fff;border-radius:16px;padding:20px;max-width:360px;width:100%;text-align:center"><h3 style="margin:0 0 8px">❓ Konfirmasi</h3><p id="teksPopupTanya" style="margin:0 0 14px;color:#111;white-space:pre-line"></p><div style="display:flex;gap:10px"><button onclick="jawabTanya(false)" style="background:#333;color:#fff;flex:1">Batal</button><button onclick="jawabTanya(true)" style="background:#b00;color:#fff;flex:1">Ya</button></div></div></div>
+<div id="popupAngka" style="position:fixed;right:12px;bottom:100px;z-index:99999;display:none;width:150px;background:#111;color:#fff;border-radius:16px;box-shadow:0 8px 24px rgba(0,0,0,.35);overflow:hidden"><div id="gagangPopupAngka" style="padding:8px 10px;font-size:12px;font-weight:800;display:flex;justify-content:space-between;align-items:center;cursor:grab;touch-action:none;background:#222">⇕ Angka Terakhir <button onclick="tutupPopupAngka()" style="background:#fff;color:#111;padding:2px 8px;font-size:12px;width:auto;border-radius:8px">✕</button></div><div id="isiPopupAngka" style="font-size:64px;font-weight:900;text-align:center;padding:6px 0 10px">-</div></div>
+<div id="home"><div style="text-align:center;margin:4px 0 8px"><button onclick="parent.switchView('landing')" style="background:#111;color:#fff;padding:8px 16px;font-size:13px;width:auto;border-radius:10px;margin:0">🏠 Home</button></div>
+<script>document.addEventListener("DOMContentLoaded", ()=>{ syncAuthBingo75(); setTimeout(()=>{ syncAuthBingo75(); terapkanAvatar(); pulihkanHost(); if(typeof terapkanTema==='function') terapkanTema(); if(typeof pilihMode==='function') pilihMode(modeGame); }, 400); });</script>
+<h1 style="text-align:center;margin:8px 0 2px">XMS Bingo</h1><p style="text-align:center;margin:0 0 2px;font-weight:700">Main Bingo Bareng — Gampang & Seru! 🎉</p>
+<div class="hero-bola"><span>B</span><span>I</span><span>N</span><span>G</span><span>O</span></div>
+<span class="status" id="statusHome" style="background:#fef08a">Menghubungkan ke server...</span>
+<div class="card" id="cardHost"><div style="display:flex;justify-content:space-between;align-items:center"><b>🎮 Mulai Bermain (<span id="lblUserB75">-</span>)</b><button id="btnCardHost" onclick="toggleCardHost()" style="background:#111;color:#fff;padding:8px 12px;font-size:13px;width:auto">▲ Minimize</button></div><div id="isiCardHost" style="margin-top:10px"><button id="btnJadiHostHome" class="btn-host" style="display:none" onclick="bukaPinHost()">🎙️ BUAT ROOM SEBAGAI HOST</button><button class="btn-player" onclick="kePemain()">🎲 JOIN ROOM (PEMAIN)</button>
+</div></div>
+<div class="card"><div style="display:flex;justify-content:space-between;align-items:center"><b>🎮 Cara Main</b><button id="btnCaraMain" onclick="toggleCaraMain()" style="background:#111;color:#fff;padding:8px 12px;font-size:13px;width:auto">▶️ Lihat</button></div><div id="isiCaraMain" style="display:none;margin-top:8px"><p class="small" style="margin:0">1️⃣ Host pencet <b>JADI HOST</b>, isi PIN + Kode Room (angka).<br>2️⃣ Bagikan Kode Room / Link / QR ke pemain.<br>3️⃣ Pemain pencet <b>JOIN ROOM</b>, isi nama, tunggu disetujui, lalu SPIN! 🎲<br>4️⃣ Kartu 5x5, angka 1–75 (kolom B-I-N-G-O, FREE di tengah). Dapat <b>1 garis</b> (mendatar / tegak / diagonal) = <b>BINGO, menang!</b> 🏆</p></div></div>
+<div class="card"><b>🎯 Contoh Menang (Diagonal)</b><table class="tabel-kartu" style="width:100%;border-collapse:separate;border-spacing:6px;margin-top:10px"><tr><th style="background:#D32F2F;color:#fff;border:2px solid #111;border-radius:10px;padding:8px 0;text-align:center;font-weight:900;font-size:18px">B</th><th style="background:#F97316;color:#fff;border:2px solid #111;border-radius:10px;padding:8px 0;text-align:center;font-weight:900;font-size:18px">I</th><th style="background:#EAB308;color: #111;border:2px solid #111;border-radius:10px;padding:8px 0;text-align:center;font-weight:900;font-size:18px">N</th><th style="background:#22C55E;color:#fff;border:2px solid #111;border-radius:10px;padding:8px 0;text-align:center;font-weight:900;font-size:18px">G</th><th style="background:#3B82F6;color:#fff;border:2px solid #111;border-radius:10px;padding:8px 0;text-align:center;font-weight:900;font-size:18px">O</th></tr><tr><td class="sel-kartu mark" style="border:2px solid #111;border-radius:10px;padding:12px 0;text-align:center;font-weight:800;font-size:18px;background:#16a34a;color:#fff">5</td><td class="sel-kartu" style="border:2px solid #111;border-radius:10px;padding:12px 0;text-align:center;font-weight:800;font-size:18px;background:#fff;color:#111">18</td><td class="sel-kartu" style="border:2px solid #111;border-radius:10px;padding:12px 0;text-align:center;font-weight:800;font-size:18px;background:#fff;color:#111">33</td><td class="sel-kartu" style="border:2px solid #111;border-radius:10px;padding:12px 0;text-align:center;font-weight:800;font-size:18px;background:#fff;color:#111">52</td><td class="sel-kartu" style="border:2px solid #111;border-radius:10px;padding:12px 0;text-align:center;font-weight:800;font-size:18px;background:#fff;color:#111">63</td></tr><tr><td class="sel-kartu" style="border:2px solid #111;border-radius:10px;padding:12px 0;text-align:center;font-weight:800;font-size:18px;background:#fff;color:#111">12</td><td class="sel-kartu mark" style="border:2px solid #111;border-radius:10px;padding:12px 0;text-align:center;font-weight:800;font-size:18px;background:#16a34a;color:#fff">22</td><td class="sel-kartu" style="border:2px solid #111;border-radius:10px;padding:12px 0;text-align:center;font-weight:800;font-size:18px;background:#fff;color:#111">41</td><td class="sel-kartu" style="border:2px solid #111;border-radius:10px;padding:12px 0;text-align:center;font-weight:800;font-size:18px;background:#fff;color:#111">58</td><td class="sel-kartu" style="border:2px solid #111;border-radius:10px;padding:12px 0;text-align:center;font-weight:800;font-size:18px;background:#fff;color:#111">71</td></tr><tr><td class="sel-kartu" style="border:2px solid #111;border-radius:10px;padding:12px 0;text-align:center;font-weight:800;font-size:18px;background:#fff;color:#111">7</td><td class="sel-kartu" style="border:2px solid #111;border-radius:10px;padding:12px 0;text-align:center;font-weight:800;font-size:18px;background:#fff;color:#111">29</td><td class="sel-kartu mark free" style="border:2px solid #111;border-radius:10px;padding:12px 0;text-align:center;font-weight:800;font-size:18px;background:#f59e0b;color:#fff">⭐</td><td class="sel-kartu" style="border:2px solid #111;border-radius:10px;padding:12px 0;text-align:center;font-weight:800;font-size:18px;background:#fff;color:#111">47</td><td class="sel-kartu" style="border:2px solid #111;border-radius:10px;padding:12px 0;text-align:center;font-weight:800;font-size:18px;background:#fff;color:#111">68</td></tr><tr><td class="sel-kartu" style="border:2px solid #111;border-radius:10px;padding:12px 0;text-align:center;font-weight:800;font-size:18px;background:#fff;color:#111">14</td><td class="sel-kartu" style="border:2px solid #111;border-radius:10px;padding:12px 0;text-align:center;font-weight:800;font-size:18px;background:#fff;color:#111">16</td><td class="sel-kartu" style="border:2px solid #111;border-radius:10px;padding:12px 0;text-align:center;font-weight:800;font-size:18px;background:#fff;color:#111">38</td><td class="sel-kartu mark" style="border:2px solid #111;border-radius:10px;padding:12px 0;text-align:center;font-weight:800;font-size:18px;background:#16a34a;color:#fff">60</td><td class="sel-kartu" style="border:2px solid #111;border-radius:10px;padding:12px 0;text-align:center;font-weight:800;font-size:18px;background:#fff;color:#111">75</td></tr><tr><td class="sel-kartu" style="border:2px solid #111;border-radius:10px;padding:12px 0;text-align:center;font-weight:800;font-size:18px;background:#fff;color:#111">3</td><td class="sel-kartu" style="border:2px solid #111;border-radius:10px;padding:12px 0;text-align:center;font-weight:800;font-size:18px;background:#fff;color:#111">25</td><td class="sel-kartu" style="border:2px solid #111;border-radius:10px;padding:12px 0;text-align:center;font-weight:800;font-size:18px;background:#fff;color:#111">44</td><td class="sel-kartu" style="border:2px solid #111;border-radius:10px;padding:12px 0;text-align:center;font-weight:800;font-size:18px;background:#fff;color:#111">49</td><td class="sel-kartu mark" style="border:2px solid #111;border-radius:10px;padding:12px 0;text-align:center;font-weight:800;font-size:18px;background:#16a34a;color:#fff">66</td></tr></table><p class="small" style="margin:8px 0 0">Hijau = angka sudah keluar. 5, 22, ⭐, 60, 66 (diagonal) = <b>1 garis</b> → <b>BINGO!</b> 🏆</p></div><div class="modal-awal" id="pinHost" onclick="if(event.target===this) tutupPinHost()"><div class="modal-box"><div style="display:flex;justify-content:space-between;align-items:center"><b>🎙️ Buat Room Host</b><button onclick="tutupPinHost()" style="background:#111;color:#fff;padding:6px 12px;font-size:14px;width:auto;border-radius:8px">✕</button></div><p class="small" style="margin:6px 0 8px">Akun Host aktif: <b id="lblHostLoginName">-</b></p><label>Kode Room (angka, maks 6 digit)</label><input id="inputKodeRoom" type="tel" inputmode="numeric" pattern="[0-9]*" maxlength="6" oninput="this.value=this.value.replace(/[^0-9]/g,'').slice(0,6)" placeholder="Contoh: 123456" onkeydown="if(event.key==='Enter') konfirmasiPinHost()"><p class="small" style="margin:4px 0 0">Pilih angka yang gampang diingat dan bagikan ke pemain.</p><button class="btn-host" onclick="konfirmasiPinHost()">🚀 BUAT ROOM SEKARANG</button><button onclick="tutupPinHost()">Batal</button><p class="small" id="infoPinHost" style="margin:6px 0 0"></p></div></div>
+<div class="modal-awal" id="join" onclick="if(event.target===this) tutupJoin()"><div class="modal-box"><div style="display:flex;justify-content:space-between;align-items:center"><b>🎲 Gabung Room</b><button onclick="tutupJoin()" style="background:#111;color:#fff;padding:6px 12px;font-size:14px;width:auto;border-radius:8px">✕</button></div><div id="isiJoin" style="margin-top:10px"><label>Kode Room (angka)</label><input id="kode" type="tel" inputmode="numeric" pattern="[0-9]*" maxlength="6" oninput="this.value=this.value.replace(/[^0-9]/g,'').slice(0,6)" placeholder="Kode Room (angka)" onkeydown="if(event.key==='Enter') gabung()">
+<label>Nama Pemain (Sesuai Akun Login)</label><input id="nama" readonly style="background:#f3f4f6;font-weight:800;color:#111" placeholder="Nama akun">
+<button class="btn-host" onclick="gabung()">GABUNG</button></div></div></div>
+</div>
+
+<div id="host" class="hidden" style="padding-top:42px">
+<span class="status" id="statusHost">🟢 Online</span>
+<!-- V29: yang menang BINGO ditaruh PALING ATAS, biar langsung kelihatan tanpa scroll -->
+<div class="card hidden" id="pemenangHost" style="background:#fef08a;border-color:#a16207"><h2>🏆 BINGO! <span id="namaMenangHost"></span> MENANG!</h2><div id="kartuMenangHost" style="font-size:15px;font-weight:800;margin-top:4px"></div></div>
+<div class="card sembunyi-fokus"><b>Kode Room:</b><div class="linkbox" id="kodeRoom"></div>
+<div style="display:none"><b>Link Join:</b><div class="linkbox" id="linkRoom"></div></div>
+<button onclick="salinLink()">Salin Link Room</button>
+<button onclick="bukaQRBesar()" style="background:#16a34a;color:#fff;margin-top:8px">📷 QR Besar (Full-Screen)</button>
+
+<div style="display:flex;justify-content:space-between;align-items:center"><b>👥 Daftar Pemain (<span id="jmlPemain">0</span> / 24)</b><button id="btnDaftarPemain" onclick="toggleDaftarPemain()" style="background:#111;color:#fff;padding:8px 12px;font-size:13px;width:auto">▲ Minimize</button></div><div id="isiDaftarPemain" style="margin-top:8px"><p class="small">Cek namanya dulu sebelum Kick, biar tidak salah orang.</p><div id="daftarPemain"></div></div></div>
+<div class="card sembunyi-fokus"><div style="display:flex;justify-content:space-between;align-items:center"><b>⏳ Menunggu Persetujuan Host <span id="jmlMenunggu"></span></b><button id="btnMenunggu" onclick="toggleMenunggu()" style="background:#111;color:#fff;padding:8px 12px;font-size:13px;width:auto">▼ Tampilkan</button></div><div id="isiMenunggu" style="display:none;margin-top:10px"><p class="small" style="margin:6px 0 0">Pemain baru harus disetujui Host dulu.</p><button id="btnTerimaSemua" onclick="setujuiSemua()" style="background:#16a34a;color:#fff">✅ Terima Semua</button><div id="daftarPending" style="margin-top:10px"></div></div></div>
+<div class="card"><div class="small">Angka Terakhir</div><div class="big" id="angkaTerakhir">-</div>
+<div style="text-align:center;margin:6px 0 2px;font-weight:800;font-size:15px">🟢 Online</div>
+<button onclick="tampilkanPopupAngka()" style="background:#111;color:#fff;margin-top:8px">🔢 Pop-up Angka (Bisa Digeser)</button>
+<p class="small" style="text-align:center">🔊 Suara diatur di ⚙️ Pengaturan (di bawah).</p>
+<button class="btn-host" id="btnSpin" onclick="spin()" disabled style="opacity:0.7">⏳ Tunggu 1 Pemain Gabung</button> <button id="btnAutoSpin" onclick="toggleAutoSpin()" style="background:#111;color:#fff;margin-top:8px">▶️ Auto-SPIN (tiap 5 detik)</button>
+<button onclick="resetGame()">🔄 Acak Ulang (Hapus Pemain Juga)</button></div>
+<div class="card"><b>Riwayat - Sisa <span id="sisaAngka">75</span> angka</b><div class="hist" id="riwayat"></div></div>
+<div style="text-align:left"><button id="btnProfilHost" onclick="bukaProfilHost()" title="Pengaturan" style="background:#111;color:#fff;padding:8px 12px;font-size:14px;width:auto;white-space:nowrap">⚙️ Pengaturan</button></div>
+</div>
+
+<div id="admin" class="hidden">
+<span class="status" id="statusAdmin">Terhubung ✓ Admin</span>
+<div class="card"><div style="display:flex;justify-content:space-between;align-items:center"><b>👑 ADMIN</b><button id="btnAdminPin" onclick="toggleAdminPin()" style="background:#111;color:#fff;padding:8px 12px;font-size:13px;width:auto">▲ Minimize</button></div><div id="isiAdminPin" style="margin-top:10px"><p class="small">Mengatur Host Unlimited. Yang online kelihatan 🟢 + kode room-nya. Kalau ada Host yang menyalahgunakan, Admin berhak ambil alih / lepas paksa.</p><p class="small">PIN Admin lama:</p><input id="pinAdminLama" type="tel" inputmode="numeric" pattern="[0-9]*" oninput="this.value=this.value.replace(/[^0-9]/g,'')" placeholder="PIN Admin lama" style="width:100%;padding:10px;font-size:16px"><p class="small">PIN Admin baru:</p><input id="pinAdminBaru" type="tel" inputmode="numeric" pattern="[0-9]*" oninput="this.value=this.value.replace(/[^0-9]/g,'')" placeholder="PIN Admin baru, min 4 angka" style="width:100%;padding:10px;font-size:16px;margin-top:6px"><button onclick="simpanPinAdmin()" style="background:#7c3aed;color:#fff;margin-top:6px">Simpan PIN Admin</button></div></div>
+<div class="card"><div style="display:flex;justify-content:space-between;align-items:center"><b>➕ Tambah Akun Baru (Host / Pemain)</b><button id="btnTambahHost" onclick="toggleTambahHost()" style="background:#111;color:#fff;padding:8px 12px;font-size:13px;width:auto">▲ Minimize</button></div><div id="isiTambahHost" style="margin-top:10px"><p class="small">Buat akun baru langsung dari Admin. Bisa pilih role <b>Host</b> atau <b>Pemain</b>.</p><select id="roleAdminBaru" style="width:100%;padding:10px;font-size:15px;border-radius:10px;border:2px solid #333;margin-top:6px"><option value="host">🎙️ Role: Host</option><option value="player">👤 Role: Pemain</option></select><input id="usernameAdminBaru" type="text" placeholder="Username baru, misal host6" oninput="this.value=this.value.toLowerCase().replace(/[^a-z0-9_]/g,'')" style="width:100%;padding:10px;font-size:15px"><input id="pinHostBaru" type="tel" inputmode="numeric" pattern="[0-9]*" oninput="this.value=this.value.replace(/[^0-9]/g,'')" placeholder="PIN baru, min 4 angka" style="width:100%;padding:10px;font-size:15px;margin-top:6px"><button onclick="tambahHostOlehAdmin()" style="background:#16a34a;color:#fff;margin-top:8px">➕ Buat Akun</button></div></div>
+<div class="card"><b>📊 Statistik Akun & Room</b><p class="small" id="statAdmin">Memuat...</p></div>
+<div class="card"><b>🔍 Cari & Filter Akun</b><input id="cariHostAdmin" type="text" placeholder="Cari username..." oninput="window._cariHost=this.value; refreshAdmin()" style="width:100%;padding:10px;font-size:15px"><div style="display:flex;gap:6px;margin-top:8px;flex-wrap:wrap"><button onclick="setFilterAdmin('all',this)" style="background:#111;color:#fff;padding:8px 12px;font-size:13px;width:auto">Semua</button><button onclick="setFilterAdmin('host',this)" style="background:#7c2d12;color:#fff;padding:8px 12px;font-size:13px;width:auto">🎙️ Host</button><button onclick="setFilterAdmin('player',this)" style="background:#2563eb;color:#fff;padding:8px 12px;font-size:13px;width:auto">👤 Pemain</button><button onclick="setFilterAdmin('online',this)" style="background:#15803d;color:#fff;padding:8px 12px;font-size:13px;width:auto">🟢 Online</button><button onclick="setFilterAdmin('nyangkut',this)" style="background:#b45309;color:#fff;padding:8px 12px;font-size:13px;width:auto">🟡 Kunci Nyangkut</button><button onclick="setFilterAdmin('nonaktif',this)" style="background:#b00;color:#fff;padding:8px 12px;font-size:13px;width:auto">⛔ Nonaktif</button></div><label class="small">Urutkan:</label><select id="urutHostAdmin" onchange="window._urutHost=this.value; refreshAdmin()" style="width:100%;padding:10px;font-size:15px"><option value="nama">Nama A-Z</option><option value="online">Online duluan</option><option value="role">Host duluan</option></select><div style="display:flex;gap:6px;margin-top:8px;flex-wrap:wrap"><button onclick="minimizeSemuaHost(true)" style="background:#111;color:#fff;padding:8px 12px;font-size:13px;width:auto">📂 Minimize Semua</button><button onclick="minimizeSemuaHost(false)" style="background:#111;color:#fff;padding:8px 12px;font-size:13px;width:auto">📂 Buka Semua</button></div></div>
+<div class="card"><b>📣 Broadcast ke Semua Room</b><p class="small">1 pesan muncul & dibacakan di semua Room yang lagi jalan.</p><input id="pesanBroadcast" type="text" placeholder="Misal: Game istirahat 10 menit ya" style="width:100%;padding:10px;font-size:15px"><button onclick="kirimBroadcast()" style="background:#7c3aed;color:#fff;margin-top:8px">📣 Kirim Broadcast</button><p class="small" id="infoBroadcast"></p></div>
+<div class="card"><b>📜 Log Aktivitas Admin</b><div id="logAdmin" class="small">Belum ada log.</div><button onclick="hapusLogAdmin()" style="background:#111;color:#fff;padding:8px 12px;font-size:13px;width:auto;margin-top:6px">🗑️ Hapus Log</button></div>
+<div class="card"><b>📋 Daftar Semua Akun (Host & Pemain)</b><p class="small" id="infoAdmin">Memuat...</p><div id="daftarAdmin"></div></div>
+<div style="text-align:left"><button onclick="keluarAdmin()" style="background:#111;color:#fff;padding:10px 14px;font-size:14px;width:auto">🏠 Kembali ke Beranda</button></div>
+</div>
+
+<div id="player" class="hidden" style="padding-top:42px">
+<h1 style="margin:0">PEMAIN - <span id="namaPemain"></span></h1><span class="status" id="statusPlayer">🟢 Online</span>
+<!-- V29: yang menang BINGO ditaruh PALING ATAS -->
+<div class="card hidden" id="pemenangPlayer" style="background:#fef08a;border-color:#a16207"><h2>🏆 BINGO! <span id="namaMenangPlayer"></span> MENANG!</h2><div id="kartuMenangPlayer" style="font-size:15px;font-weight:800;margin-top:4px"></div></div>
+<div class="card" id="menunggu"><h2>⏳ Menunggu Persetujuan Host...</h2><p class="small">Permintaan gabungmu sudah dikirim. Tunggu Host klik Setuju. Jangan tutup halaman ini.</p><p class="small" id="infoMenunggu">Mengecek persetujuan...</p><button onclick="batalGabung()" style="background:#b00;color:#fff;margin-top:10px">❌ Batal Gabung</button></div>
+<div id="areaMainPemain" class="hidden">
+<div class="card"><div class="small">Angka Terakhir dari Host</div><div class="big" id="angkaPlayer">-</div>
+<div style="text-align:center;margin:6px 0 2px;font-weight:800;font-size:15px">🟢 Online</div><button onclick="tampilkanPopupAngka()" style="background:#111;color:#fff;margin-top:8px">🔢 Pop-up Angka (Bisa Digeser)</button></div>
+<div class="card"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><b>Kartu Bingo Kamu</b><button id="btnMinUtama" onclick="toggleKartu('__utama__','isiKartuUtama','btnMinUtama')" style="background:#111;color:#fff;padding:8px 12px;font-size:13px;width:auto;white-space:nowrap">▼ Sembunyikan</button></div><div id="isiKartuUtama"><div id="wadahKartu"><div class="kartu-kosong" id="kartuKosong">⏳ Kartu belum keluar.<br><span style="font-weight:400;font-size:13px">Tunggu Host setujui, jangan diklik.</span></div><div class="grid bingo-header" id="headerKartuUtama" style="display:none"><div class="bingo-h b-B">B</div><div class="bingo-h b-I">I</div><div class="bingo-h b-N">N</div><div class="bingo-h b-G">G</div><div class="bingo-h b-O">O</div></div><div class="grid" id="kartu"></div><div id="bingoHurufUtama"></div></div>
+<button class="sembunyi-fokus-pemain" id="btnAcakKartu" onclick="acakKartuSaya()">🔄 Acak Kartu Saya</button>
+<p class="small sembunyi-fokus-pemain" id="infoAcakKartu">Boleh acak kartu sebelum Host mulai SPIN. Begitu permainan jalan, tombol ini terkunci.</p>
+<p class="small sembunyi-fokus-pemain">Kartu tidak bisa diklik. Auto-mark dari SPIN Host.</p></div></div>
+<!-- V20: wadah kartu tambahan SEJAJAR dengan kartu utama, BUKAN di dalamnya. Ini yang bikin ukurannya beda kemarin. -->
+<div id="daftarKartuSaya"></div>
+<div class="card"><b>Riwayat - Sisa <span id="sisaAngkaP">75</span> angka</b><div class="hist" id="riwayatP"></div></div>
+<div class="card sembunyi-fokus-pemain" id="cardTambahKartu"><b>➕ Tambah Kartu</b><p class="small">1 pemain boleh pegang lebih dari 1 kartu. Tiap kartu pakai nama sendiri (contoh: Kowel 2) dan harus disetujui Host. Begitu permainan jalan, tidak bisa nambah lagi.</p>
+<input id="namaKartuBaru" placeholder="Nama untuk kartu baru, contoh: Kowel 2">
+<button id="btnTambahKartu" onclick="tambahKartu()">➕ Tambah Kartu</button>
+<div id="daftarMenungguSaya" class="small"></div></div>
+</div>
+<div style="text-align:left"><button onclick="bukaPengaturanPemain()" style="background:#111;color:#fff;padding:8px 12px;font-size:14px;width:auto;white-space:nowrap">⚙️ Pengaturan</button></div>
+
+</div>
+
+
+<script>
+let serverOffset=0; // selisih jam HP vs jam server Firebase (biar kunci Host/Admin & offline sinkron)
+function serverNow(){ try{ if(parent && typeof parent.xmsServerNow==='function') return parent.xmsServerNow(); }catch(e){} return Date.now()+serverOffset; } // jam server = jam HP + offset
+async function syncServerTime(){ try{ let off=await api('GET','/config.json?shallow=true'); if(typeof off==='number') serverOffset=off; }catch(e){} }
+setTimeout(syncServerTime, 500); setInterval(syncServerTime, 30000); // sync jam server pas buka + tiap 30 detik
+const DB = "https://gen-lang-client-0952182913-default-rtdb.asia-southeast1.firebasedatabase.app";
+
+// ==================== KEAMANAN PIN: SHA-256 HASH + AUTO-MIGRASI ====================
+function _sha256Fallback(ascii){
+  function rightRotate(v, amount){ return (v >>> amount) | (v << (32 - amount)); }
+  var mathPow = Math.pow, maxWord = mathPow(2, 32), i, j, result = '';
+  var words = [], asciiBitLength = ascii.length * 8;
+  var hash = [0x6a09e667,0xbb67ae85,0x3c6ef372,0xa54ff53a,0x510e527f,0x9b05688c,0x1f83d9ab,0x5be0cd19];
+  var k = [
+    0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,
+    0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,
+    0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,
+    0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,
+    0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,
+    0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,
+    0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,
+    0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2
+  ];
+  ascii += '\x80';
+  while (ascii.length % 64 - 56) ascii += '\x00';
+  for (i = 0; i < ascii.length; i++) {
+    j = ascii.charCodeAt(i);
+    words[i >> 2] |= j << ((3 - i) % 4) * 8;
+  }
+  words[words.length] = ((asciiBitLength / maxWord) | 0);
+  words[words.length] = (asciiBitLength);
+  for (j = 0; j < words.length;) {
+    var w = words.slice(j, j += 16), oldHash = hash.slice(0);
+    for (i = 0; i < 64; i++) {
+      var w15 = w[i - 15], w2 = w[i - 2];
+      var a = hash[0], e = hash[4];
+      var temp1 = hash[7]
+        + (rightRotate(e, 6) ^ rightRotate(e, 11) ^ rightRotate(e, 25))
+        + ((e & hash[5]) ^ ((~e) & hash[6]))
+        + k[i]
+        + (w[i] = (i < 16) ? w[i] : (
+            w[i - 16]
+            + (rightRotate(w15, 7) ^ rightRotate(w15, 18) ^ (w15 >>> 3))
+            + w[i - 7]
+            + (rightRotate(w2, 17) ^ rightRotate(w2, 19) ^ (w2 >>> 10))
+          ) | 0);
+      var temp2 = (rightRotate(a, 2) ^ rightRotate(a, 13) ^ rightRotate(a, 22))
+        + ((a & hash[1]) ^ (a & hash[2]) ^ (hash[1] & hash[2]));
+      hash = [(temp1 + temp2) | 0].concat(hash);
+      hash[4] = (hash[4] + temp1) | 0;
+      hash.pop();
+    }
+    for (i = 0; i < 8; i++) hash[i] = (hash[i] + oldHash[i]) | 0;
+  }
+  for (i = 0; i < 8; i++) {
+    for (j = 3; j + 1; j--) {
+      var b = (hash[i] >> (j * 8)) & 255;
+      result += ((b < 16) ? 0 : '') + b.toString(16);
+    }
+  }
+  return result;
+}
+async function hashPin(pin){
+  let plain = String(pin || '').trim();
+  if(plain.startsWith('sha256:')) return plain;
+  try{
+    if(window.crypto && window.crypto.subtle && typeof TextEncoder !== 'undefined'){
+      let buf = await window.crypto.subtle.digest('SHA-256', new TextEncoder().encode('XMS_BINGO_V6:' + plain));
+      let arr = Array.from(new Uint8Array(buf));
+      return 'sha256:' + arr.map(b => b.toString(16).padStart(2, '0')).join('');
+    }
+  }catch(e){}
+  return 'sha256:' + _sha256Fallback('XMS_BINGO_V6:' + plain);
+}
+async function verifikasiPin(inputPin, storedPin){
+  let rawIn = String(inputPin || '').trim();
+  let rawSt = String(storedPin || '').trim();
+  if(!rawIn || !rawSt) return {ok: false, needsUpgrade: false};
+  if(rawSt.startsWith('sha256:')){
+    let h = await hashPin(rawIn);
+    return {ok: (h === rawSt), needsUpgrade: false};
+  }
+  return {ok: (rawIn === rawSt), needsUpgrade: (rawIn === rawSt)};
+}
+
+
+// ==================== EFISIENSI FIREBASE: SSE STREAMING + SMART FALLBACK ====================
+function applyFirebasePatch(cache, path, data, isPatch){
+  if(!path || path === '/'){
+    if(isPatch && cache && typeof cache === 'object' && data && typeof data === 'object'){
+      Object.assign(cache, data);
+      for(let k in cache){ if(cache[k] === null) delete cache[k]; }
+      return cache;
+    }
+    return data;
+  }
+  let parts = path.replace(/^\/+/, '').split('/');
+  if(!cache || typeof cache !== 'object') cache = {};
+  let cur = cache;
+  for(let i = 0; i < parts.length - 1; i++){
+    let key = decodeURIComponent(parts[i]);
+    if(!cur[key] || typeof cur[key] !== 'object') cur[key] = {};
+    cur = cur[key];
+  }
+  let last = decodeURIComponent(parts[parts.length - 1]);
+  if(isPatch && cur[last] && typeof cur[last] === 'object' && data && typeof data === 'object'){
+    Object.assign(cur[last], data);
+    for(let k2 in cur[last]){ if(cur[last][k2] === null) delete cur[last][k2]; }
+  } else if(data === null){
+    delete cur[last];
+  } else {
+    cur[last] = data;
+  }
+  return cache;
+}
+
+const HOST_PIN="1234"; // V32: PIN Host - ganti angka ini kalau mau PIN lain
+let roomId=null, mode=null, myName="", myCard=[], hostUser='', suara=(function(){ try{ return localStorage.getItem('xms_suara')!=='OFF'; }catch(e){ return true; } })(), pollTimer=null, connected=false, sudahAjukan=false, disetujui=false;
+// DEVICE ID & UNIFIED AUTH: sinkron dengan halaman Masuk/Daftar utama
+let deviceId = (function(){ try{ if(parent && typeof parent.getDeviceId==='function') return parent.getDeviceId(); }catch(e){} return localStorage.getItem('xms_device_id'); })();
+if(!deviceId){ deviceId = 'HP-' + Math.random().toString(36).slice(2,8).toUpperCase() + '-' + serverNow().toString(36); localStorage.setItem('xms_device_id', deviceId); }
+function getAuthSafe(){
+  try{ if(parent && typeof parent.getAuthUser==='function') return parent.getAuthUser(); }catch(e){}
+  try{ return JSON.parse(localStorage.getItem('xms_auth')||'null'); }catch(e){ return null; }
+}
+function syncAuthBingo75(){
+  let auth = getAuthSafe();
+  if(!auth || !auth.username){
+    try{ parent.switchView('landing'); }catch(e){}
+    return null;
+  }
+  let lbl = document.getElementById('lblUserB75'); if(lbl) lbl.textContent = auth.username;
+  let lblH = document.getElementById('lblHostLoginName'); if(lblH) lblH.textContent = auth.username;
+  let btnH = document.getElementById('btnJadiHostHome'); if(btnH) btnH.style.display = (auth.role === 'host') ? 'block' : 'none';
+  let inpNama = document.getElementById('nama');
+  if(inpNama && auth.role !== 'admin'){ inpNama.value = auth.username; inpNama.readOnly = true; }
+  return auth;
+}
+window.masukModeAdmin = function(){
+  let auth = syncAuthBingo75();
+  if(!auth || auth.role !== 'admin'){ popupInfo('Akses ditolak. Bukan akun Admin.'); return; }
+  hostUser = 'admin'; mode = 'admin'; roomId = null;
+  document.getElementById('home').classList.add('hidden');
+  document.getElementById('host').classList.add('hidden');
+  document.getElementById('player').classList.add('hidden');
+  document.getElementById('admin').classList.remove('hidden');
+  setStatus(true, 'Terhubung ✓ Admin');
+  tampilkanAdmin();
+};
+window.bukaBuatRoomHost = function(){
+  let auth = syncAuthBingo75();
+  if(!auth || auth.role !== 'host'){ popupInfo('Akun kamu belum memiliki akses Host. Hubungi Admin.'); return; }
+  if(mode === 'host' && roomId) return;
+  document.getElementById('admin').classList.add('hidden');
+  document.getElementById('player').classList.add('hidden');
+  document.getElementById('home').classList.remove('hidden');
+  bukaPinHost();
+};
+window.bukaJoinTerpadu = function(kodeOpt){
+  let auth = syncAuthBingo75();
+  if(!auth){ return; }
+  if(mode === 'player' && roomId) return;
+  document.getElementById('admin').classList.add('hidden');
+  document.getElementById('host').classList.add('hidden');
+  document.getElementById('home').classList.remove('hidden');
+  let kEl = document.getElementById('kode');
+  if(kEl && kodeOpt) kEl.value = String(kodeOpt).replace(/[^0-9]/g,'').slice(0,6);
+  kePemain();
+};
+// V51: AUTO-BALIK - kalau HP pemain ke-refresh tidak sengaja, langsung balik ke game-nya, tidak perlu isi kode + nama lagi
+async function pulihkanPemain(){
+  try{
+    let auth = getAuthSafe();
+    if(!auth || !auth.username) return;
+    let raw=localStorage.getItem('xms_last_player'); if(!raw) return;
+    let s=JSON.parse(raw); if(!s.roomId || !s.nama) return;
+    if(s.nama.toLowerCase() !== auth.username.toLowerCase()){ localStorage.removeItem('xms_last_player'); return; }
+
+    let room=await api('GET','/rooms/'+s.roomId+'.json'); if(!room) { localStorage.removeItem('xms_last_player'); return; }
+    if(room.hostKeluar) { localStorage.removeItem('xms_last_player'); return; }
+    let diPemain = room.pemain && room.pemain[s.nama];
+    let diPending = room.pending && room.pending[s.nama];
+    if(!diPemain && !diPending) { localStorage.removeItem('xms_last_player'); try{ localStorage.removeItem('xms_gabung_'+s.roomId); }catch(e){} return; }
+    let entriPulih = diPemain || diPending;
+    if(entriPulih && entriPulih.deviceId && entriPulih.deviceId !== deviceId){ localStorage.removeItem('xms_last_player'); return; } // V103: HP beda tidak boleh pulihkan sesi pemain lain
+    if(room.ditendang && room.ditendang[s.nama]){ localStorage.removeItem('xms_last_player'); return; } // V103: yang ditendang tidak boleh pulih
+    roomId=s.roomId; myName=s.nama; mode='player';
+    myCard = (diPemain && diPemain.kartu) || (diPending && diPending.kartu) || acakKartu();
+    disetujui=!!diPemain; sudahAjukan=!!diPending;
+    document.getElementById('kode').value=roomId; document.getElementById('nama').value=myName;
+    tutupJoin(); document.getElementById('home').classList.add('hidden'); document.getElementById('player').classList.remove('hidden');
+    document.getElementById('namaPemain').textContent=myName;
+    let area=document.getElementById('areaMainPemain');
+    if(disetujui){ area.classList.remove('hidden'); document.getElementById('menunggu').classList.add('hidden'); renderKartu(room.riwayat||[]); }
+    else { area.classList.add('hidden'); }
+    setStatus(true, disetujui ? 'Terhubung ✓ Balik lagi ke game (habis refresh)' : 'Terhubung ✓ Menunggu persetujuan Host...');
+    startPoll();
+  }catch(e){}
+}
+pulihkanPemain();
+let params=new URLSearchParams(location.search);
+if(params.get('room')){ document.getElementById('kode').value=params.get('room'); show('join'); let ch=document.getElementById('cardHost'); if(ch) ch.style.display='none'; }
+if(params.get('mode')==='pemain'){ let ch=document.getElementById('cardHost'); if(ch) ch.style.display='none'; show('join'); }
+function setStatus(ok, msg){
+  connected = ok;
+  // V131: pil status SELALU nunjukin koneksi saja (Online hijau / Offline merah) - pesan state (Menunggu, Balik lagi, dll) tidak lagi nimpa pil, karena state sudah ditunjukin di kartunya masing-masing (misal kartu "Menunggu Persetujuan Host"). Jadi pilnya tidak pernah hilang jadi teks lain.
+  let tampil = ok ? '🟢 Online' : '🔴 Offline';
+  let warna = ok ? '#dcfce7' : '#fecaca';
+  let el = document.getElementById('statusHome'); if(el){ el.textContent = tampil; el.style.background = warna; }
+  let h = document.getElementById('statusHost'); if(h){ h.textContent = tampil; h.style.background = warna; }
+  let p = document.getElementById('statusPlayer'); if(p){ p.textContent = tampil; p.style.background = warna; }
+}
+function logDebug(t){}
+async function api(method, path, body){ try{ if(parent && typeof parent.xmsApi==='function') return await parent.xmsApi(method, path, body); }catch(e){}
+  // Coba fetch dulu, kalau gagal coba XHR
+  try{
+    let r = await fetch(DB + path, {method: method, headers:{'Content-Type':'application/json'}, body: body?JSON.stringify(body):undefined});
+    if(!r.ok) throw new Error('fetch HTTP '+r.status);
+    let t = await r.text(); try{ return JSON.parse(t); }catch(e){ return t; }
+  }catch(e1){
+
+    return new Promise((resolve, reject)=>{
+      let x = new XMLHttpRequest();
+      x.open(method, DB + path, true);
+      x.setRequestHeader('Content-Type','application/json');
+      x.timeout = 8000;
+      x.onload = ()=>{ if(x.status>=200 && x.status<300){ try{ resolve(JSON.parse(x.responseText)); }catch(e){ resolve(x.responseText); } } else reject(new Error('XHR HTTP '+x.status)); };
+      x.onerror = ()=> reject(new Error('XHR network error'));
+      x.ontimeout = ()=> reject(new Error('XHR timeout 8 detik'));
+      x.send(body?JSON.stringify(body):null);
+    });
+  }
+}
+// V106: WAKE LOCK - jaga layar tetap menyala di SEMUA halaman (Home, Host, Pemain, Admin).
+// Satu halaman = satu kunci layar. Wake Lock bisa lepas sendiri (pindah tab / browser melepas), jadi diambil lagi tiap ketukan, tiap balik ke tab, dan tiap 60 detik.
+let wakeLockSentinel=null, _wakeCobaTerakhir=0;
+function updateWakeLockInfo(st){ /* V132: teks "Layar dijaga tetap menyala" dihapus - kunci layar tetap jalan, tapi tidak ada teksnya lagi */ }
+async function mintaWakeLock(){ try{ if(parent && typeof parent.xmsMintaWakeLock==='function'){ parent.xmsMintaWakeLock(); return; } }catch(e){} }
+document.addEventListener('visibilitychange', ()=>{ if(!document.hidden) mintaWakeLock(); });
+document.addEventListener('pointerdown', ()=>{ mintaWakeLock(); });
+document.addEventListener('gesturestart', function(e){ e.preventDefault(); });
+
+(function(){
+  var _lastPing = 0;
+  function pingParentActivity(){
+    var now = Date.now();
+    if(now - _lastPing < 1000) return;
+    _lastPing = now;
+    try{ if(parent && typeof parent.catatAktivitasUser === 'function') parent.catatAktivitasUser(); }catch(e){}
+  }
+  ['pointerdown','touchstart','keydown','click','scroll','input'].forEach(function(ev){
+    document.addEventListener(ev, pingParentActivity, {passive: true, capture: true});
+  });
+})();
+ /* V133: cegah pinch-zoom di iOS Safari */
+setInterval(()=>{ if(!document.hidden) mintaWakeLock(); }, 60000);
+mintaWakeLock();
+let _tesKoneksiPertama=true;
+async function tesKoneksi(){
+  if(roomId || document.hidden) return;
+  try{
+    let fEl = parent && parent.document && parent.document.getElementById('frame-bingo75');
+    if(fEl && fEl.style.display === 'none') return;
+  }catch(e){}
+  if(_tesKoneksiPertama){ setStatus(false,'Mengetes...'); _tesKoneksiPertama=false; }
+  try{
+    await api('GET','/config.json?shallow=true');
+    setStatus(true,'Terhubung ✓ (V6)');
+  }catch(e){
+    setStatus(false,'GAGAL: '+e.message);
+  }
+}
+window.addEventListener('error', function(e){ try{ var el=document.getElementById('statusHome'); if(el) el.textContent='Error: '+(e.message||'JS gagal'); }catch(_){} });
+setTimeout(tesKoneksi, 1000);
+setInterval(tesKoneksi, 30000); // V127: cek berkala tiap 10 detik - kalau server mati pas di home, status jadi merah
+// V143: registrasi Service Worker dihapus (PWA dihapus).
+// V138: PWA file tunggal - manifest + ikon dibuat dari JS (Blob + canvas), tanpa file luar.
+// Alasan: download ZIP dari Meta selalu gagal (ketempelan tag HTML), jadi semua aset PWA ditanam di 1 file HTML ini. Update tetap jalan lewat cek versi di bawah (tanpa Service Worker).
+// V143: PWA dihapus (manifest + Service Worker + ikon) - aplikasi balik jadi 1 file HTML saja, tidak ada lagi error PWABuilder.
+function show(id){ document.getElementById(id).style.display='block'; }
+function pulihkanCardHost(){ var ch=document.getElementById('cardHost'); if(ch) ch.style.display=''; } // V121: Menu Awal balik lagi - jangan biarkan user nyangkut di halaman awal tanpa tombol
+// V55: SUARA DIPERBAIKI - TTS saja sering ke-blokir / gagal diam-diam, jadi ada cadangan BEEP + unlock di ketukan pertama
+let _audioCtx=null, _suaraTerbuka=false;
+function bukaSuara(){
+  try{
+    if(!_audioCtx){ _audioCtx=new (window.AudioContext||window.webkitAudioContext)(); }
+    if(_audioCtx.state==='suspended') _audioCtx.resume();
+    _suaraTerbuka=true;
+    if(speechSynthesis.speaking) return; // V152: kalau lagi bunyi = sudah kebuka, jangan cancel (biar suara tidak keputus)
+    try{ speechSynthesis.cancel(); let u=new SpeechSynthesisUtterance(' '); u.volume=0; speechSynthesis.speak(u); }catch(e){}
+  }catch(e){}
+}
+document.addEventListener('pointerdown', bukaSuara, {once:true}); // V152: unlock suara cuma di sentuhan PERTAMA - kalau tiap sentuhan, cancel() matiin suara yang lagi bunyi
+document.addEventListener('touchstart', bukaSuara, {once:true}); // V152: sama - unlock cuma sekali, biar geser layar tidak matiin suara
+function bunyiBeep(){
+  try{
+    if(!_audioCtx){ _audioCtx=new (window.AudioContext||window.webkitAudioContext)(); }
+    if(_audioCtx.state==='suspended') _audioCtx.resume();
+    let o=_audioCtx.createOscillator(), g=_audioCtx.createGain();
+    o.type='sine'; o.frequency.value=880; g.gain.value=0.2;
+    o.connect(g); g.connect(_audioCtx.destination); o.start(); o.stop(_audioCtx.currentTime+0.35);
+  }catch(e){}
+}
+// V6: TTS tahan gagal - cache suara + nunggu onvoiceschanged, pilih suara Indonesia kalau ada, cek support (info 1x)
+let _daftarSuaraTTS=[]; let _infoTTSUdah=false;
+try{ if(typeof speechSynthesis!=='undefined' && speechSynthesis){ _daftarSuaraTTS=speechSynthesis.getVoices()||[]; speechSynthesis.onvoiceschanged=function(){ try{ _daftarSuaraTTS=speechSynthesis.getVoices()||[]; }catch(e){} }; } }catch(e){}
+function bicara(t){ if(!suara) return; try{ if(parent && typeof parent.xmsBicara==='function'){ parent.xmsBicara(t); return; } }catch(e){} bukaSuara(); bunyiBeep(); try{ if(typeof speechSynthesis==='undefined' || !speechSynthesis){ if(!_infoTTSUdah){ _infoTTSUdah=true; try{ popupInfo('Suara tidak didukung di browser ini. Buka dari Chrome biar suara bunyi.'); }catch(e){} } return; } speechSynthesis.cancel(); let u=new SpeechSynthesisUtterance(t); u.lang='id-ID'; u.rate=1; u.volume=1; try{ let indo=null; for(let i=0;i<_daftarSuaraTTS.length;i++){ let lg=(_daftarSuaraTTS[i].lang||'').toLowerCase(); if(lg.indexOf('id')===0){ indo=_daftarSuaraTTS[i]; break; } } if(indo) u.voice=indo; }catch(e){} speechSynthesis.speak(u); }catch(e){} }
+function getTemaGaya(){
+  try{
+    let t = localStorage.getItem('xms_tema_gaya');
+    if(t==='royal' || t==='arcade' || t==='clean') return t;
+    if(localStorage.getItem('xms_tema')==='terang') return 'clean';
+  }catch(e){}
+  return 'royal';
+}
+let temaTerang = (getTemaGaya() === 'clean');
+function xmsTerimaStatusOnline(online){ try{ var e=document.getElementById("badgeOnlineMengambang"); if(e) e.textContent=online?"🟢 Online":"🔴 Offline"; }catch(err){} }
+function terapkanTemaGaya(t){
+  t = (t==='arcade' || t==='clean') ? t : 'royal';
+  temaTerang = (t === 'clean');
+  try{
+    document.body.classList.remove('theme-royal','theme-arcade','theme-clean','tema-terang');
+    document.body.classList.add('theme-' + t);
+  }catch(e){}
+  let ico = (t==='arcade') ? '✦' : (t==='clean' ? '•' : '✨');
+  document.querySelectorAll('#bgParticles span').forEach(s => s.textContent = ico);
+  ['royal','arcade','clean'].forEach(k => {
+    let b = document.getElementById('btnTema' + k[0].toUpperCase() + k.slice(1));
+    if(b){
+      let labels = {royal:'👑 Royal Casino', arcade:'🕹️ Modern Arcade', clean:'☀️ Clean Modern'};
+      b.textContent = (k === t ? '✅ ' : '') + labels[k];
+      b.style.outline = (k === t) ? '2px solid #facc15' : 'none';
+    }
+  });
+}
+function setTemaGaya(t){
+  try{
+    localStorage.setItem('xms_tema_gaya', t);
+    localStorage.setItem('xms_tema', t==='clean' ? 'terang' : 'gelap');
+  }catch(e){}
+  terapkanTemaGaya(t);
+  try{ if(parent && typeof parent.syncAllThemes==='function') parent.syncAllThemes(t); }catch(e){}
+}
+window.terapkanTemaGaya = terapkanTemaGaya;
+function terapkanTema(){ terapkanTemaGaya(getTemaGaya()); }
+function toggleTema(){
+  let cur = getTemaGaya();
+  let nxt = (cur==='royal') ? 'arcade' : (cur==='arcade' ? 'clean' : 'royal');
+  setTemaGaya(nxt);
+}
+function syncMenuMelayang(){ let bS=document.getElementById('btnSuaraFloat'); if(bS){ bS.textContent=suara?'🔊 Suara: ON':'🔇 Suara: OFF'; bS.style.background=suara?'#16a34a':'#b00'; } terapkanTemaGaya(getTemaGaya()); }
+function toggleSuaraFloat(){ toggleSuara(); syncMenuMelayang(); }
+function toggleTemaFloat(){ toggleTema(); syncMenuMelayang(); }
+terapkanTemaGaya(getTemaGaya());
+syncMenuMelayang(); setInterval(syncMenuMelayang, 5000);
+// V206: menu bawah jadi pop-up (1 tombol Menu -> pop-up Suara + Tema)
+function togglePopupMenuFloat(){ let p=document.getElementById('popupMenuFloat'); if(!p) return; p.style.display=(p.style.display==='flex')?'none':'flex'; }
+document.addEventListener('click', function(e){ let m=document.getElementById('menuMelayang'); if(m && !m.contains(e.target)){ let p=document.getElementById('popupMenuFloat'); if(p) p.style.display='none'; } });
+// V158: 2 mode game - Bingo 75 (lama) & Game Bingo Multi Player (baru: 1-25, 5 garis = BINGO, huruf BINGO dicoret per garis)
+let modeGame = 'bingo75'; // V159: folder bingo75 = HANYA Bingo 75 (mode terkunci, tidak bisa diubah)
+function pilihMode(m){ /* V159: bingo75 terkunci, pilihMode tidak dipakai */ }
+// V158: hitung berapa garis lengkap (buat mode Multi: menang kalau 5 garis)
+function hitungGaris(kartu, riwayat){
+  if(!kartu || !kartu.length) return 0;
+  let mk=kartu.map(v=>v==='FREE'||riwayat.includes(v));
+  let lines=[];
+  for(let r=0;r<5;r++) lines.push(mk.slice(r*5,r*5+5));
+  for(let c=0;c<5;c++) lines.push([0,1,2,3,4].map(r=>mk[r*5+c]));
+  lines.push([0,6,12,18,24].map(i=>mk[i])); lines.push([4,8,12,16,20].map(i=>mk[i]));
+  return lines.filter(l=>l.every(Boolean)).length;
+}
+function toggleSuara(){ try{ if(parent && typeof parent.xmsSuaraToggle==='function'){ parent.xmsSuaraToggle(); suara=parent.xmsSuaraAktif(); return; } }catch(e){}
+  suara=!suara; try{ localStorage.setItem('xms_suara', suara?'ON':'OFF'); }catch(e){}
+  let b=document.getElementById('btnSuaraPengaturan'); if(b){ b.textContent=(suara?'🔊 Suara: ON':'🔇 Suara: OFF'); b.style.background=suara?'#16a34a':'#b00'; }
+  if(suara) testSuara();
+}
+function testSuara(){ if(!suara){ popupInfo('Suara masih OFF. Nyalakan dulu di Pengaturan.'); return; } bicara('Tes suara. Satu dua tiga. Suara jalan.'); }
+function bukaPengaturanPemain(){
+  let a=document.getElementById('areaPengaturanHost'); if(a) a.style.display='none';
+  let ap=document.getElementById('areaPengaturanPemain'); if(ap) ap.style.display='block';
+  let m=document.getElementById('modalProfilHost'); if(m){ m.style.display='flex'; }
+  let b=document.getElementById('btnSuaraPengaturan'); if(b){ b.textContent=(suara?'🔊 Suara: ON':'🔇 Suara: OFF'); b.style.background=suara?'#16a34a':'#b00'; }
+}
+/* bukaProfilHost ada di bawah (definisi tunggal) */
+function acakKartu(){
+  if(modeGame==='multi'){ let pool=[]; for(let n=1;n<=25;n++) pool.push(n); pool.sort(()=>Math.random()-0.5); return pool.slice(0,25); } // V158: Multi = 1-25 diacak, tanpa FREE, tanpa kolom
+  let cols=[[1,15],[16,30],[31,45],[46,60],[61,75]]; let card=[];
+ for(let c=0;c<5;c++){ let pool=[]; for(let n=cols[c][0];n<=cols[c][1];n++) pool.push(n); pool.sort(()=>Math.random()-0.5); card.push(pool.slice(0,5)); }
+ let flat=[]; for(let r=0;r<5;r++) for(let c=0;c<5;c++) flat.push(card[c][r]); flat[12]='FREE'; return flat; }
+function bukaPinHost(){ try{ let auth=syncAuthBingo75(); if(!auth || auth.role!=='host'){ popupInfo('Akun kamu bukan Host. Minta Admin mengaktifkan akses Host.'); return; } var c=document.getElementById('pinHost'); if(c) c.style.display='block'; var i=document.getElementById('inputKodeRoom'); if(i) i.focus(); }catch(e){ popupInfo('Gagal buka form Host: '+e.message); } }
+function tutupPinHost(){ var c=document.getElementById('pinHost'); if(c) c.style.display='none'; }
+function tutupJoin(){ var j=document.getElementById('join'); if(j) j.style.display='none'; pulihkanCardHost(); }
+function kePemain(){ try{ let auth=syncAuthBingo75(); if(!auth) return; var j=document.getElementById('join'); if(!j){ popupInfo('Form gabung tidak ketemu, refresh halaman.'); return; } var n=document.getElementById('nama'); if(n){ n.value=auth.username; n.readOnly=true; } j.style.display='block'; var k=document.getElementById('kode'); if(k) k.focus(); }catch(e){ popupInfo('Gagal buka form pemain: '+e.message); } }
+async function toggleHostAdmin(idx, btn){ try{ var el=document.getElementById('isiHost-'+idx); if(!el) return; var sembunyi = el.style.display==='none'; el.style.display = sembunyi ? 'block' : 'none'; if(btn) btn.textContent = sembunyi ? '▲ Minimize' : '▼ Lihat'; }catch(e){} } function setFilterAdmin(f, btn){ window._filterHost = f; try{ var p = btn && btn.parentElement; if(p){ p.querySelectorAll('button').forEach(function(b){ b.style.outline=''; }); if(btn) btn.style.outline='3px solid #facc15'; } }catch(e){} refreshAdmin(); }
+function minimizeSemuaHost(tutup){ try{ document.querySelectorAll('[id^="isiHost-"]').forEach(function(el){ el.style.display = tutup ? 'none' : 'block'; }); document.querySelectorAll('#daftarAdmin button').forEach(function(b){ if(b.textContent.indexOf('Minimize')>=0 || b.textContent.indexOf('Lihat')>=0){ b.textContent = tutup ? '▼ Lihat' : '▲ Minimize'; } }); }catch(e){} }
+function catatLogAdmin(teks){ try{ var arr = []; try{ arr = JSON.parse(localStorage.getItem('xms_log_admin')||'[]'); }catch(e){ arr=[]; } arr.unshift(new Date().toLocaleString('id-ID')+' - '+teks); arr = arr.slice(0,50); localStorage.setItem('xms_log_admin', JSON.stringify(arr)); tampilkanLogAdmin(); }catch(e){} }
+function tampilkanLogAdmin(){ try{ var el=document.getElementById('logAdmin'); if(!el) return; var arr=[]; try{ arr=JSON.parse(localStorage.getItem('xms_log_admin')||'[]'); }catch(e){} if(!arr.length){ el.innerHTML='Belum ada log.'; return; } el.innerHTML = arr.map(function(x){ return '<div style="border-bottom:1px solid #eee;padding:4px 0">'+x+'</div>'; }).join(''); }catch(e){} }
+function hapusLogAdmin(){ try{ localStorage.removeItem('xms_log_admin'); tampilkanLogAdmin(); popupInfo('Log dihapus.'); }catch(e){} }
+async function kirimBroadcast(){ var pesan=(document.getElementById('pesanBroadcast').value||'').trim(); if(!pesan){ popupInfo('Isi pesan broadcast dulu.'); return; } if(!await tanya('Kirim broadcast ke SEMUA room yang lagi jalan?\n\n"'+pesan+'"')) return; try{ var locks = await api('GET','/config/hostAktif.json') || {}; var n=0; var payloadPengumuman = {teks: pesan, waktu: serverNow()}; for(var u in locks){ var r = locks[u] && locks[u].roomId; if(r){ try{ await api('PATCH','/rooms/'+r+'.json',{pengumuman:payloadPengumuman}); n++; }catch(e){} } } try{ await api('PUT','/config/broadcast.json',{pesan:pesan, waktu:serverNow()}); }catch(e){} var info=document.getElementById('infoBroadcast'); if(info) info.textContent='Broadcast terkirim ke '+n+' room: "'+pesan+'"'; document.getElementById('pesanBroadcast').value=''; catatLogAdmin('Broadcast ke '+n+' room: "'+pesan+'"'); popupInfo('Broadcast terkirim ke '+n+' room.'); }catch(e){ popupInfo('Gagal broadcast: '+e.message); } }
+async function toggleNonaktifHost(u){
+  try{
+    var users = await api('GET','/config/users.json') || {};
+    var hosts = await api('GET','/config/hosts.json') || {};
+    var curNon = (users[u] && users[u].nonaktif) || (hosts[u] && hosts[u].nonaktif);
+    var baru = !curNon;
+    if(users[u]){ users[u].nonaktif = baru; if(!baru) delete users[u].nonaktif; await api('PUT','/config/users/'+encodeURIComponent(u)+'.json', users[u]); }
+    if(hosts[u]){ hosts[u].nonaktif = baru; if(!baru) delete hosts[u].nonaktif; await api('PUT','/config/hosts/'+encodeURIComponent(u)+'.json', hosts[u]); }
+    if(baru){ try{ await api('DELETE','/config/userAktif/'+encodeURIComponent(u)+'.json'); }catch(e){} }
+    catatLogAdmin((baru?'NONAKTIFKAN':'AKTIFKAN LAGI')+' Akun "'+u+'"');
+    popupInfo(baru ? 'Akun "'+u+'" dinonaktifkan. Dia tidak bisa login sampai diaktifkan lagi.' : 'Akun "'+u+'" diaktifkan lagi.');
+    refreshAdmin();
+  }catch(e){ popupInfo('Gagal: '+e.message); }
+}
+async function ubahRoleUserOlehAdmin(u, roleBaru){
+  var labelRole = (roleBaru === 'host') ? 'HOST' : 'PEMAIN';
+  if(!await tanya('Ubah role akun "'+u+'" menjadi '+labelRole+'?')) return;
+  try{
+    var ud = await api('GET','/config/users/'+encodeURIComponent(u)+'.json');
+    var hd = await api('GET','/config/hosts/'+encodeURIComponent(u)+'.json');
+    var pin = (ud && ud.pin != null) ? String(ud.pin) : (hd ? String(hd.pin) : '1234');
+    var nonaktif = !!((ud && ud.nonaktif) || (hd && hd.nonaktif));
+    var userObj = {username: u, pin: pin, role: roleBaru, createdAt: (ud && ud.createdAt) || serverNow()};
+    if(nonaktif) userObj.nonaktif = true;
+    await api('PUT','/config/users/'+encodeURIComponent(u)+'.json', userObj);
+    if(roleBaru === 'host'){
+      var hostObj = {pin: pin};
+      if(nonaktif) hostObj.nonaktif = true;
+      await api('PUT','/config/hosts/'+encodeURIComponent(u)+'.json', hostObj);
+    } else {
+      await api('DELETE','/config/hosts/'+encodeURIComponent(u)+'.json');
+      try{ await api('DELETE','/config/hostAktif/'+encodeURIComponent(u)+'.json'); }catch(e){}
+    }
+    catatLogAdmin('Ubah role "'+u+'" -> '+labelRole);
+    popupInfo('Role "'+u+'" berhasil diubah menjadi '+labelRole+'.');
+    refreshAdmin();
+  }catch(e){ popupInfo('Gagal ubah role: '+e.message); }
+}
+async function lepasKunciUser(u){
+  if(!await tanya('Lepas kunci perangkat akun "'+u+'"? Akun ini akan bisa login lagi dari HP lain.')) return;
+  try{
+    await api('DELETE','/config/userAktif/'+encodeURIComponent(u)+'.json');
+    await api('DELETE','/config/hostAktif/'+encodeURIComponent(u)+'.json');
+    catatLogAdmin('Lepas kunci perangkat: "'+u+'"');
+    popupInfo('Kunci perangkat "'+u+'" sudah dilepas.');
+    refreshAdmin();
+  }catch(e){ popupInfo('Gagal lepas kunci: '+e.message); }
+}
+async function refreshAdmin(){
+  try{
+    let users = await api('GET','/config/users.json') || {};
+    let hosts = await api('GET','/config/hosts.json') || {};
+    let locks = await api('GET','/config/hostAktif.json') || {};
+    let userLocks = await api('GET','/config/userAktif.json') || {};
+
+    let allAccounts = {};
+    for(let k in hosts){
+      allAccounts[k] = {
+        username: k,
+        pin: String(hosts[k].pin || ''),
+        role: 'host',
+        nonaktif: !!hosts[k].nonaktif
+      };
+    }
+    for(let k in users){
+      if(k === 'admin') continue;
+      allAccounts[k] = {
+        username: k,
+        pin: String(users[k].pin || (allAccounts[k] && allAccounts[k].pin) || ''),
+        role: users[k].role || (allAccounts[k] ? 'host' : 'player'),
+        nonaktif: !!(users[k].nonaktif || (allAccounts[k] && allAccounts[k].nonaktif))
+      };
+    }
+
+    let info=document.getElementById('infoAdmin'); if(info) info.textContent='Terakhir dicek: '+new Date().toLocaleTimeString('id-ID');
+    let dk=document.getElementById('daftarAdmin'); if(!dk) return;
+    let names=Object.keys(allAccounts);
+
+    var cari=(window._cariHost||'').toLowerCase().trim();
+    var filt=window._filterHost||'all';
+    var urut=window._urutHost||'nama';
+    var _st={};
+    names.forEach(function(_u){
+      var _acc = allAccounts[_u];
+      var _l = locks[_u];
+      var _ul = userLocks[_u];
+      var _kRoom = _l && _l.roomId;
+      var _onRoom = _kRoom && serverNow()-(_l.waktu||0)<30000;
+      var _onApp = _ul && serverNow()-(_ul.waktu||0)<60000;
+      var _ny = _kRoom && !_onRoom;
+      _st[_u]={
+        role: _acc.role,
+        kunciRoom: !!_kRoom,
+        kunciDevice: !!(_ul && _onApp),
+        online: !!(_onRoom || _onApp),
+        nyangkut: !!_ny,
+        nonaktif: !!_acc.nonaktif
+      };
+    });
+
+    if(cari) names=names.filter(function(n){ return n.toLowerCase().indexOf(cari)>=0; });
+    if(filt==='host') names=names.filter(function(n){ return _st[n].role==='host'; });
+    if(filt==='player') names=names.filter(function(n){ return _st[n].role==='player'; });
+    if(filt==='online') names=names.filter(function(n){ return _st[n].online; });
+    if(filt==='nyangkut') names=names.filter(function(n){ return _st[n].nyangkut; });
+    if(filt==='nonaktif') names=names.filter(function(n){ return _st[n].nonaktif; });
+
+    if(urut==='online') names.sort(function(a,b){ return (_st[b].online - _st[a].online) || a.localeCompare(b); });
+    else if(urut==='role') names.sort(function(a,b){ return ((_st[b].role==='host') - (_st[a].role==='host')) || a.localeCompare(b); });
+    else names.sort(function(a,b){ return a.localeCompare(b); });
+
+    var _tot=Object.keys(allAccounts).length;
+    var _totHost=Object.keys(_st).filter(k=>_st[k].role==='host').length;
+    var _totPlayer=Object.keys(_st).filter(k=>_st[k].role==='player').length;
+    var _on2=Object.keys(_st).filter(k=>_st[k].online).length;
+    var _room=Object.keys(_st).filter(k=>_st[k].kunciRoom).length;
+    var _statEl=document.getElementById('statAdmin');
+    if(_statEl) _statEl.innerHTML='Total Akun: <b>'+_tot+'</b> (🎙️ Host: <b>'+_totHost+'</b> • 👤 Pemain: <b>'+_totPlayer+'</b>) • 🟢 Online: <b>'+_on2+'</b> • Room Jalan: <b>'+_room+'</b>';
+    tampilkanLogAdmin();
+
+    if(!names.length){ dk.innerHTML='<div class="small">Tidak ada akun yang cocok dengan filter.</div>'; return; }
+    let html='';
+    for(let idx=0; idx<names.length; idx++){
+      let u=names[idx];
+      let acc=allAccounts[u];
+      let st=_st[u];
+      let lock=locks[u];
+      let adaKunci = st.kunciRoom;
+      let online = st.online;
+      let nyangkut = st.nyangkut;
+      let jml=''; let roomTxt='-';
+      if(adaKunci){ roomTxt=lock.roomId; try{ let r=await api('GET','/rooms/'+lock.roomId+'.json'); jml = r && r.pemain ? Object.keys(r.pemain).length : 0; }catch(e){} }
+      let umurKunci = adaKunci ? Math.max(0, Math.round((serverNow()-(lock.waktu||0))/1000)) : 0;
+      let roleBadge = acc.role==='host'
+        ? '<span style="background:#7c2d12;color:#fff;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:800;margin-left:6px">🎙️ HOST</span>'
+        : '<span style="background:#2563eb;color:#fff;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:800;margin-left:6px">👤 PEMAIN</span>';
+
+      html += '<div style="border:2px solid #111;border-radius:12px;padding:12px;margin-bottom:10px"><div style="display:flex;justify-content:space-between;align-items:center;gap:6px"><div style="display:flex;align-items:center;flex-wrap:wrap"><b style="font-size:17px">'+u+'</b>'+roleBadge+'</div><span style="font-size:12px;font-weight:800;color:'+(online?'#15803d':(nyangkut?'#b45309':'#888'))+'">'+(online?'🟢 ONLINE':(nyangkut?'🟡 NYANGKUT':'⚪ Offline'))+'</span><button onclick="toggleHostAdmin('+idx+',this)" style="background:#111;color:#fff;padding:6px 10px;font-size:12px;width:auto;margin:0">▲</button></div>'
+        + '<div id="isiHost-'+idx+'" style="margin-top:6px">'
+        + '<div class="small">Status: '+(acc.nonaktif?'<b style="color:var(--danger-text)">⛔ Nonaktif</b>':'Aktif')+(adaKunci?' • Room: <b>'+roomTxt+'</b> • Pemain: '+jml+(nyangkut?' ('+umurKunci+'d lalu)':''):'')+'</div>'
+        + '<div style="display:flex;gap:6px;margin-top:8px;flex-wrap:wrap">'
+        + (acc.role==='player'
+            ? '<button onclick="ubahRoleUserOlehAdmin(\''+u+'\',\'host\')" style="background:#7c2d12;color:#fff;padding:8px 12px;font-size:13px;width:auto;margin:0">⬆️ Jadikan Host</button>'
+            : '<button onclick="ubahRoleUserOlehAdmin(\''+u+'\',\'player\')" style="background:#2563eb;color:#fff;padding:8px 12px;font-size:13px;width:auto;margin:0">⬇️ Jadikan Pemain</button>')
+        + '<button onclick="toggleEditAdmin('+idx+',this)" style="background:#111;color:#fff;padding:8px 12px;font-size:13px;width:auto;margin:0">✏️ Ubah Username & PIN ▼</button>'
+        + '</div>'
+        + '<div id="editAdmin-'+idx+'" style="display:none;margin-top:8px;padding:10px;background:#f8fafc;border-radius:10px">'
+        + '<label class="small">Username baru</label><input id="userAdmin-'+idx+'" type="text" value="'+u+'" style="width:100%;padding:10px;font-size:15px">'
+        + '<label class="small">PIN lama (kosongkan jika reset Admin)</label><input id="pinLamaAdmin-'+idx+'" type="tel" inputmode="numeric" oninput="this.value=this.value.replace(/\\D/g,\'\')" placeholder="Kosongkan untuk reset" style="width:100%;padding:10px;font-size:15px">'
+        + '<label class="small">PIN baru (kosongkan jika tidak ganti PIN)</label><input id="pinAdmin-'+idx+'" type="tel" inputmode="numeric" oninput="this.value=this.value.replace(/\\D/g,\'\')" value="'+(String(acc.pin||'').startsWith('sha256:')?'':String(acc.pin||''))+'" placeholder="'+(String(acc.pin||'').startsWith('sha256:')?'🔒 Terenkripsi (isi angka baru untuk ubah)':'Minimal 4 angka')+'" style="width:100%;padding:10px;font-size:15px;margin-top:6px">' 
+        + '<button onclick="simpanHostOlehAdmin(\''+u+'\','+idx+')" style="background:#16a34a;color:#fff;padding:8px 12px;font-size:13px;width:auto">💾 Simpan Perubahan</button>'
+        + '</div>'
+        + '<div style="display:flex;gap:6px;margin-top:8px;flex-wrap:wrap">'
+        + (adaKunci?'<button onclick="ambilAlihHost(\''+u+'\',\''+lock.roomId+'\')" style="background:#7c3aed;color:#fff;padding:8px 12px;font-size:13px;width:auto;margin:0">👑 Ambil Alih Room</button><button onclick="lepasPaksaHost(\''+u+'\',\''+lock.roomId+'\')" style="background:#b00;color:#fff;padding:8px 12px;font-size:13px;width:auto;margin:0">⛔ Lepas Paksa Room</button>':'')
+        + (st.kunciDevice || st.kunciRoom ? '<button onclick="lepasKunciUser(\''+u+'\')" style="background:#0369a1;color:#fff;padding:8px 12px;font-size:13px;width:auto;margin:0">🔓 Lepas Kunci HP</button>' : '')
+        + '<button onclick="toggleNonaktifHost(\''+u+'\')" style="background:#b45309;color:#fff;padding:8px 12px;font-size:13px;width:auto;margin:0">'+(acc.nonaktif?'✅ Aktifkan Lagi':'⛔ Nonaktifkan')+'</button>'
+        + '<button onclick="hapusHostOlehAdmin(\''+u+'\',\''+(adaKunci?lock.roomId:'')+'\')" style="background:#111;color:#fff;padding:8px 12px;font-size:13px;width:auto;margin:0">🗑️ Hapus Akun</button>'
+        + '</div></div></div>';
+    }
+    let aktif=document.activeElement;
+    if(aktif && aktif.tagName==='INPUT' && dk.contains(aktif)){ return; }
+    let simpanNilai={}; try{ dk.querySelectorAll('input').forEach(function(el){ simpanNilai[el.id]=el.value; }); }catch(e2){}
+    if(html !== window._lastAdminHtml){ dk.innerHTML=html; window._lastAdminHtml=html; }
+    try{ Object.keys(simpanNilai).forEach(function(id){ let el=document.getElementById(id); if(el && el.value!==simpanNilai[id]) el.value=simpanNilai[id]; }); }catch(e2){}
+  }catch(e){ let dk=document.getElementById('daftarAdmin'); if(dk) dk.innerHTML='<div class="small">Gagal memuat: '+e.message+'</div>'; }
+}
+function tampilkanAdmin(){ refreshAdmin(); if(window._adminTimer) clearInterval(window._adminTimer); window._adminTimer=setInterval(refreshAdmin, 6000); }
+function keluarAdmin(){ try{ if(window._adminTimer) clearInterval(window._adminTimer); }catch(e){} document.getElementById('admin').classList.add('hidden'); document.getElementById('home').classList.remove('hidden'); pulihkanCardHost(); mode=''; hostUser=''; try{ parent.switchView('landing'); }catch(e){} }
+async function simpanPinAdmin(){
+  let pLama=(document.getElementById('pinAdminLama').value||'').trim();
+  let p=(document.getElementById('pinAdminBaru').value||'').trim();
+  if(!/^\d{4,}$/.test(p)){ popupInfo('PIN Admin hanya angka, minimal 4 angka.'); return; }
+  try{
+    let sh = await api('GET','/config/admin.json');
+    let cekAdm = await verifikasiPin(pLama, sh && sh.pin);
+    if(!sh || !cekAdm.ok){ popupInfo('PIN Admin lama salah. Cek lagi.'); return; }
+    await api('PUT','/config/admin.json', {pin: await hashPin(p)});
+    document.getElementById('pinAdminLama').value=''; document.getElementById('pinAdminBaru').value='';
+    popupInfo('PIN Admin tersimpan & terenkripsi.');
+  }catch(e){ popupInfo('Gagal simpan PIN Admin: '+e.message); }
+}
+async function simpanHostOlehAdmin(uLama, idx){
+  let uBaru=(document.getElementById('userAdmin-'+idx).value||'').trim().toLowerCase().replace(/[^a-z0-9_]/g,'');
+  let pLama=(document.getElementById('pinLamaAdmin-'+idx).value||'').trim();
+  let pBaru=(document.getElementById('pinAdmin-'+idx).value||'').trim();
+  if(!uBaru || uBaru.length<3){ popupInfo('Username minimal 3 huruf/angka, tanpa spasi.'); return; }
+  if(uBaru==='admin'){ popupInfo('Username "admin" dipakai untuk Admin.'); return; }
+  if(pBaru && !/^\d{4,}$/.test(pBaru)){ popupInfo('PIN hanya angka, minimal 4 angka.'); return; }
+  try{
+    let users = await api('GET','/config/users.json') || {};
+    let hosts = await api('GET','/config/hosts.json') || {};
+    let curAcc = users[uLama] || (hosts[uLama] ? {username:uLama, pin:hosts[uLama].pin, role:'host', nonaktif:hosts[uLama].nonaktif} : null);
+    if(pLama){
+      let cekLama = await verifikasiPin(pLama, curAcc && curAcc.pin);
+      if(!curAcc || !cekLama.ok){ popupInfo('PIN lama salah. Kosongkan kalau mau reset.'); return; }
+    }
+    if(uBaru!==uLama && (users[uBaru] || hosts[uBaru])){ popupInfo('Username "'+uBaru+'" sudah dipakai akun lain.'); return; }
+    let pinSimpan = pBaru ? (await hashPin(pBaru)) : ((curAcc && curAcc.pin) ? String(curAcc.pin) : (await hashPin('1234')));
+    let roleSimpan = (curAcc && curAcc.role) || 'player';
+    let newUserObj = {username: uBaru, pin: pinSimpan, role: roleSimpan, createdAt: (curAcc && curAcc.createdAt) || serverNow()};
+    if(curAcc && curAcc.nonaktif) newUserObj.nonaktif = true;
+    await api('PUT','/config/users/'+encodeURIComponent(uBaru)+'.json', newUserObj);
+    if(uBaru!==uLama) await api('DELETE','/config/users/'+encodeURIComponent(uLama)+'.json');
+
+    if(roleSimpan === 'host'){
+      let hObj = {pin: pinSimpan}; if(newUserObj.nonaktif) hObj.nonaktif = true;
+      await api('PUT','/config/hosts/'+encodeURIComponent(uBaru)+'.json', hObj);
+      if(uBaru!==uLama) await api('DELETE','/config/hosts/'+encodeURIComponent(uLama)+'.json');
+    }
+    if(uBaru!==uLama){
+      try{ let locks=await api('GET','/config/hostAktif.json')||{}; if(locks[uLama]){ await api('PUT','/config/hostAktif/'+encodeURIComponent(uBaru)+'.json', {roomId:locks[uLama].roomId, waktu:serverNow(), username:uBaru, deviceId:locks[uLama].deviceId}); await api('DELETE','/config/hostAktif/'+encodeURIComponent(uLama)+'.json'); } }catch(e){}
+      try{ await api('DELETE','/config/userAktif/'+encodeURIComponent(uLama)+'.json'); }catch(e){}
+    }
+    catatLogAdmin('Update akun: '+uLama+' -> '+uBaru);
+    popupInfo('Akun tersimpan: '+uBaru); refreshAdmin();
+  }catch(e){ popupInfo('Gagal simpan akun: '+e.message); }
+}
+async function ambilAlihHost(u, roomIdTarget){
+  if(!await tanya('AMBIL ALIH room Host "'+u+'"?\n\nHost lama langsung balik ke menu awal, dan kamu yang jadi Host di room itu. Pemain di room tetap main.')) return;
+  try{
+    await api('PATCH','/rooms/'+roomIdTarget+'.json',{diambilAlih:true});
+    await api('PUT','/config/hostAktif/'+encodeURIComponent(u)+'.json', {roomId:roomIdTarget, waktu:serverNow(), username:u, deviceId:deviceId});
+    window._sayaPengambilAlih=true;
+    try{ if(window._adminTimer) clearInterval(window._adminTimer); }catch(e){}
+    roomId=roomIdTarget; mode='host'; hostUser=u;
+    try{ localStorage.setItem('xms_host_room', roomIdTarget); localStorage.setItem('xms_host_user', u); }catch(e){}
+    document.getElementById('admin').classList.add('hidden'); document.getElementById('host').classList.remove('hidden'); tampilkanBtnProfilHost();
+    document.getElementById('kodeRoom').textContent=roomIdTarget;
+    let link=parent.location.origin+parent.location.pathname+'?room='+roomIdTarget; document.getElementById('linkRoom').textContent=link; tampilkanQR();
+    setStatus(true,'Terhubung ✓ Mengambil alih room '+u);
+    startPoll();
+    setTimeout(async()=>{ try{ await api('PATCH','/rooms/'+roomIdTarget+'.json',{diambilAlih:null}); }catch(e){} window._sayaPengambilAlih=false; }, 3000);
+  }catch(e){ popupInfo('Gagal ambil alih: '+e.message); }
+}
+async function lepasPaksaHost(u, roomIdTarget){
+  if(!await tanya('LEPAS PAKSA Host "'+u+'"?\n\nHost + SEMUA pemain di room itu balik ke menu awal.')) return;
+  let sesiLamaPaksa=null;
+  try{ let rPaksa = await api('GET','/rooms/'+roomIdTarget+'.json'); if(rPaksa) sesiLamaPaksa = rPaksa.sesi || null; }catch(e){}
+  try{ await api('PATCH','/rooms/'+roomIdTarget+'.json',{hostKeluar:true, diambilAlih:true, status:'ditutup'}); }catch(e){}
+  try{ await api('DELETE','/config/hostAktif/'+encodeURIComponent(u)+'.json'); }catch(e){}
+  setTimeout(async()=>{ try{
+    let cekPaksa = await api('GET','/rooms/'+roomIdTarget+'.json');
+    if(!cekPaksa) return;
+    if(((cekPaksa && cekPaksa.sesi) || null) !== sesiLamaPaksa) return;
+    await api('DELETE','/rooms/'+roomIdTarget+'.json');
+  }catch(e){} }, 2500);
+  popupInfo('Host "'+u+'" sudah dilepas paksa. Kuncinya sudah dihapus, dia bisa login lagi.'); refreshAdmin();
+}
+function tampilkanPopupWA(pesan){ let el=document.getElementById('teksPopupWA'); if(el) el.textContent=pesan; let p=document.getElementById('popupWA'); if(p) p.style.display='flex'; }
+function tutupPopupWA(){ let p=document.getElementById('popupWA'); if(p) p.style.display='none'; }
+let _popupInfoCallback=null;
+function popupInfo(pesan, cb){ let el=document.getElementById('teksPopupInfo'); if(el) el.textContent=pesan; let p=document.getElementById('popupInfo'); if(p) p.style.display='flex'; _popupInfoCallback=(typeof cb==='function')?cb:null; }
+function tutupPopupInfo(){ let p=document.getElementById('popupInfo'); if(p) p.style.display='none'; let cb=_popupInfoCallback; _popupInfoCallback=null; if(cb){ try{ cb(); }catch(e){} } }
+let _tanyaResolve=null;
+function tanya(pesan){ return new Promise((resolve)=>{ _tanyaResolve=resolve; let el=document.getElementById('teksPopupTanya'); if(el) el.textContent=pesan; let p=document.getElementById('popupTanya'); if(p) p.style.display='flex'; }); }
+function jawabTanya(ya){ let p=document.getElementById('popupTanya'); if(p) p.style.display='none'; let r=_tanyaResolve; _tanyaResolve=null; if(r) r(!!ya); }
+function toggleAkunHost(){ let w=document.getElementById('isiAkunHost'); if(!w) return; let buka=w.style.display==='none'; w.style.display=buka?'block':'none'; let s=document.getElementById('namaAkunHost'); if(s) s.textContent=hostUser||'-'; let pa=document.getElementById('panahAkunHost'); if(pa) pa.textContent=buka?'▲':'▼'; }
+function toggleEditAdmin(idx, btn){ let w=document.getElementById('editAdmin-'+idx); if(!w) return; let buka=w.style.display==='none'; w.style.display=buka?'block':'none'; if(btn) btn.textContent=(buka?'✏️ Ubah Username & PIN ▲':'✏️ Ubah Username & PIN ▼'); }
+function tampilkanPopupAngka(){ let p=document.getElementById('popupAngka'); if(p) p.style.display='block'; }
+function tutupPopupAngka(){ let p=document.getElementById('popupAngka'); if(p) p.style.display='none'; }
+function syncPopupAngka(v){ let el=document.getElementById('isiPopupAngka'); if(!el) return; el.textContent=(v!=null ? v : '-'); if(v==null){ el.style.color=''; return; } let n=parseInt(String(v).split('-').pop()); let w=warnaBolaBingo(n); if(w) el.style.color=w.teksPopup; }
+(function(){
+  let el=document.getElementById('popupAngka'), g=document.getElementById('gagangPopupAngka');
+  if(!el||!g) return;
+  let sx=0, sy=0, ox=0, oy=0, drag=false;
+  g.addEventListener('pointerdown', function(e){ drag=true; sx=e.clientX; sy=e.clientY; let r=el.getBoundingClientRect(); ox=r.left; oy=r.top; el.style.left=ox+'px'; el.style.top=oy+'px'; el.style.right='auto'; el.style.bottom='auto'; try{ g.setPointerCapture(e.pointerId); }catch(err){} });
+  g.addEventListener('pointermove', function(e){ if(!drag) return; let nx=ox+(e.clientX-sx), ny=oy+(e.clientY-sy); nx=Math.max(0, Math.min(window.innerWidth-el.offsetWidth, nx)); ny=Math.max(0, Math.min(window.innerHeight-el.offsetHeight, ny)); el.style.left=nx+'px'; el.style.top=ny+'px'; });
+  function lepas(){ if(!drag) return; drag=false; try{ localStorage.setItem('xms_popupAngka_pos', JSON.stringify({left:el.style.left, top:el.style.top})); }catch(e){} }
+  g.addEventListener('pointerup', lepas); g.addEventListener('pointercancel', lepas);
+  try{ let pp=JSON.parse(localStorage.getItem('xms_popupAngka_pos')||'null'); if(pp && pp.left){ el.style.left=pp.left; el.style.top=pp.top; el.style.right='auto'; el.style.bottom='auto'; } }catch(e){}
+})();
+function toggleMenunggu(){ let w=document.getElementById('isiMenunggu'); if(!w) return; let buka=w.style.display==='none'; w.style.display=buka?'block':'none'; let b=document.getElementById('btnMenunggu'); if(b) b.textContent=buka?'▲ Minimize':'▼ Tampilkan'; }
+function toggleTambahanHost(kunci){
+  window._kartuTambahanHostMin = window._kartuTambahanHostMin || {};
+  let buka = !!window._kartuTambahanHostMin[kunci];
+  window._kartuTambahanHostMin[kunci] = !buka;
+  let w=document.getElementById('isi-'+kunci); if(w) w.style.display = buka?'block':'none';
+  let b=document.getElementById('btn-'+kunci); if(b) b.textContent = buka?'▲ Minimize':'▼ Tampilkan';
+}
+function warnaBolaBingo(n){
+  if(n==null) return null;
+  if(n<=15) return {bg:'radial-gradient(circle at 35% 30%, #FF8A8A, #D32F2F 60%)', glow:'0 0 40px rgba(255,60,60,.55), 0 10px 24px rgba(0,0,0,.5), inset 0 -8px 16px rgba(0,0,0,.35)', teks:'#fff', teksPopup:'#FF8A8A'};
+  if(n<=30) return {bg:'radial-gradient(circle at 35% 30%, #FFB066, #F97316 60%)', glow:'0 0 40px rgba(249,115,22,.55), 0 10px 24px rgba(0,0,0,.5), inset 0 -8px 16px rgba(0,0,0,.35)', teks:'#fff', teksPopup:'#FFB066'};
+  if(n<=45) return {bg:'radial-gradient(circle at 35% 30%, #FDE68A, #EAB308 60%)', glow:'0 0 40px rgba(234,179,8,.55), 0 10px 24px rgba(0,0,0,.5), inset 0 -8px 16px rgba(0,0,0,.35)', teks:'#111', teksPopup:'#FDE68A'};
+  if(n<=60) return {bg:'radial-gradient(circle at 35% 30%, #86EFAC, #22C55E 60%)', glow:'0 0 40px rgba(34,197,94,.55), 0 10px 24px rgba(0,0,0,.5), inset 0 -8px 16px rgba(0,0,0,.35)', teks:'#fff', teksPopup:'#86EFAC'};
+  return {bg:'radial-gradient(circle at 35% 30%, #93C5FD, #3B82F6 60%)', glow:'0 0 40px rgba(59,130,246,.55), 0 10px 24px rgba(0,0,0,.5), inset 0 -8px 16px rgba(0,0,0,.35)', teks:'#fff', teksPopup:'#93C5FD'};
+}
+function terapkanWarnaBola(el, n){
+  if(!el) return;
+  let w=warnaBolaBingo(n);
+  if(!w){ el.style.background=''; el.style.boxShadow=''; el.style.color=''; return; }
+  el.style.background=w.bg; el.style.boxShadow=w.glow; el.style.color=w.teks;
+}
+function animasiAngkaBaru(nilai){
+  let els=[document.getElementById('angkaTerakhir'), document.getElementById('angkaPlayer')].filter(Boolean);
+  if(window._timerAngka) clearInterval(window._timerAngka);
+  let hit=0;
+  els.forEach(e=>e.classList.add('angka-rolling'));
+  window._timerAngka=setInterval(()=>{
+    hit++;
+    let acak=1+Math.floor(Math.random()*(modeGame==='multi'?25:75));
+    els.forEach(e=>{ e.textContent=labelBingo(acak); terapkanWarnaBola(e, acak); });
+    syncPopupAngka(labelBingo(acak));
+    if(hit>=14){ clearInterval(window._timerAngka); window._timerAngka=null; els.forEach(e=>{ e.textContent=labelBingo(nilai); e.classList.remove('angka-rolling'); terapkanWarnaBola(e, nilai); }); syncPopupAngka(labelBingo(nilai)); bicara('Angka '+(modeGame==='multi' ? '' : hurufBingo(nilai)+' ')+nilai); if(window._riwayatTertunda){ let pr=window._riwayatTertunda; window._riwayatTertunda=null; let rh=document.getElementById('riwayat'); if(rh) rh.innerHTML=urutanRiwayat(pr.riwayat, pr.angka); let rp=document.getElementById('riwayatP'); if(rp) rp.innerHTML=urutanRiwayat(pr.riwayat, pr.angka); updateSisaAngka(pr.riwayat); if(mode==='player' && typeof renderKartu==='function') renderKartu(pr.riwayat); } }
+  }, 90);
+}
+function aturModeFokus(aktif){
+  window._modeFokusSpin = !!aktif;
+  let h=document.getElementById('host'); if(h) h.classList.toggle('fokus-spin', !!aktif);
+}
+function aturModeFokusPemain(aktif){
+  window._modeFokusPemain = !!aktif;
+  let p=document.getElementById('player'); if(p) p.classList.toggle('fokus-spin', !!aktif);
+}
+function toggleDaftarPemain(){ let w=document.getElementById('isiDaftarPemain'); if(!w) return; let buka=w.style.display==='none'; w.style.display=buka?'block':'none'; let b=document.getElementById('btnDaftarPemain'); if(b) b.textContent=buka?'▲ Minimize':'▼ Tampilkan'; }
+function toggleAdminPin(){ let w=document.getElementById('isiAdminPin'); if(!w) return; let buka=w.style.display==='none'; w.style.display=buka?'block':'none'; let b=document.getElementById('btnAdminPin'); if(b) b.textContent=buka?'▲ Minimize':'▼ Tampilkan'; }
+function toggleTambahHost(){ let w=document.getElementById('isiTambahHost'); if(!w) return; let buka=w.style.display==='none'; w.style.display=buka?'block':'none'; let b=document.getElementById('btnTambahHost'); if(b) b.textContent=buka?'▲ Minimize':'▼ Tampilkan'; }
+function toggleCardHost(){ let w=document.getElementById('isiCardHost'); if(!w) return; let buka=w.style.display==='none'; w.style.display=buka?'block':'none'; let b=document.getElementById('btnCardHost'); if(b) b.textContent=buka?'▲ Minimize':'▼ Tampilkan'; }
+async function tambahHostOlehAdmin(){
+  let roleBaru=(document.getElementById('roleAdminBaru') ? document.getElementById('roleAdminBaru').value : 'host') || 'host';
+  let uBaru=(document.getElementById('usernameAdminBaru').value||'').trim().toLowerCase().replace(/[^a-z0-9_]/g,'');
+  let pBaru=(document.getElementById('pinHostBaru').value||'').trim();
+  if(!uBaru || uBaru.length<3){ popupInfo('Username baru minimal 3 huruf/angka, tanpa spasi.'); return; }
+  if(uBaru==='admin'){ popupInfo('Username "admin" dipakai untuk Admin. Pakai username lain.'); return; }
+  if(!/^\d{4,}$/.test(pBaru)){ popupInfo('PIN hanya angka, minimal 4 angka.'); return; }
+  try{
+    let users = await api('GET','/config/users.json') || {};
+    let hosts = await api('GET','/config/hosts.json') || {};
+    if(users[uBaru] || hosts[uBaru]){ popupInfo('Username "'+uBaru+'" sudah dipakai.'); return; }
+    let hashedBaru = await hashPin(pBaru);
+    await api('PUT','/config/users/'+encodeURIComponent(uBaru)+'.json', {username: uBaru, pin: hashedBaru, role: roleBaru, createdAt: serverNow()});
+    if(roleBaru === 'host'){
+      await api('PUT','/config/hosts/'+encodeURIComponent(uBaru)+'.json', {pin: hashedBaru});
+    }
+    document.getElementById('usernameAdminBaru').value=''; document.getElementById('pinHostBaru').value='';
+    catatLogAdmin('Buat akun '+roleBaru+': '+uBaru); popupInfo('Akun '+roleBaru.toUpperCase()+' baru ditambahkan: '+uBaru); refreshAdmin();
+  }catch(e){ popupInfo('Gagal tambah akun: '+e.message); }
+}
+async function hapusHostOlehAdmin(u, roomIdTarget){
+  if(!await tanya('HAPUS Akun "'+u+'"?\n\nUsername + PIN-nya hilang permanen dan tidak bisa login lagi.'+(roomIdTarget?'\nRoom-nya juga ikut ditutup.':''))) return;
+  try{
+    await api('DELETE','/config/users/'+encodeURIComponent(u)+'.json');
+    await api('DELETE','/config/hosts/'+encodeURIComponent(u)+'.json');
+    try{ catatLogAdmin('Hapus Akun: "'+u+'"'); }catch(e){}
+  }catch(e){ popupInfo('Gagal hapus akun: '+e.message); return; }
+  let targetRoom = roomIdTarget;
+  if(!targetRoom){ try{ let lockDel = await api('GET','/config/hostAktif/'+encodeURIComponent(u)+'.json'); if(lockDel && lockDel.roomId) targetRoom = lockDel.roomId; }catch(e){} }
+  if(targetRoom){
+    let sesiLamaHapus=null;
+    try{ let rHapus = await api('GET','/rooms/'+targetRoom+'.json'); if(rHapus) sesiLamaHapus = rHapus.sesi || null; }catch(e){}
+    try{ await api('PATCH','/rooms/'+targetRoom+'.json',{hostKeluar:true, diambilAlih:true, status:'ditutup'}); }catch(e){}
+    setTimeout(async()=>{ try{
+      let cekHapus = await api('GET','/rooms/'+targetRoom+'.json');
+      if(!cekHapus) return;
+      if(((cekHapus && cekHapus.sesi) || null) !== sesiLamaHapus) return;
+      await api('DELETE','/rooms/'+targetRoom+'.json');
+    }catch(e){} }, 2500);
+  }
+  try{ await api('DELETE','/config/hostAktif/'+encodeURIComponent(u)+'.json'); }catch(e){}
+  try{ await api('DELETE','/config/userAktif/'+encodeURIComponent(u)+'.json'); }catch(e){}
+  popupInfo('Akun "'+u+'" sudah dihapus.'); refreshAdmin();
+}
+async function konfirmasiPinHost(){
+  let infoEl=document.getElementById('infoPinHost'); if(infoEl) infoEl.textContent='Mengecek room...';
+  let auth = syncAuthBingo75();
+  if(!auth || auth.role !== 'host'){
+    if(infoEl) infoEl.textContent='Akun bukan Host.';
+    popupInfo('Akun kamu belum memiliki akses Host. Hubungi Admin.');
+    return;
+  }
+  let user = auth.username;
+  let kodeEl=document.getElementById('inputKodeRoom'); let kodeBaru = kodeEl ? kodeEl.value.trim() : '';
+  if(!kodeBaru){ if(infoEl) infoEl.textContent='Isi Kode Room dulu (angka, maks 6 digit).'; popupInfo('Isi Kode Room dulu (angka, maks 6 digit).'); return; }
+  if(!/^[0-9]{1,6}$/.test(kodeBaru)){ if(infoEl) infoEl.textContent='Kode Room harus angka, maks 6 digit.'; popupInfo('Kode Room harus angka, maks 6 digit.'); return; }
+  let lockLama=null;
+  try{
+    lockLama = await api('GET','/config/hostAktif/'+encodeURIComponent(user)+'.json');
+    if(lockLama && lockLama.roomId && serverNow() - (lockLama.waktu||0) < 60*1000 && lockLama.deviceId !== deviceId){
+      if(infoEl) infoEl.textContent='Username '+user+' masih main di HP lain.'; tampilkanPopupWA('Username "'+user+'" masih main di HP lain (room '+lockLama.roomId+'). Lepas Host dulu dari HP itu, atau minta Admin melepas dari pengaturannya.'); return;
+    }
+  }catch(err){}
+  if(lockLama && lockLama.roomId && lockLama.roomId !== kodeBaru){
+    try{ await api('PATCH','/rooms/'+encodeURIComponent(lockLama.roomId)+'.json',{hostKeluar:true, status:'ditutup'}); }catch(e){}
+  }
+  try{
+    let roomLama=null; try{ roomLama = await api('GET','/rooms/'+encodeURIComponent(kodeBaru)+'.json'); }catch(err){}
+    let roomTerlantar = false;
+    if(roomLama){ let terakhir = roomLama.hostLastSeen || roomLama.createdAt || 0; roomTerlantar = (serverNow() - terakhir) > 60*1000; }
+    if(roomLama && !roomLama.hostKeluar && roomLama.status!=='ditutup' && !roomTerlantar){ if(infoEl) infoEl.textContent='Kode Room '+kodeBaru+' masih dipakai Host lain. Pilih kode lain.'; popupInfo('Kode Room '+kodeBaru+' masih dipakai Host lain. Pilih kode lain.'); return; }
+    let sesiBaru = serverNow()+'-'+Math.random().toString(36).slice(2,8);
+    await api('PUT','/rooms/'+encodeURIComponent(kodeBaru)+'.json',{kode:kodeBaru,mode:modeGame,status:'menunggu',angkaTerakhir:null,riwayat:[],pemenang:null,pemain:{},hostKeluar:false,createdAt:serverNow(),sesi:sesiBaru});
+    roomId = kodeBaru; mode='host'; hostUser=user;
+    try{ await api('PUT','/config/hostAktif/'+encodeURIComponent(user)+'.json', {roomId:roomId, waktu:serverNow(), username:user, deviceId:deviceId}); }catch(err){}
+    try{ localStorage.setItem('xms_host_room', roomId); localStorage.setItem('xms_host_user', user); }catch(err){}
+    tutupPinHost(); document.getElementById('home').classList.add('hidden'); document.getElementById('host').classList.remove('hidden'); tampilkanBtnProfilHost();
+    document.getElementById('kodeRoom').textContent=roomId;
+    let link=parent.location.origin+parent.location.pathname+'?room='+roomId; document.getElementById('linkRoom').textContent=link; tampilkanQR();
+    setStatus(true,'Terhubung ✓ Room dibuat ('+user+')');
+    startPoll();
+  }catch(err){ if(infoEl) infoEl.textContent='Gagal buat room: '+err.message; popupInfo('Gagal buat room: '+err.message+' - Cek Rules Firebase / internet.'); }
+}
+async function gabung(){
+  let auth = syncAuthBingo75();
+  if(!auth || !auth.username){ popupInfo('Silakan masuk akun terlebih dahulu.'); return; }
+  roomId=document.getElementById('kode').value.trim(); myName=auth.username;
+  if(!roomId||!myName){ popupInfo('Isi Kode Room dan Nama dulu'); return; }
+  if(myName.includes('.')){ popupInfo('Nama tidak boleh pakai titik (.).'); return; } // V101: titik bikin kunci database ditolak
+  let sudahGabung = localStorage.getItem('xms_gabung_'+roomId);
+  try{
+    let room = await api('GET','/rooms/'+roomId+'.json');
+    if(!room){ popupInfo('Link sudah kadaluwarsa / Kode Room tidak ditemukan. Host sudah keluar, minta link baru ke Host.'); return; }
+    if(room.hostKeluar || room.status==='ditutup'){ popupInfo('Link sudah kadaluwarsa. Room ini sudah ditutup Host, minta link baru ke Host.'); return; }
+    // V101: (1) nama tidak boleh dibajak HP lain - gabung ulang nama yang ada WAJIB deviceId sama. (2) duplikat tidak peduli huruf besar-kecil
+    let namaBentrok = Object.keys(room.pemain||{}).concat(Object.keys(room.pending||{})).find(k=>k.toLowerCase()===myName.toLowerCase());
+    if(namaBentrok){
+      let entriBentrok = (room.pemain||{})[namaBentrok] || (room.pending||{})[namaBentrok];
+      if(entriBentrok && entriBentrok.deviceId && entriBentrok.deviceId !== deviceId){ popupInfo('Nama "'+namaBentrok+'" sudah dipakai HP lain. Pakai nama lain.'); return; }
+      myName = namaBentrok; // HP yang sama -> pakai ejaan nama yang sudah tersimpan, biar tidak jadi duplikat beda huruf
+    }
+    if(room.ditendang && room.ditendang[myName]){ popupInfo('Nama "'+myName+'" sedang diblokir Host (ditendang). Pakai nama lain atau minta Host buka blokirnya.'); return; } // V103: kick = blokir, tidak bisa gabung lagi
+    // V117: permainan sudah jalan (Host sudah SPIN) -> pemain BARU harus tunggu sampai selesai, tidak boleh gabung di tengah game. Gabung ulang (nama sudah ada, HP sama) tetap boleh biar yang refresh tidak kekunci.
+    if((room.riwayat||[]).length > 0 && !namaBentrok){ popupInfo('Permainan sudah jalan. Tunggu sampai selesai, baru gabung.'); return; }
+    // V125: room penuh (24 pemain) -> pemain BARU ditolak. Gabung ulang (nama sudah ada di pemain/pending, HP sama) tetap boleh biar yang refresh tidak kekunci.
+    if(Object.keys(room.pemain||{}).length >= 24 && !namaBentrok){ popupInfo('Room penuh (24 pemain). Coba lagi nanti kalau ada yang keluar.'); return; }
+    // CEGAH MULTI-AKUN, tapi kunci lama yang sudah tidak ada di server = sisa Acak Ulang Host, buang saja
+    if(sudahGabung && sudahGabung !== myName){
+      let masihAda = (room.pemain && room.pemain[sudahGabung]) || (room.pending && room.pending[sudahGabung]);
+      if(masihAda){ popupInfo('HP ini sudah gabung sebagai "' + sudahGabung + '". 1 HP cuma boleh 1 akun. Kalau mau ganti nama, minta Host hapus "' + sudahGabung + '" dulu, atau pakai HP lain.'); return; }
+      try{ localStorage.removeItem('xms_gabung_'+roomId); }catch(e){}
+      sudahGabung=null;
+    }
+    if(sudahGabung && sudahGabung === myName && await tanya('HP ini sudah gabung sebagai "' + myName + '". Gabung ulang?')){ /* lanjut, gabung ulang nama sama boleh */ }
+    mode='player';
+    // V51: gabung ulang WAJIB pakai kartu dari server, bukan acak baru - kalau acak baru, kartunya beda dengan yang di Host, BINGO tidak ke-detek
+    if(room.pemain && room.pemain[myName] && room.pemain[myName].kartu){ myCard=room.pemain[myName].kartu; }
+    else if(room.pending && room.pending[myName] && room.pending[myName].kartu){ myCard=room.pending[myName].kartu; }
+    else { myCard=acakKartu(); }
+    try{ localStorage.setItem('xms_last_player', JSON.stringify({roomId:roomId, nama:myName})); }catch(e){}
+    // Kalau nama ini sudah disetujui sebelumnya (gabung ulang), langsung masuk. Kalau belum, masuk antrean pending.
+    if(room.pemain && room.pemain[myName]){
+      disetujui=true;
+      document.getElementById('menunggu').classList.add('hidden');
+    } else if(room.pending && room.pending[myName]){
+      sudahAjukan=true;
+    } else {
+      // Kirim permintaan ke Host, jangan langsung masuk pemain
+      await api('PUT','/rooms/'+roomId+'/pending/'+encodeURIComponent(myName)+'.json',{nama:myName,kartu:myCard,bingo:false,waktu:serverNow(),deviceId:deviceId}); localStorage.setItem('xms_gabung_'+roomId, myName);
+      sudahAjukan=true;
+    }
+    tutupJoin(); document.getElementById('home').classList.add('hidden'); document.getElementById('player').classList.remove('hidden');
+    document.getElementById('namaPemain').textContent=myName;
+    // Saat menunggu: sembunyikan SEMUA area main (angka, kartu, riwayat). Cuma layar menunggu yang tampil.
+    let area=document.getElementById('areaMainPemain');
+    if(disetujui){ area.classList.remove('hidden'); renderKartu([]); }
+    else { area.classList.add('hidden'); }
+    setStatus(true, disetujui ? 'Terhubung ✓ Berhasil gabung' : 'Terhubung ✓ Menunggu persetujuan Host...');
+    startPoll();
+  }catch(e){ popupInfo('Gagal gabung: '+e.message); }
+}
+function toggleKartu(kunci, isiId, btnId){
+  try{
+    window._kartuMinimized = window._kartuMinimized || {};
+    let w=document.getElementById(isiId); if(!w) return;
+    let buka = w.style.display==='none';
+    w.style.display = buka ? 'block' : 'none';
+    window._kartuMinimized[kunci] = !buka;
+    let b=document.getElementById(btnId); if(b) b.textContent = buka ? '▼ Sembunyikan' : '▲ Tampilkan';
+  }catch(e){}
+}
+function toggleKartuData(el){ try{ toggleKartu(el.dataset.kunci, el.dataset.isi, el.dataset.btn); }catch(e){} }
+function renderKartu(riwayat){
+  let el=document.getElementById('kartu');
+  let kosong=document.getElementById('kartuKosong');
+  let hdr=document.getElementById('headerKartuUtama'); // V155: header B-I-N-G-O kartu utama (renderKartu tidak manggil renderSatuKartu, jadi header-nya harus dipasang sendiri)
+  if(!myCard || !myCard.length){ if(kosong) kosong.style.display='block'; if(el){ el.innerHTML=''; el.style.display='none'; } if(hdr) hdr.style.display='none'; return; }
+  if(kosong) kosong.style.display='none'; if(el) el.style.display='grid'; if(hdr) hdr.style.display = (modeGame==='multi') ? 'none' : 'grid'; // V158: Multi tidak pakai header B-I-N-G-O di atas
+  el.innerHTML='';
+  let garisKu = garisBingo(myCard, riwayat); // V92: kalau kartuku ada garis bingo, langsung animasi
+  if(el) el.classList.toggle('bingo-menang', !!garisKu);
+  myCard.forEach((v,idx)=>{
+    let d=document.createElement('div'); d.className='cell row'+Math.floor(idx/5)+(v==='FREE'||riwayat.includes(v)?' mark':'')+(v==='FREE'?' free':'')+(garisKu && garisKu.includes(idx)?' bingo-line':''); d.textContent=v==='FREE'?'⭐':v; el.appendChild(d);
+  });
+  let bu=document.getElementById('bingoHurufUtama'); // V158: Multi = huruf BINGO di bawah kartu utama, kecoret per garis
+  if(bu){
+    if(modeGame==='multi' && myCard && myCard.length){
+      let jml = hitungGaris(myCard, riwayat);
+      let huruf = ['B','I','N','G','O'];
+      bu.innerHTML = '<div style="display:flex;justify-content:center;gap:10px;margin-top:8px;font-weight:900;font-size:22px">' + huruf.map((hh,ix)=>'<span style="'+(ix<jml?'text-decoration:line-through;color:var(--danger-text)':'color:var(--text-main)')+'">'+hh+'</span>').join('') + '</div>';
+    } else bu.innerHTML='';
+  }
+}
+async function setujui(nama){
+  try{
+    let data=await api('GET','/rooms/'+roomId+'.json');
+    let p=(data.pending||{})[nama]; if(!p){ popupInfo('Pemain ini sudah tidak ada di antrean.'); return; }
+    await api('PUT','/rooms/'+roomId+'/pemain/'+encodeURIComponent(nama)+'.json',{nama:p.nama,kartu:p.kartu,bingo:false,deviceId:p.deviceId||'',kartuMilik:p.kartuMilik||''}); // V49: WAJIB bawa kartuMilik - kalau tidak, kartu tambahan jadi pemain utama sendiri (bug K/Q)
+    await api('DELETE','/rooms/'+roomId+'/pending/'+encodeURIComponent(nama)+'.json');
+    bicara('Pemain ' + nama + ' disetujui. Selamat bermain!');
+  }catch(e){ popupInfo('Gagal menyetujui: '+e.message); }
+}
+async function setujuiSemua(){
+  if(!roomId){ popupInfo('Buka dulu sebagai Host.'); return; }
+  if(!await tanya('Terima SEMUA yang lagi menunggu?')) return;
+  try{
+    let data=await api('GET','/rooms/'+roomId+'.json');
+    let pending=data.pending||{};
+    let daftar=Object.values(pending);
+    if(!daftar.length){ popupInfo('Tidak ada yang menunggu.'); return; }
+    for(let p of daftar){
+      await api('PUT','/rooms/'+roomId+'/pemain/'+encodeURIComponent(p.nama)+'.json',{nama:p.nama,kartu:p.kartu,bingo:false,deviceId:p.deviceId||'',kartuMilik:p.kartuMilik||''});
+      await api('DELETE','/rooms/'+roomId+'/pending/'+encodeURIComponent(p.nama)+'.json');
+    }
+    bicara('Semua pemain disetujui. Selamat bermain!');
+  }catch(e){ popupInfo('Gagal Terima Semua: '+e.message); }
+}
+async function tolak(nama){
+  if(!await tanya('Tolak '+nama+'? Dia tidak bisa masuk game ini.')) return;
+  try{ await api('DELETE','/rooms/'+roomId+'/pending/'+encodeURIComponent(nama)+'.json'); }
+  catch(e){ popupInfo('Gagal menolak: '+e.message); }
+}
+async function acakKartuSaya(){
+  // Pemain hanya boleh acak kartu SEBELUM permainan mulai (riwayat masih kosong)
+  try{
+    let data=await api('GET','/rooms/'+roomId+'.json');
+    let riwayat=(data&&data.riwayat)||[];
+    if(riwayat.length>0){ popupInfo('Permainan sudah jalan. Kartu tidak boleh diacak lagi.'); return; }
+    if(!await tanya('Acak kartu kamu? Kartu lama diganti dengan kartu baru.')) return;
+    myCard=acakKartu();
+    // Simpan kartu baru: ke pending kalau masih menunggu, ke pemain kalau sudah disetujui
+    if(disetujui){ await api('PATCH','/rooms/'+roomId+'/pemain/'+encodeURIComponent(myName)+'.json',{kartu:myCard}); }
+    else if(sudahAjukan){ await api('PATCH','/rooms/'+roomId+'/pending/'+encodeURIComponent(myName)+'.json',{kartu:myCard}); }
+    renderKartu(riwayat);
+    // Broadcast ke SEMUA HP: Host + semua pemain ikut dengar siapa yang acak kartu
+    await api('PUT','/rooms/'+roomId+'/pengumuman.json',{teks:'Kartu baru ' + myName + ' sudah diacak. Semoga beruntung!',waktu:serverNow()});
+  }catch(e){ popupInfo('Gagal acak kartu: '+e.message); }
+}
+// TAMBAH KARTU: 1 pemain boleh punya banyak kartu, tiap kartu 1 nama + 1 persetujuan Host
+async function tambahKartu(){
+  try{
+    let data=await api('GET','/rooms/'+roomId+'.json');
+    let riwayat=(data&&data.riwayat)||[];
+    if(riwayat.length>0){ popupInfo('Permainan sudah jalan. Tidak bisa tambah kartu lagi.'); return; }
+    let namaBaru=(document.getElementById('namaKartuBaru').value||'').trim();
+    if(!namaBaru){ popupInfo('Isi dulu nama untuk kartu baru, contoh: '+myName+' 2'); return; }
+    if(data.pemain && data.pemain[namaBaru]){ popupInfo('Nama "'+namaBaru+'" sudah dipakai. Pakai nama lain.'); return; }
+    if(data.pending && data.pending[namaBaru]){ popupInfo('Nama "'+namaBaru+'" sudah menunggu persetujuan.'); return; }
+    if(!await tanya('Tambah kartu baru atas nama "'+namaBaru+'"? Harus disetujui Host dulu.')) return;
+    let kartuBaru=acakKartu();
+    await api('PUT','/rooms/'+roomId+'/pending/'+encodeURIComponent(namaBaru)+'.json',{nama:namaBaru,kartu:kartuBaru,bingo:false,waktu:serverNow(),deviceId:deviceId,kartuMilik:myName});
+    document.getElementById('namaKartuBaru').value='';
+    await api('PUT','/rooms/'+roomId+'/pengumuman.json',{teks:'Pemain ' + myName + ' menambah kartu baru atas nama ' + namaBaru + '. Menunggu persetujuan Host.',waktu:serverNow()});
+    popupInfo('Kartu "'+namaBaru+'" dikirim. Tunggu Host klik Setuju.');
+  }catch(e){ popupInfo('Gagal tambah kartu: '+e.message); }
+}
+// Acak kartu TAMBAHAN (per kartu, bukan kartu utama). Sama aturannya: cuma sebelum game mulai.
+async function acakKartuTambahan(nama){
+  try{
+    let data=await api('GET','/rooms/'+roomId+'.json');
+    let riwayat=(data&&data.riwayat)||[];
+    if(riwayat.length>0){ popupInfo('Permainan sudah jalan. Kartu "'+nama+'" tidak boleh diacak lagi.'); return; }
+    if(!await tanya('Acak kartu "'+nama+'"? Kartu lama diganti kartu baru.')) return;
+    let kartuBaru=acakKartu();
+    // Kalau sudah disetujui, kartu ada di pemain. Kalau masih menunggu, ada di pending.
+    if(data.pemain && data.pemain[nama]){ await api('PATCH','/rooms/'+roomId+'/pemain/'+encodeURIComponent(nama)+'.json',{kartu:kartuBaru}); }
+    else if(data.pending && data.pending[nama]){ await api('PATCH','/rooms/'+roomId+'/pending/'+encodeURIComponent(nama)+'.json',{kartu:kartuBaru}); }
+    // Broadcast ke SEMUA HP dengan nama kartu tambahannya (contoh: Kowel 2)
+    await api('PUT','/rooms/'+roomId+'/pengumuman.json',{teks:'Kartu baru ' + nama + ' sudah diacak. Semoga beruntung!',waktu:serverNow()});
+  }catch(e){ popupInfo('Gagal acak kartu: '+e.message); }
+}
+function renderSatuKartu(kartu, riwayat, isPemenang){   if(!kartu || !kartu.length) return '<div class="kartu-kosong">⏳ Kartu belum keluar.</div>';   let garis = garisBingo(kartu, riwayat); let hampir = (modeGame==='multi') ? (hitungGaris(kartu, riwayat)===4) : (!garis && hampirBingo(kartu, riwayat)); // V158: Multi = hampir kalau 4 garis (4/5 huruf BINGO)
+  // V166: kartu pakai <table> asli (bukan div grid) - tabel selalu tampil 5 kolom x 5 baris walau CSS tidak kepakai. Sel pakai class baru (sel-kartu) biar tidak kena display:flex dari .cell lama.
+  let warnaHeader = {B:'#D32F2F', I:'#F97316', N:'#EAB308', G:'#22C55E', O:'#3B82F6'};
+  let headerBingo = (modeGame==='multi') ? '' : '<tr>' + ['B','I','N','G','O'].map(hh=>'<th style="background:'+warnaHeader[hh]+';color:'+(hh==='N'?'#111':'#fff')+';border:2px solid #111;border-radius:10px;padding:8px 0;text-align:center;font-weight:900;font-size:18px">'+hh+'</th>').join('') + '</tr>'; // V154: header B-I-N-G-O (Bingo 75 saja)
+  let rows='';
+  for(let r=0;r<5;r++){ rows+='<tr>'; for(let c=0;c<5;c++){ let idx=r*5+c; let v=kartu[idx]; let isMark=(v==='FREE'||riwayat.includes(v)); let isFree=(v==='FREE'); let isLine=(garis && garis.includes(idx)); let cls='sel-kartu'+(isMark?' mark':'')+(isFree?' free':'')+(isLine?' bingo-line':''); let bg=isFree?'#f59e0b':(isMark?'#16a34a':'#fff'); let fg=(isFree||isMark)?'#fff':'#111'; rows+='<td class="'+cls+'" style="border:2px solid #111;border-radius:10px;padding:12px 0;text-align:center;font-weight:800;font-size:18px;background:'+bg+';color:'+fg+'">'+(isFree?'⭐':v)+'</td>'; } rows+='</tr>'; }
+  let hurufMulti = '';   if(modeGame==='multi'){ let jml = hitungGaris(kartu, riwayat); let huruf = ['B','I','N','G','O']; hurufMulti = '<div style="display:flex;justify-content:center;gap:10px;margin-top:8px;font-weight:900;font-size:22px">' + huruf.map((hh,ix)=>'<span style="'+(ix<jml?'text-decoration:line-through;color:var(--danger-text)':'color:var(--text-main)')+'">'+hh+'</span>').join('') + '</div>'; } // V158: Multi = huruf BINGO di bawah kartu, kecoret per garis
+  return (hampir ? '<div style="text-align:center;font-weight:800;color:var(--warn-text);margin-bottom:6px">🔥 Hampir BINGO!</div>' : '') + '<table class="tabel-kartu'+(garis?' bingo-menang':'')+'" style="width:100%;border-collapse:separate;border-spacing:6px;margin-top:10px">' + headerBingo + rows + '</table>' + hurufMulti; }
+let lastPengumuman=0;
+// V30: SATU fungsi riwayat untuk Host & Pemain - AUTO-DETEKSI urutan data.
+// Kalau data dari file lama (push: angka terakhir di paling bawah) -> dibalik.
+// Kalau data dari file baru (unshift: angka terakhir sudah di atas) -> dipakai apa adanya.
+// Jadi walau Host sempat SPIN dari file lama, tampilan tetap benar: yang baru keluar di ATAS.
+function urutanRiwayat(riwayat, angkaTerakhir){
+  let list=[...riwayat];
+  if(list.length && angkaTerakhir!=null && list[list.length-1]===angkaTerakhir){ list.reverse(); }
+  return list.map(n=>{ let k = n<=15?'b-B': n<=30?'b-I': n<=45?'b-N': n<=60?'b-G':'b-O'; return '<span class="pill '+k+'">'+labelBingo(n)+'</span>'; }).join('');
+}
+function garisBingo(kartu, riwayat){ // V90: kembalikan 5 indeks garis yang bingo, atau null
+  if(!kartu || !kartu.length) return null;
+  let mk=kartu.map(v=>v==='FREE'||riwayat.includes(v));
+  let garis=[];
+  for(let r=0;r<5;r++) garis.push([0,1,2,3,4].map(c=>r*5+c));
+  for(let c=0;c<5;c++) garis.push([0,1,2,3,4].map(r=>r*5+c));
+  garis.push([0,6,12,18,24]); garis.push([4,8,12,16,20]);
+  if(modeGame==='multi'){ let semua=[]; for(let g of garis) if(g.every(i=>mk[i])) semua.push(...g); return semua.length ? [...new Set(semua)] : null; } // V158: Multi = semua garis lengkap (biar ke-highlight semua)
+  for(let g of garis) if(g.every(i=>mk[i])) return g;
+  return null;
+}
+function kartuBingo(kartu, riwayat){
+  let mk=kartu.map(v=>v==='FREE'||riwayat.includes(v));
+  for(let r=0;r<5;r++) if(mk.slice(r*5,r*5+5).every(Boolean)) return true;
+  for(let c=0;c<5;c++) if([0,1,2,3,4].every(r=>mk[r*5+c])) return true;
+  if([0,6,12,18,24].every(i=>mk[i])) return true;
+  if([4,8,12,16,20].every(i=>mk[i])) return true;
+  return false;
+}
+
+// V152: huruf BINGO dari angka (1-15=B, 16-30=I, 31-45=N, 46-60=G, 61-75=O) + label "B-12"
+function hurufBingo(n){ return n<=15?'B': n<=30?'I': n<=45?'N': n<=60?'G':'O'; }
+function labelBingo(n){ if(modeGame==='multi') return ''+n; return hurufBingo(n)+'-'+n; } // V158: Multi = angka saja, tanpa huruf
+// V152: hampir BINGO = ada 1 baris/kolom/diagonal yang 4/5 sudah ketanda (tapi belum 5/5)
+function hampirBingo(kartu, riwayat){
+  let mk=kartu.map(v=>v==='FREE'||riwayat.includes(v));
+  let lines=[];
+  for(let r=0;r<5;r++) lines.push(mk.slice(r*5,r*5+5));
+  for(let c=0;c<5;c++) lines.push([0,1,2,3,4].map(r=>mk[r*5+c]));
+  lines.push([0,6,12,18,24].map(i=>mk[i]));
+  lines.push([4,8,12,16,20].map(i=>mk[i]));
+  return lines.some(l=> l.filter(Boolean).length===4 );
+}
+// V154: sisa angka (75 - sudah keluar). Strip "5 Terakhir" dihapus biar rapi (angkanya sudah kelihatan di atas Riwayat).
+function updateSisaAngka(riwayat){
+  let r = riwayat || [];
+  ['sisaAngka','sisaAngkaP'].forEach(id=>{ let e=document.getElementById(id); if(e) e.textContent = ((modeGame==='multi'?25:75) - r.length); }); // V158: Sisa ikut mode
+}
+let pemenangDitutup='';
+function tutupPopupBingo(){ let p=document.getElementById('popupBingo'); if(p){ p.classList.add('hidden'); p.style.display='none'; } let np=document.getElementById('namaMenangPopup'); if(np) pemenangDitutup=np.textContent; }
+let lastBingoSent=false;
+let lastWinnerShown='';
+let _sudahKeluarHost=false;
+function keluarKarenaHost(pesan){
+  if(_sudahKeluarHost) return; _sudahKeluarHost=true;
+  try{ stopRoomStream75(); }catch(e){}
+  try{ localStorage.removeItem('xms_gabung_'+roomId); }catch(e){}
+  try{ localStorage.removeItem('xms_last_player'); }catch(e){}
+  try{ tutupProfilHost(); }catch(e){}
+  try{ document.getElementById('player').classList.add('hidden'); }catch(e){}
+  try{ document.getElementById('home').classList.remove('hidden'); }catch(e){}
+  mode=''; roomId=null; pulihkanCardHost();
+  popupInfo(pesan);
+}
+let _roomSSE = null, _roomSSERoom = null, _roomCache75 = null;
+function stopRoomStream75(){
+  if(_roomSSE){ try{ _roomSSE.close(); }catch(e){} _roomSSE = null; _roomSSERoom = null; }
+  if(pollTimer){ clearInterval(pollTimer); pollTimer = null; }
+}
+function startRoomStream75(){
+  if(!roomId || typeof EventSource === 'undefined') return;
+  if(_roomSSE && _roomSSERoom === roomId) return;
+  stopRoomStream75();
+  _roomSSERoom = roomId;
+  try{
+    let es = new EventSource(DB + '/rooms/' + encodeURIComponent(roomId) + '.json');
+    _roomSSE = es;
+    es.addEventListener('put', function(ev){
+      try{
+        let pkt = JSON.parse(ev.data);
+        _roomCache75 = applyFirebasePatch(_roomCache75, pkt.path, pkt.data, false);
+        prosesDataRoom75(_roomCache75);
+      }catch(err){}
+    });
+    es.addEventListener('patch', function(ev){
+      try{
+        let pkt = JSON.parse(ev.data);
+        _roomCache75 = applyFirebasePatch(_roomCache75, pkt.path, pkt.data, true);
+        prosesDataRoom75(_roomCache75);
+      }catch(err){}
+    });
+    es.onerror = function(){
+      // Jika SSE terputus/diblokir jaringan, fallback otomatis ke polling hemat 1.8 detik
+      try{ es.close(); }catch(e){}
+      if(_roomSSE === es){ _roomSSE = null; _roomSSERoom = null; }
+      if(roomId && !pollTimer){
+        pollTimer = setInterval(pollOnce, 1800);
+      }
+    };
+  }catch(e){
+    _roomSSE = null; _roomSSERoom = null;
+    if(!pollTimer) pollTimer = setInterval(pollOnce, 1800);
+  }
+}
+async function prosesDataRoom75(data){
+  if(!roomId) return;
+  try{
+
+    if(data && data.mode) modeGame = data.mode; // V158: Host & Pemain ikut mode room
+    if(!data){
+      // V80: room sudah dihapus (Host keluar) -> link kadaluwarsa, jangan biarkan pemain nyangkut di layar
+      if((mode==='player'||mode==='host') && !window._roomHilangAlert){
+        window._roomHilangAlert=true; stopRoomStream75();
+        document.getElementById('host').classList.add('hidden'); document.getElementById('player').classList.add('hidden'); document.getElementById('home').classList.remove('hidden'); pulihkanCardHost();
+        mode=''; roomId=null; hostUser='';
+        try{ localStorage.removeItem('xms_host_room'); localStorage.removeItem('xms_host_user'); }catch(e){}
+        popupInfo('Room sudah ditutup / link kadaluwarsa. Host sudah keluar, minta link baru ke Host.');
+      }
+      return;
+    }
+    window._gagalPoll=0; // V127: poll berhasil -> reset hitungan gagal
+    setStatus(true,'Terhubung ✓ (V159)');
+    // V122: penghitung Online di Mode Fokus (Host + pemain) - pemain = yang disetujui & masih ada detak (offline >90 detik sudah dibersihkan V45)
+    
+    // PENGUMUMAN BROADCAST: kalau ada yang acak kartu / tambah kartu, semua HP ikut ngomong
+    if(data.pengumuman && data.pengumuman.waktu && data.pengumuman.waktu !== lastPengumuman){
+      lastPengumuman = data.pengumuman.waktu;
+      bicara(data.pengumuman.teks);
+    }
+    window._adaPemenang = !!data.pemenang; // V89: biar semua papan tahu ada yang BINGO
+    window._pemenangNama = data.pemenang || ''; // V90: papan mana yang boleh animasi garis bingo
+    // V25: POPUP BINGO di ATAS poll, di SEMUA HP (Host + semua Pemain). Ditaruh di atas biar tidak kehalang crash di bawah.
+    let popup=document.getElementById('popupBingo');
+    if(data.pemenang){
+      if(popup && data.pemenang !== pemenangDitutup){ popup.classList.remove('hidden'); popup.style.display='flex'; popup.style.zIndex='99999'; }
+      let np=document.getElementById('namaMenangPopup'); if(np) np.textContent=data.pemenang;
+      ['pemenangHost','pemenangPlayer'].forEach(id=>{ let e=document.getElementById(id); if(e) e.classList.remove('hidden'); });
+      let nh=document.getElementById('namaMenangHost'); if(nh) nh.textContent=data.pemenang;
+      let npl=document.getElementById('namaMenangPlayer'); if(npl) npl.textContent=data.pemenang;
+      let teksKartuMenang = (data.pemenangKartu && data.pemenangKartu !== data.pemenang) ? 'Kartu yang bingo: ' + data.pemenangKartu : 'Kartu yang bingo: Kartu Utama'; // V100: Host tahu kartu yang mana
+      ['kartuMenangHost','kartuMenangPlayer','kartuMenangPopup'].forEach(id=>{ let e=document.getElementById(id); if(e) e.textContent=teksKartuMenang; });
+      if(data.pemenang !== lastWinnerShown){ lastWinnerShown = data.pemenang; let suaraMenang = (data.pemenangKartu && data.pemenangKartu !== data.pemenang) ? ('Bingo! ' + data.pemenang + ' menang dengan kartu tambahannya! Selamat!') : ('Bingo! ' + data.pemenang + ' menang! Selamat!'); bicara(suaraMenang); } // V100: suara ikut nyebut kartu tambahan
+    } else {
+      pemenangDitutup='';
+      if(popup){ popup.classList.add('hidden'); popup.style.display='none'; }
+      ['pemenangHost','pemenangPlayer'].forEach(id=>{ let e=document.getElementById(id); if(e) e.classList.add('hidden'); });
+      if(lastWinnerShown !== ''){ lastWinnerShown=''; lastBingoSent=false; }
+    }
+    let riwayat=data.riwayat||[];
+    // Kunci tombol Acak Kartu Saya begitu permainan jalan (riwayat tidak kosong)
+    let btk=document.getElementById('btnTambahKartu');
+    if(btk){ let jalan2 = riwayat.length>0; btk.disabled=jalan2; btk.textContent = jalan2 ? '🔒 Tidak Bisa Tambah - Permainan Jalan' : '➕ Tambah Kartu'; btk.style.opacity = jalan2 ? '0.5' : '1'; }
+    let bak=document.getElementById('btnAcakKartu');
+    if(bak){ let jalan = riwayat.length>0; bak.disabled=jalan; bak.textContent = jalan ? '🔒 Kartu Terkunci - Permainan Jalan' : '🔄 Acak Kartu Saya'; bak.style.opacity = jalan ? '0.5' : '1'; }
+    // V99: riwayat DITAHAN kalau ada angka baru / animasi masih jalan - angka jangan bocor sebelum animasi habis
+    let angkaBaru=data.angkaTerakhir;
+    let angkaBerubah=(angkaBaru!=null && angkaBaru!==window._angkaTerakhirTampil);
+    if(angkaBerubah || window._timerAngka){ window._riwayatTertunda={riwayat:riwayat, angka:angkaBaru}; }
+    else { let rh=document.getElementById('riwayat'); if(rh) rh.innerHTML=urutanRiwayat(riwayat, angkaBaru); let rp=document.getElementById('riwayatP'); if(rp) rp.innerHTML=urutanRiwayat(riwayat, angkaBaru); } updateSisaAngka(riwayat);
+    { if(angkaBerubah){ window._angkaTerakhirTampil=angkaBaru; animasiAngkaBaru(angkaBaru); } // V98: angka baru -> putar dulu baru nongol
+      else if(angkaBaru==null){ window._angkaTerakhirTampil=null; window._riwayatTertunda=null; if(window._timerAngka) clearInterval(window._timerAngka); let at=document.getElementById('angkaTerakhir'); if(at){ at.textContent='-'; at.classList.remove('angka-rolling'); terapkanWarnaBola(at, null); } let ap=document.getElementById('angkaPlayer'); if(ap){ ap.textContent='-'; ap.classList.remove('angka-rolling'); terapkanWarnaBola(ap, null); } syncPopupAngka(null); } }
+    if(mode==='player'){
+      { let fokusPemainBaru=(data.riwayat||[]).length>0; if(fokusPemainBaru !== !!window._modeFokusPemain) aturModeFokusPemain(fokusPemainBaru); } // V114: sinkron Mode Fokus Pemain dari riwayat (tahan reload & Acak Ulang)
+    }
+    if(mode==='host'){
+      { let fokusBaru=(data.riwayat||[]).length>0; if(fokusBaru !== !!window._modeFokusSpin) aturModeFokus(fokusBaru); } // V94: sinkron Mode Fokus dari riwayat (tahan reload & Acak Ulang)
+      if(data.diambilAlih && !window._sayaPengambilAlih){
+        stopRoomStream75();
+        try{ localStorage.removeItem('xms_host_room'); localStorage.removeItem('xms_host_user'); }catch(e){}
+        document.getElementById('host').classList.add('hidden'); document.getElementById('home').classList.remove('hidden'); mode=''; roomId=null; hostUser='';
+        pulihkanCardHost(); popupInfo('Room ini diambil alih Admin. Kamu balik ke menu awal.'); return;
+      }
+      if(!window._hbHostTerakhir || serverNow()-window._hbHostTerakhir>5000){ window._hbHostTerakhir=serverNow(); try{ api('PATCH','/rooms/'+roomId+'.json',{hostLastSeen:serverNow()}); }catch(e){} try{ if(hostUser && hostUser!=='admin') api('PUT','/config/hostAktif/'+encodeURIComponent(hostUser)+'.json', {roomId:roomId, waktu:serverNow(), username:hostUser, deviceId:deviceId}); }catch(e){} } // V103: kunci Host ke HP ini
+      let pemain=data.pemain||{}; let list=Object.values(pemain); window._daftarPemainTerakhir=list; window._riwayatTerakhir=data.riwayat||[];
+      document.getElementById('jmlPemain').textContent=list.length;
+      // Tandai akun ganda di daftar pemain yang sudah disetujui
+      let hitungDevice={}; list.forEach(p=>{ if(p.deviceId && !p.kartuMilik) hitungDevice[p.deviceId]=(hitungDevice[p.deviceId]||0)+1; });
+      // V45: bersihkan pemain yang sudah keluar (tidak ada detak >90 detik) - jangan hapus yang baru gabung (belum ada lastSeen)
+      try{ let now=serverNow(); list.forEach(p=>{ if(p.lastSeen && now-p.lastSeen>90000){ api('DELETE','/rooms/'+roomId+'/pemain/'+encodeURIComponent(p.nama)+'.json'); } }); }catch(e){}
+      // V46: KELOMPOKKAN - kartu tambahan ditaruh DI BAWAH nama utamanya, bukan jadi nama baru yang bikin bingung
+      (function(){
+        let mains=list.filter(p=>!p.kartuMilik);
+        let extras=list.filter(p=>p.kartuMilik);
+        let urutAZ=(a,b)=>String(a.nama||'').localeCompare(String(b.nama||''),'id',{sensitivity:'base'});
+        mains.sort(urutAZ); extras.sort(urutAZ); // V84: urutan A-Z, biar gampang cari nama
+        // Kartu tambahan yang pemiliknya sudah tidak ada (orphan) langsung dihapus dari server, biar tidak nyangkut
+        let orphan=extras.filter(e=>!mains.find(x=>x.nama===e.kartuMilik));
+        if(orphan.length){ orphan.forEach(e=>{ try{ api('DELETE','/rooms/'+roomId+'/pemain/'+encodeURIComponent(e.nama)+'.json'); }catch(err){} }); }
+        Object.values(data.pending||{}).filter(p=>p.kartuMilik && !mains.find(x=>x.nama===p.kartuMilik)).forEach(p=>{ try{ api('DELETE','/rooms/'+roomId+'/pending/'+encodeURIComponent(p.nama)+'.json'); }catch(err){} });
+        function rowHtml(p, isExtra){
+          let label = isExtra ? '➕ KARTU TAMBAHAN - '+p.nama : '👤 '+p.nama;
+          let pemilik = isExtra ? '<div style="font-size:12px;color:var(--text-muted);font-weight:700">Milik: '+p.kartuMilik+'</div>' : '';
+          let badge = isExtra ? '<span style="font-size:11px;background:#f59e0b;color:#fff;padding:3px 8px;border-radius:10px">➕ TAMBAHAN</span>' : '<span style="font-size:11px;background:#111;color:#fff;padding:3px 8px;border-radius:10px">⭐ UTAMA</span>';
+          let bingo = p.bingo ? '<div style="color:var(--warn-text);font-weight:800">🏆 BINGO!</div>' : '';
+          let offline = (p.lastSeen && serverNow()-p.lastSeen>30000) ? '<div style="color:var(--danger-text);font-size:13px;font-weight:700">⚠️ Offline / Sudah keluar?</div>' : (p.lastSeen ? '<div style="color:var(--ok-text);font-size:13px;font-weight:700">🟢 Online</div>' : '');
+          let hpSama = (p.deviceId && !p.kartuMilik && hitungDevice[p.deviceId]>1) ? '<div style="color:var(--danger-text);font-size:13px;font-weight:700">⚠️ HP SAMA - 2 nama utama di 1 HP!</div>' : '';
+          return '<div style="padding:10px 0;border-bottom:'+(isExtra?'1px dashed #ddd':'2px solid #eee')+'"><div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:'+(isExtra?'16px':'20px')+'">'+label+'</b>'+badge+'</div>'+pemilik+bingo+offline+hpSama+'<div style="display:flex;gap:6px;margin-top:6px"><button onclick="lihatKartuHost(\''+p.nama+'\')" style="background:#111;color:#fff;padding:6px 10px;font-size:13px;width:auto">👁️ Lihat Kartu</button><button onclick="tendangPemain(\''+p.nama+'\')" style="background:#b00;color:#fff;padding:6px 10px;font-size:13px;width:auto">❌ Kick '+p.nama+'</button>'+(isExtra?'':'<button onclick="jadikanTambahan(\''+p.nama+'\')" style="background:#f59e0b;color:#fff;padding:6px 10px;font-size:12px;width:auto">↩️ Jadikan Tambahan</button>')+'</div><div id="kartuHost-'+p.nama+'" style="display:none;margin-top:8px"></div></div>';
+        }
+        let out='';
+        mains.forEach(pm=>{
+          out += '<div style="border:2px solid #111;border-radius:12px;padding:10px;margin-bottom:10px;background:#fff"><div style="font-size:11px;color:var(--accent);font-weight:800">NAMA UTAMA</div>' + rowHtml(pm,false);
+          // V48: permintaan Tambah Kartu yang masih menunggu, langsung nempel DI BAWAH nama utamanya - Host Setuju/Tolak dari sini
+          let pendingTambah = Object.values(data.pending||{}).filter(p=>p.kartuMilik===pm.nama);
+          let anak=extras.filter(e=>e.kartuMilik===pm.nama);
+          if(anak.length){ let kunciTambahan='tambahanHost-'+String(pm.nama).replace(/[^a-zA-Z0-9]/g,'_'); let miniTambahan = window._kartuTambahanHostMin && window._kartuTambahanHostMin[kunciTambahan]; out += '<div style="margin-top:8px;padding-left:12px;border-left:4px solid #f59e0b"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><div style="font-size:12px;font-weight:800;color:var(--warn-text)">↓ Kartu Tambahan milik '+pm.nama+' ('+anak.length+')</div><button onclick="toggleTambahanHost(\''+kunciTambahan+'\')" id="btn-'+kunciTambahan+'" style="background:#f59e0b;color:#fff;padding:6px 10px;font-size:12px;width:auto;white-space:nowrap">'+(miniTambahan?'▼ Tampilkan':'▲ Minimize')+'</button></div><div id="isi-'+kunciTambahan+'" style="display:'+(miniTambahan?'none':'block')+'">'; anak.forEach(e=>{ out+=rowHtml(e,true); }); out+='</div></div>'; }
+          if(pendingTambah.length){ pendingTambah.forEach(pt=>{ out += '<div style="margin-top:8px;padding:10px;background:var(--box-warn-bg);border:2px dashed var(--box-warn-border);border-radius:10px;color:var(--text-main)"><div style="font-size:12px;font-weight:800;color:var(--warn-text)">⏳ MENUNGGU - Tambah Kartu</div><b style="font-size:16px">➕ '+pt.nama+'</b><div style="font-size:13px">Milik: <b>'+pm.nama+'</b> - minta tambah kartu, belum disetujui</div><div style="display:flex;gap:6px;margin-top:8px"><button onclick="setujui(\''+pt.nama+'\')" style="background:#16a34a;color:#fff;padding:6px 10px;font-size:13px;width:auto">✅ Setuju - Langsung Tambah</button><button onclick="tolak(\''+pt.nama+'\')" style="background:#b00;color:#fff;padding:6px 10px;font-size:13px;width:auto">❌ Tolak</button></div></div>'; }); }
+          out+='</div>';
+        });
+
+        let daftarBlokir = Object.keys(data.ditendang||{});
+        if(daftarBlokir.length){ out += '<div style="border:2px solid var(--box-danger-border);border-radius:12px;padding:10px;margin-top:10px;background:var(--box-danger-bg);color:var(--text-main)"><div style="font-size:11px;color:var(--danger-text);font-weight:800">🚫 DIBLOKIR (KICK) - tidak bisa gabung lagi</div>' + daftarBlokir.map(n=>'<div style="display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-bottom:1px solid #eee"><b>'+n+'</b><button onclick="bukaBlokir(\''+n+'\')" style="background:#16a34a;color:#fff;padding:6px 10px;font-size:13px;width:auto">✅ Buka Blokir</button></div>').join('') + '</div>'; } // V103: Host bisa buka blokir
+        document.getElementById('daftarPemain').innerHTML = out || '<div class="small">Belum ada pemain.</div>';
+      })();
+      // V152: Algoritma 1 Pemenang - Host (wasit) pilih 1 klaim paling awal, verifikasi, tulis pemenang. Cuma Host yang nulis pemenang.
+      if(!data.pemenang){
+        let klaims = data.klaimBingo || {};
+        if(!Object.keys(klaims).length){
+          let yangBingo = list.find(p=>p.kartu && kartuBingo(p.kartu, riwayat));
+          if(yangBingo){ klaims = {}; klaims[yangBingo.nama] = {waktu: serverNow(), kartu: yangBingo.nama, nama: yangBingo.kartuMilik || yangBingo.nama}; }
+        }
+        let urutKlaim = Object.values(klaims).sort((a,b)=> (a.waktu - b.waktu) || String(a.nama||'').localeCompare(String(b.nama||''),'id',{sensitivity:'base'}));
+        for(let klaim of urutKlaim){
+          let kartuKlaim = (data.pemain||{})[klaim.kartu] && (data.pemain||{})[klaim.kartu].kartu;
+          if(kartuKlaim && kartuBingo(kartuKlaim, riwayat)){
+            api('PATCH','/rooms/'+roomId+'/pemain/'+encodeURIComponent(klaim.kartu)+'.json',{bingo:true});
+            api('PATCH','/rooms/'+roomId+'.json',{pemenang: klaim.nama, pemenangKartu: klaim.kartu});
+            break;
+          } else {
+            api('DELETE','/rooms/'+roomId+'/klaimBingo/'+encodeURIComponent(klaim.nama)+'.json');
+          }
+        }
+      }
+      let pending=data.pending||{}; let plist=Object.values(pending);
+      plist.sort((a,b)=>String(a.nama||'').localeCompare(String(b.nama||''),'id',{sensitivity:'base'})); // V84: urutan A-Z
+      // Cek multi-akun: deviceId yang sama tapi nama beda
+      let semuaDevice = {};
+      Object.values(pemain||{}).forEach(pp=>{ if(pp.deviceId) semuaDevice[pp.deviceId]=pp.nama; });
+      Object.values(pending||{}).forEach(pp=>{ if(pp.deviceId) semuaDevice[pp.deviceId]=semuaDevice[pp.deviceId]||pp.nama; });
+      let dp=document.getElementById('daftarPending');
+      // V47: hitung berapa yang Tambah Kartu - tampilkan banner di atas Menunggu biar Host langsung tahu
+      // V48: Tambah Kartu sudah nempel di bawah nama utama, jadi di Menunggu ini cuma pemain BARU saja
+      let jmlTambah = plist.filter(p=>p.kartuMilik).length;
+      plist = plist.filter(p=>!p.kartuMilik);
+      let bannerTambah = jmlTambah ? '<div style="background:var(--box-warn-bg);border:2px solid var(--box-warn-border);border-radius:10px;padding:10px;margin-bottom:10px;font-weight:800;color:var(--warn-text)">🔔 Tambah kartu: '+jmlTambah+' permintaan.</div>' : '';
+      let totalMenunggu=plist.length+jmlTambah;
+      let jm=document.getElementById('jmlMenunggu'); if(jm) jm.textContent = totalMenunggu ? '('+totalMenunggu+')' : '';
+      if(totalMenunggu>0){ let w=document.getElementById('isiMenunggu'); if(w && w.style.display==='none'){ w.style.display='block'; let b=document.getElementById('btnMenunggu'); if(b) b.textContent='▲ Minimize'; } } // V85: ada yang nunggu -> buka otomatis
+      if(dp) dp.innerHTML = bannerTambah + (plist.length ? plist.map(p=>{
+        let isTambah = !!p.kartuMilik;
+        let duplikat = !isTambah && p.deviceId && semuaDevice[p.deviceId] && semuaDevice[p.deviceId] !== p.nama;
+        let peringatan = duplikat ? '<br><span style="color:var(--danger-text);font-size:12px;font-weight:700">⚠️ HP SAMA dengan "' + semuaDevice[p.deviceId] + '"</span>' : '';
+        if(isTambah){
+          return '<div style="background:var(--box-warn-bg);border:2px solid var(--box-warn-border);border-radius:10px;padding:10px;margin-bottom:8px;color:var(--text-main)"><div style="font-size:12px;font-weight:800;color:var(--warn-text)">➕ TAMBAH KARTU - bukan orang baru!</div><b style="font-size:18px">'+p.nama+'</b><div style="font-size:13px">Milik: <b>'+p.kartuMilik+'</b> - dia mau pegang kartu ke-2</div><div style="display:flex;gap:6px;margin-top:8px"><button onclick="setujui(\''+p.nama+'\')" style="background:#16a34a;color:#fff">✅ Setuju Tambah Kartu</button> <button onclick="tolak(\''+p.nama+'\')" style="background:#b00;color:#fff">❌ Tolak</button></div></div>';
+        }
+        return '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 0;border-bottom:1px solid #eee"><b style="font-size:17px">👤 '+p.nama+'</b><span style="display:flex;gap:6px"><button onclick="setujui(\''+p.nama+'\')" style="background:#16a34a;color:#fff;padding:8px 12px;font-size:14px;width:auto">✅ Setuju</button><button onclick="tolak(\''+p.nama+'\')" style="background:#b00;color:#fff;padding:8px 12px;font-size:14px;width:auto">❌ Tolak</button></span></div>';
+      }).join('') : '<div class="small">Tidak ada yang menunggu.</div>');
+    }
+    if(mode==='player'){
+      if(data.hostKeluar){ keluarKarenaHost('Host sudah lepas / keluar. Semua pemain balik ke menu awal.'); return; }
+      if(data.hostLastSeen && serverNow()-data.hostLastSeen>45000){ keluarKarenaHost('Host sudah keluar (tidak ada kabar 45 detik). Kamu balik ke menu awal.'); return; }
+      if(data.ditendang && data.ditendang[myName]){
+        popupInfo('Kamu dikeluarkan (Kick) oleh Host.');
+        try{ localStorage.removeItem('xms_gabung_'+roomId); }catch(e){}
+        // V103: tanda ditendang JANGAN dihapus korban - biar gabung lagi tetap diblokir sampai Host buka blokir / Acak Ulang
+        document.getElementById('player').classList.add('hidden'); document.getElementById('home').classList.remove('hidden'); pulihkanCardHost(); mode=''; return;
+      }
+      let sayaDisetujui = data.pemain && data.pemain[myName];
+      // V45: detak jantung - pemain lapor "saya masih di sini" tiap polling, biar Host tahu siapa yang sudah keluar
+      if(sayaDisetujui && !window._hbTerkirim){ window._hbTerkirim=true; setTimeout(()=>{ window._hbTerkirim=false; }, 5000); try{ api('PATCH','/rooms/'+roomId+'/pemain/'+encodeURIComponent(myName)+'.json',{lastSeen:serverNow()}); }catch(e){} }
+      let sayaMenunggu = data.pending && data.pending[myName];
+      let mw=document.getElementById('menunggu');
+      if(sayaDisetujui){
+        disetujui=true;
+        if(mw) mw.classList.add('hidden');
+        let area2=document.getElementById('areaMainPemain'); if(area2) area2.classList.remove('hidden');
+      } else if(sayaMenunggu){
+        // Masih menunggu: sembunyikan SEMUA area main (angka, kartu, riwayat)
+        if(mw) mw.classList.remove('hidden');
+        let im=document.getElementById('infoMenunggu'); if(im) im.textContent='Terakhir dicek: '+new Date().toLocaleTimeString('id-ID')+' - masih menunggu, Host belum klik Setuju. Kalau Host sudah klik tapi ini tidak berubah, berarti HP pemain masih buka versi lama. Refresh halaman ini.';
+        let area3=document.getElementById('areaMainPemain'); if(area3) area3.classList.add('hidden');
+        setStatus(true,'Terhubung ✓ Menunggu persetujuan Host...');
+        return;
+      } else if(sudahAjukan && !disetujui){
+        // Tidak ada di pemain & tidak ada di pending = ditolak atau room di-reset Host
+        stopRoomStream75();
+        try{ localStorage.removeItem('xms_gabung_'+roomId); localStorage.removeItem('xms_last_player'); }catch(e){}
+        popupInfo('Permintaan gabungmu ditolak Host, atau Host menekan Acak Ulang. Coba gabung lagi.', ()=>location.reload());
+        return;
+      } else if(!sayaDisetujui){
+        stopRoomStream75();
+        try{ localStorage.removeItem('xms_gabung_'+roomId); localStorage.removeItem('xms_last_player'); }catch(e){}
+        popupInfo('Host menekan Acak Ulang. Daftar pemain dihapus. Gabung lagi dengan Kode Room yang sama.', ()=>location.reload());
+        return;
+      }
+      let riwayatKartu = (angkaBerubah || window._timerAngka) ? riwayat.slice(0,-1) : riwayat; // V102: kartu jangan nandain angka baru sebelum animasi habis - angka baru itu elemen terakhir riwayat
+      renderKartu(riwayatKartu);
+      // Tampilkan SEMUA kartu milik HP ini (deviceId sama): kartu utama + kartu tambahan yang sudah disetujui
+      let dk=document.getElementById('daftarKartuSaya');
+      if(dk){
+        let milikku = Object.values(data.pemain||{}).filter(p=>p.deviceId===deviceId && p.nama!==myName);
+        let menungguKu = Object.values(data.pending||{}).filter(p=>p.deviceId===deviceId);
+        // Kartu tambahan: tampilannya SAMA PERSIS kayak kartu utama, di bawahnya, 1 kotak per kartu
+        let h = milikku.map((p,idx)=>{
+          let jalan = riwayat.length>0;
+          let kunci='tambahan-'+idx; let mini = window._kartuMinimized && window._kartuMinimized[kunci];
+          return '<div class="card"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><b>Kartu Bingo Kamu - '+p.nama+'</b><button id="btnMinTambahan-'+idx+'" data-kunci="'+kunci+'" data-isi="isiKartuTambahan-'+idx+'" data-btn="btnMinTambahan-'+idx+'" onclick="toggleKartuData(this)" style="background:#111;color:#fff;padding:8px 12px;font-size:13px;width:auto;white-space:nowrap">'+(mini?'▲ Tampilkan':'▼ Sembunyikan')+'</button></div><div id="isiKartuTambahan-'+idx+'" style="display:'+(mini?'none':'block')+'">'+renderSatuKartu(p.kartu, riwayatKartu, window._pemenangNama === (p.kartuMilik || p.nama))
+            + '<button class="btnAcakTambahan sembunyi-fokus-pemain" onclick="acakKartuTambahan(\''+p.nama+'\')"'+(jalan?' disabled style="opacity:0.7"':'')+'>'+(jalan?'🔒 Kartu Terkunci - Permainan Jalan':'🔄 Acak Kartu '+p.nama)+'</button>'
+            + '<p class="small sembunyi-fokus-pemain">Kartu tidak bisa diklik. Auto-mark dari SPIN Host.</p></div></div>';
+        }).join('');
+        dk.innerHTML=h;
+        let dm=document.getElementById('daftarMenungguSaya');
+        if(dm) dm.innerHTML = menungguKu.length ? '⏳ Menunggu disetujui: '+menungguKu.map(p=>p.nama).join(', ') : '';
+        // Cek BINGO juga untuk kartu tambahan (kartu utama dicek di bawah)
+        for(let p of milikku){
+          let w = (modeGame==='multi') ? (hitungGaris(p.kartu, riwayat) >= 5) : !!garisBingo(p.kartu, riwayat); // V158: Multi = menang kalau 5 garis
+          if(w && !lastBingoSent && !data.pemenang){ // V152: kartu tambahan juga cuma KIRIM KLAIM (1 klaim per pemain). Host yang putuskan.
+            await api('PATCH','/rooms/'+roomId+'/pemain/'+encodeURIComponent(p.nama)+'.json',{bingo:true});
+            await api('PUT','/rooms/'+roomId+'/klaimBingo/'+encodeURIComponent(myName)+'.json',{waktu:serverNow(), kartu:p.nama, nama:myName});
+            lastBingoSent=true; // V92: baru dikunci SETELAH kirim berhasil, biar kalau gagal masih bisa coba lagi
+          }
+        }
+      }
+      let win = (modeGame==='multi') ? (hitungGaris(myCard, riwayat) >= 5) : !!garisBingo(myCard, riwayat); // V158: Multi = menang kalau 5 garis
+      if(win && !lastBingoSent && !data.pemenang){ // V152: pemain cuma KIRIM KLAIM, tidak nulis pemenang. Host yang putuskan (1 pemenang).
+        await api('PATCH','/rooms/'+roomId+'/pemain/'+encodeURIComponent(myName)+'.json',{bingo:true});
+        await api('PUT','/rooms/'+roomId+'/klaimBingo/'+encodeURIComponent(myName)+'.json',{waktu:serverNow(), kartu:myName, nama:myName});
+        lastBingoSent=true; // V92: baru dikunci SETELAH kirim berhasil
+      }
+    }
+    // V150: SPIN dikunci kalau belum ada pemain yang disetujui (0 pemain) - biar tidak ke-SPIN pas belum ada yang main. Dibuka otomatis pas 1 pemain gabung. Pending (belum disetujui) tidak dihitung.
+    if(mode==='host'){ let bs=document.getElementById('btnSpin'); if(bs){ let jmlOnline = Object.values(data.pemain||{}).filter(p => !p.lastSeen || (serverNow()-p.lastSeen <= 90000)).length; let masihCooldown = (serverNow()-terakhirSpin < 3000); bs.disabled = (jmlOnline === 0) || masihCooldown; if(jmlOnline === 0){ bs.textContent='⏳ Tunggu 1 Pemain Gabung'; bs.style.opacity='0.7'; } else if(!masihCooldown){ bs.textContent='🎲 SPIN'; bs.style.opacity='1'; } } }
+    // V25: popup ditangani di ATAS poll (lihat bawah) - blok ini sudah dipindah
+  
+  }catch(e){
+    window._gagalPoll=(window._gagalPoll||0)+1;
+    if(window._gagalPoll>=2) setStatus(false,'Tidak terhubung ke server');
+  }
+}
+async function pollOnce(){
+  if(!roomId) return;
+  if(document.hidden && _roomSSE) return;
+  try{
+    let data = await api('GET','/rooms/'+roomId+'.json');
+    _roomCache75 = data;
+    await prosesDataRoom75(data);
+  }catch(e){
+    window._gagalPoll=(window._gagalPoll||0)+1;
+    if(window._gagalPoll>=2) setStatus(false,'Tidak terhubung ke server');
+  }
+}
+function paksaUpdate(){ try{ let u=new URL(parent.location.href); u.searchParams.set('v', serverNow()); parent.location.href=u.toString(); }catch(e){ let u=new URL(location.href); u.searchParams.set('v', serverNow()); location.href=u.toString(); } }
+// V36: BALIK OTOMATIS kalau Host ke-refresh - tanpa PIN lagi, tanpa ditolak kunci sendiri
+async function pulihkanHost(){
+  try{
+    let saved = localStorage.getItem('xms_host_room'); if(!saved) return;
+    let savedUser = ''; try{ savedUser = localStorage.getItem('xms_host_user')||''; }catch(err){}
+    let lock=null;
+    if(savedUser){ try{ lock = await api('GET','/config/hostAktif/'+encodeURIComponent(savedUser)+'.json'); }catch(err){} }
+    if(!lock || lock.roomId !== saved){
+      try{ let legacy = await api('GET','/config/hostAktif.json'); if(legacy && legacy.roomId===saved){ lock=legacy; savedUser = legacy.username||'host1'; } else return; }catch(err){ return; }
+    }
+    if(!lock || lock.roomId !== saved) return;
+    if(lock.deviceId && lock.deviceId !== deviceId){ return; } // V103: HP beda tidak boleh pulihkan sesi Host - login + PIN lagi
+    roomId = saved; mode='host'; hostUser=savedUser||'host1';
+    tutupPinHost(); document.getElementById('home').classList.add('hidden'); document.getElementById('host').classList.remove('hidden'); tampilkanBtnProfilHost();
+    document.getElementById('kodeRoom').textContent=roomId;
+    let link=parent.location.origin+parent.location.pathname+'?room='+roomId; document.getElementById('linkRoom').textContent=link; tampilkanQR();
+    setStatus(true,'Terhubung ✓ Kembali jadi Host ('+hostUser+') (habis refresh)');
+    try{ await api('PUT','/config/hostAktif/'+encodeURIComponent(hostUser)+'.json', {roomId:roomId, waktu:serverNow(), username:hostUser, deviceId:deviceId}); }catch(err){} // V103: kunci Host ke HP ini
+    startPoll();
+  }catch(err){}
+}
+function tampilkanQR(){
+  try{
+    let link=parent.location.origin+parent.location.pathname+'?room='+roomId;
+    let q=document.getElementById('qrBesar'); if(q) q.src='https://api.qrserver.com/v1/create-qr-code/?size=280x280&data='+encodeURIComponent(link); // V155: QR langsung ke QR Besar (QR Gabung kecil sudah dihapus)
+  }catch(e){}
+}
+function bukaGantiFoto(){ let a=document.getElementById('areaGantiFoto'); if(a) a.style.display = (a.style.display==='none' ? 'block' : 'none'); }
+function bukaProfilHost(){ let ap=document.getElementById('areaPengaturanPemain'); if(ap) ap.style.display='none'; let a=document.getElementById('areaPengaturanHost'); if(a) a.style.display='block'; let na=document.getElementById('namaAkunHost'); if(na) na.textContent=hostUser||'-'; let ub=document.getElementById('usernameBaru'); if(ub) ub.value=hostUser||''; let m=document.getElementById('modalProfilHost'); if(m){ m.style.display='flex'; } let b=document.getElementById('btnSuaraPengaturan'); if(b){ b.textContent=(suara?'🔊 Suara: ON':'🔇 Suara: OFF'); b.style.background=suara?'#16a34a':'#b00'; } }
+function tutupProfilHost(){ let m=document.getElementById('modalProfilHost'); if(m){ m.style.display='none'; } }
+function terapkanAvatar(){
+  let a=''; try{ a=localStorage.getItem('xms_host_avatar')||''; }catch(e){}
+  let btn=document.getElementById('btnProfilHost'); if(btn) btn.innerHTML = (a && a.startsWith('http')) ? '<img src="'+a+'" style="width:22px;height:22px;object-fit:cover;border-radius:50%;vertical-align:middle"> Pengaturan' : (a && a!=='⚙️' ? a+' Pengaturan' : '⚙️ Pengaturan'); // V54: tombol di dalam Host tetap tulis 'Pengaturan', avatar cuma ikon kecil di depannya
+  let pv=document.getElementById('fotoProfilPreview'); if(pv) pv.innerHTML = (a && a.startsWith('http')) ? '<img src="'+a+'" style="width:100%;height:100%;object-fit:cover">' : (a || '👤');
+}
+async function gantiAvatar(emoji){ let a=document.getElementById('areaGantiFoto'); if(a) a.style.display='none'; try{ localStorage.setItem('xms_host_avatar', emoji); }catch(e){} try{ await api('PUT','/config/hostAvatar.json', emoji); }catch(e){} terapkanAvatar(); }
+async function simpanFotoProfil(){
+  let u=document.getElementById('fotoProfilUrl').value.trim();
+  if(!u.startsWith('http')){ popupInfo('Tempel link foto yang diawali http:// atau https://'); return; }
+  try{ localStorage.setItem('xms_host_avatar', u); }catch(e){} try{ await api('PUT','/config/hostAvatar.json', u); }catch(e){} terapkanAvatar(); popupInfo('Foto profil tersimpan.');
+}
+function tampilkanBtnProfilHost(){ terapkanAvatar(); } // V54: tombol Pengaturan sudah di dalam Host, tidak perlu show/hide lagi
+function startPoll(){
+  window._roomHilangAlert=false;
+  stopRoomStream75();
+  pollOnce();
+  startRoomStream75();
+  // Backup heartbeat poll hemat tiap 15 detik hanya jika tab aktif (SSE menangani update instan)
+  pollTimer = setInterval(function(){
+    if(document.hidden) return;
+    if(!_roomSSE){ pollOnce(); }
+    else if(mode==='host' || mode==='player'){
+      // Kirim heartbeat ringan tanpa menarik ulang seluruh room
+      if(mode==='host'){
+        api('PATCH','/rooms/'+roomId+'.json',{hostLastSeen:serverNow()}).catch(()=>{});
+        if(hostUser && hostUser!=='admin') api('PUT','/config/hostAktif/'+encodeURIComponent(hostUser)+'.json',{roomId:roomId,waktu:serverNow(),username:hostUser,deviceId:deviceId}).catch(()=>{});
+      } else if(mode==='player' && myName && disetujui){
+        api('PATCH','/rooms/'+roomId+'/pemain/'+encodeURIComponent(myName)+'.json',{lastSeen:serverNow()}).catch(()=>{});
+      }
+    }
+  }, 15000);
+}
+let terakhirSpin = 0;
+let timerCooldownSpin = null;
+async function spin(){
+  // V86: jeda 3 detik biar tidak spam klik - klik selama jeda diabaikan diam-diam
+  let sekarang = serverNow();
+  if(sekarang - terakhirSpin < 3000){ return; }
+  terakhirSpin = sekarang;
+  // V148: tombol SPIN JANGAN PERNAH di-disable (yang bikin nyangkut tidak bisa diklik pas 0 pemain). Spam dicegah timestamp terakhirSpin di atas.
+  let btnSpinEl = document.getElementById('btnSpin');
+  if(btnSpinEl){
+    let sisaSpin = 3; btnSpinEl.textContent = '⏳ Tunggu ' + sisaSpin + '...';
+    if(timerCooldownSpin) clearInterval(timerCooldownSpin);
+    timerCooldownSpin = setInterval(()=>{
+      sisaSpin--;
+      if(sisaSpin > 0){ btnSpinEl.textContent = '⏳ Tunggu ' + sisaSpin + '...'; }
+      else { clearInterval(timerCooldownSpin); btnSpinEl.textContent = '🎲 SPIN'; }
+    }, 1000);
+  }
+  try{
+    let data=await api('GET','/rooms/'+roomId+'.json');
+    if(!data){ popupInfo('Room tidak ditemukan. Host sudah keluar / link kadaluwarsa.'); return; }
+    let jmlOnlineSpin = Object.values(data.pemain||{}).filter(p => !p.lastSeen || (serverNow()-p.lastSeen <= 90000)).length; if(jmlOnlineSpin === 0){ popupInfo('Tunggu 1 pemain online dulu, baru bisa SPIN.'); return; }
+    if(data && data.pemenang){ popupInfo('Sudah ada yang BINGO: '+data.pemenang+'! Tekan Acak Ulang dulu untuk ronde baru.'); return; }
+    let riwayat=data.riwayat||[]; let sisa=[];
+    if(data.mode) modeGame = data.mode; // V158: SPIN ikut mode room
+    let maksAngka = modeGame==='multi' ? 25 : 75;
+    for(let n=1;n<=maksAngka;n++) if(!riwayat.includes(n)) sisa.push(n);
+    if(!sisa.length){ popupInfo('Semua angka sudah keluar!'); return; }
+    let angka=sisa[Math.floor(Math.random()*sisa.length)]; riwayat.push(angka);
+    let cekUlang = await api('GET','/rooms/'+roomId+'.json'); // V103: cek ulang sebelum timpa - kalau ada SPIN lain yang masuk duluan / sudah ada pemenang, batalkan
+    if(!cekUlang || cekUlang.pemenang || (cekUlang.riwayat||[]).length !== riwayat.length-1){ popupInfo('Ada SPIN lain yang masuk duluan. Coba SPIN lagi.'); return; }
+    await api('PATCH','/rooms/'+roomId+'.json',{riwayat:riwayat,angkaTerakhir:angka});
+    aturModeFokus(true); // V94: sudah SPIN -> masuk Mode Fokus
+    // V109: suara JANGAN di sini - dulu suara langsung bunyi padahal animasi belum selesai. Suara dipindah ke akhir animasiAngkaBaru. Animasi langsung jalan di HP Host (tidak nunggu poll 1,5 detik), dan poll tidak mengulang karena _angkaTerakhirTampil sudah diset.
+    window._angkaTerakhirTampil=angka; animasiAngkaBaru(angka);
+  }catch(e){ popupInfo('Gagal SPIN: '+e.message); }
+}
+function lihatKartuHost(nama){
+  let el=document.getElementById('kartuHost-'+nama); if(!el) return;
+  if(el.style.display!=='none'){ el.style.display='none'; return; }
+  // Cari kartu pemain itu dari data terakhir yang sudah di-poll - simpan di window agar bisa dibaca di sini
+  let p=(window._daftarPemainTerakhir||[]).find(x=>x.nama===nama);
+  if(!p || !p.kartu){ el.innerHTML='<p class="small">Kartu '+nama+' belum ada.</p>'; }
+  else { el.innerHTML='<b style="font-size:16px">🃏 Kartu Utama - '+nama+'</b>'+renderSatuKartu(p.kartu, window._riwayatTerakhir||[], window._pemenangNama === (p.kartuMilik || p.nama)); }
+  el.style.display='block';
+}
+async function keluarGame(){
+  if(!await tanya('Keluar dari game? Nama kamu "'+myName+'" akan dihapus dari daftar Host.')) return;
+  try{ await api('DELETE','/rooms/'+roomId+'/pemain/'+encodeURIComponent(myName)+'.json'); }catch(e){}
+  try{ await api('DELETE','/rooms/'+roomId+'/pending/'+encodeURIComponent(myName)+'.json'); }catch(e){}
+  try{
+    let data=await api('GET','/rooms/'+roomId+'.json');
+    for(let p of Object.values(data.pemain||{})){ if(p.kartuMilik===myName) await api('DELETE','/rooms/'+roomId+'/pemain/'+encodeURIComponent(p.nama)+'.json'); }
+    for(let p of Object.values(data.pending||{})){ if(p.kartuMilik===myName) await api('DELETE','/rooms/'+roomId+'/pending/'+encodeURIComponent(p.nama)+'.json'); }
+  }catch(e){}
+  try{ localStorage.removeItem('xms_gabung_'+roomId); }catch(e){}
+  try{ localStorage.removeItem('xms_last_player'); }catch(e){}
+  tutupProfilHost(); document.getElementById('player').classList.add('hidden'); document.getElementById('home').classList.remove('hidden'); mode=''; myName=''; roomId=null; pulihkanCardHost(); popupInfo('Kamu sudah keluar. Nama dihapus dari Host.', ()=>{ try{ parent.switchView('landing'); }catch(e){} });
+}
+
+// V147: pemain yang nunggu persetujuan bisa Batal Gabung - hapus pending + balik ke menu.
+async function batalGabung(){
+  if(!await tanya('Batal gabung? Permintaanmu akan dihapus.')) return;
+  try{ await api('DELETE','/rooms/'+roomId+'/pending/'+encodeURIComponent(myName)+'.json'); }catch(e){}
+  try{ await api('DELETE','/rooms/'+roomId+'/pemain/'+encodeURIComponent(myName)+'.json'); }catch(e){}
+  try{ localStorage.removeItem('xms_gabung_'+roomId); }catch(e){}
+  try{ localStorage.removeItem('xms_last_player'); }catch(e){}
+  document.getElementById('player').classList.add('hidden'); document.getElementById('home').classList.remove('hidden'); mode=''; myName=''; roomId=null; popupInfo('Gabung dibatalkan.', ()=>{ try{ parent.switchView('landing'); }catch(e){} });
+}
+async function jadikanTambahan(nama){
+  let mains=(window._daftarPemainTerakhir||[]).filter(p=>!p.kartuMilik && p.nama!==nama);
+  if(!mains.length){ popupInfo('Tidak ada nama utama lain untuk jadi pemiliknya.'); return; }
+  let daftar=mains.map((p,i)=>(i+1)+'. '+p.nama).join('\n');
+  let pilih=prompt('Jadikan "'+nama+'" kartu tambahan milik siapa?\n\n'+daftar+'\n\nKetik nomornya (misal: 1)');
+  let idx=parseInt(pilih||'',10)-1;
+  if(isNaN(idx) || !mains[idx]){ popupInfo('Batal / nomor tidak valid.'); return; }
+  let pemilik=mains[idx].nama;
+  if(!await tanya('Jadikan "'+nama+'" kartu tambahan milik "'+pemilik+'"? Nanti "'+nama+'" pindah ke bawah kotak "'+pemilik+'".')) return;
+  try{ await api('PATCH','/rooms/'+roomId+'/pemain/'+encodeURIComponent(nama)+'.json',{kartuMilik:pemilik}); popupInfo('Beres. "'+nama+'" sekarang di bawah "'+pemilik+'".'); }catch(e){ popupInfo('Gagal: '+e.message); }
+}
+async function bukaBlokir(nama){ // V103: Host buka blokir pemain yang di-kick
+  if(!await tanya('Buka blokir "'+nama+'"? Dia boleh gabung lagi.')) return;
+  try{ await api('DELETE','/rooms/'+roomId+'/ditendang/'+encodeURIComponent(nama)+'.json'); }catch(e){ popupInfo('Gagal buka blokir: '+e.message); }
+}
+async function tendangPemain(nama){
+  if(!await tanya('⚠️ YAKIN KICK?\n\nNama: '+nama+'\n\nDia langsung balik ke menu awal dan kartunya hilang.')) return;
+  try{
+    await api('DELETE','/rooms/'+roomId+'/pemain/'+encodeURIComponent(nama)+'.json');
+    await api('PUT','/rooms/'+roomId+'/ditendang/'+encodeURIComponent(nama)+'.json', true);
+    // Kartu tambahan milik nama ini ikut terhapus, biar tidak jadi yatim
+    try{
+      let data=await api('GET','/rooms/'+roomId+'.json');
+      for(let p of Object.values(data.pemain||{})){ if(p.kartuMilik===nama) await api('DELETE','/rooms/'+roomId+'/pemain/'+encodeURIComponent(p.nama)+'.json'); }
+      for(let p of Object.values(data.pending||{})){ if(p.kartuMilik===nama) await api('DELETE','/rooms/'+roomId+'/pending/'+encodeURIComponent(p.nama)+'.json'); }
+    }catch(e){}
+    popupInfo(nama+' sudah dikeluarkan.');
+  }catch(e){ popupInfo('Gagal kick: '+e.message); }
+}
+async function lepasHost(){
+  if(!await tanya('Lepas Host? SEMUA pemain juga ikut keluar balik ke menu awal.')) return;
+  // V116: tangkap sesi room lama - DELETE tertunda hanya boleh hapus room LAMA, bukan room BARU yang pakai kode sama
+  let sesiLama=null;
+  try{ let rLama = await api('GET','/rooms/'+roomId+'.json'); if(rLama) sesiLama = rLama.sesi || null; }catch(e){}
+  // V50: kasih tahu semua pemain dulu - Host lepas, jadi semua ikut balik ke menu awal
+  try{ await api('PATCH','/rooms/'+roomId+'.json',{hostKeluar:true, hostKeluarAt:serverNow(), status:'ditutup'}); }catch(e){}
+  try{ await api('PATCH','/rooms/'+roomId+'.json',{hostKeluar:true}); }catch(e){} // kirim 2x, jaga-jaga PATCH pertama gagal
+  try{ if(hostUser) await api('DELETE','/config/hostAktif/'+encodeURIComponent(hostUser)+'.json'); }catch(e){}
+  let roomHilang = roomId; // V80: simpan dulu, room dihapus 2,5 detik lagi biar pemain sempat ketendang
+  setTimeout(async()=>{ try{
+    if(!roomHilang) return;
+    let cek = await api('GET','/rooms/'+roomHilang+'.json');
+    if(!cek) return; // sudah tidak ada
+    if(((cek && cek.sesi) || null) !== sesiLama) return; // V116: kode sudah dipakai room BARU (sesi beda) -> jangan hapus room baru
+    await api('DELETE','/rooms/'+roomHilang+'.json');
+  }catch(e){} }, 2500);
+  try{ localStorage.removeItem('xms_host_room'); localStorage.removeItem('xms_host_user'); }catch(e){}
+  // V40: langsung balik ke menu awal
+  mode=''; roomId=null; hostUser='';
+  tutupProfilHost(); // V54: Pengaturan cuma di dalam Host, jadi pas lepas Host tidak ada lagi tombolnya di menu
+  document.getElementById('host').classList.add('hidden');
+  document.getElementById('player').classList.add('hidden');
+  document.getElementById('home').classList.remove('hidden');
+  pulihkanCardHost(); setStatus(true,'Terhubung ✓ (V6)');
+  popupInfo('Host dilepas. Balik ke menu awal.', ()=>{ try{ parent.switchView('landing'); }catch(e){} });
+}
+async function simpanAkunHost(){
+  if(!hostUser){ popupInfo('Kamu belum login sebagai Host.'); return; }
+  let uBaru = (document.getElementById('usernameBaru').value||'').trim().toLowerCase().replace(/\s+/g,'');
+    let pLama = (document.getElementById('pinLamaHost').value||'').trim();
+let pBaru = (document.getElementById('pinBaru').value||'').trim();
+  if(!uBaru || uBaru.length<3){ popupInfo('Username baru minimal 3 huruf, tanpa spasi.'); return; }
+  if(!/^\d{4,}$/.test(pBaru)){ popupInfo('PIN hanya angka, minimal 4 angka.'); return; }
+  try{
+    let hosts = await api('GET','/config/hosts.json') || {};
+    let cekHostPin = await verifikasiPin(pLama, hosts[hostUser] && hosts[hostUser].pin);
+    if(!hosts[hostUser] || !cekHostPin.ok){ popupInfo('PIN lama salah. Cek lagi.'); return; }
+    if(uBaru!==hostUser && hosts[uBaru]){ popupInfo('Username "'+uBaru+'" sudah dipakai Host lain. Pilih username lain.'); return; }
+    let hashedHostPin = await hashPin(pBaru);
+    if(!hosts[hostUser]) hosts[hostUser]={pin:hashedHostPin};
+    if(uBaru!==hostUser){ hosts[uBaru]=hosts[hostUser]; delete hosts[hostUser]; }
+    hosts[uBaru].pin = hashedHostPin;
+    await api('PUT','/config/hosts.json', hosts);
+    try{
+      let users = await api('GET','/config/users.json') || {};
+      let uObj = users[hostUser] || {username: uBaru, pin: hashedHostPin, role: 'host', createdAt: serverNow()};
+      uObj.username = uBaru; uObj.pin = hashedHostPin; uObj.role = 'host';
+      await api('PUT','/config/users/'+encodeURIComponent(uBaru)+'.json', uObj);
+      if(uBaru !== hostUser) await api('DELETE','/config/users/'+encodeURIComponent(hostUser)+'.json');
+      let curAuth = getAuthSafe();
+      if(curAuth && curAuth.username === hostUser){ curAuth.username = uBaru; parent.setAuthUser(curAuth); }
+    }catch(err){}
+    if(uBaru!==hostUser){
+      try{ await api('PUT','/config/hostAktif/'+encodeURIComponent(uBaru)+'.json', {roomId:roomId, waktu:serverNow(), username:uBaru, deviceId:deviceId}); /* V124: kunci ke HP sendiri */ await api('DELETE','/config/hostAktif/'+encodeURIComponent(hostUser)+'.json'); }catch(err){}
+      hostUser=uBaru; try{ localStorage.setItem('xms_host_user', uBaru); }catch(err){}
+    }
+    let na=document.getElementById('namaAkunHost'); if(na) na.textContent=uBaru;
+    document.getElementById('infoPin').textContent='Akun Host tersimpan: '+uBaru+' / PIN baru.';
+    document.getElementById('pinBaru').value='';
+    popupInfo('Akun Host tersimpan: '+uBaru);
+  }catch(err){ popupInfo('Gagal simpan akun: '+err.message); }
+}
+async function resetGame(){ if(!await tanya('Acak ulang? Semua riwayat, pemenang, DAN daftar pemain dihapus. Pemain lama harus gabung lagi dengan Kode Room yang sama.')) return;
+  aturModeFokus(false); // V94: Acak Ulang -> kembali ke tampilan normal
+  try{
+    // RESET BERSIH: hapus SEMUA pemain pakai DELETE (PUT null ditolak Firebase = 400)
+    await api('DELETE','/rooms/'+roomId+'/pemain.json');
+    await api('DELETE','/rooms/'+roomId+'/pending.json');
+    await api('DELETE','/rooms/'+roomId+'/ditendang.json'); // V103: Acak Ulang = ronde baru, blokir kick ikut kehapus
+    await api('DELETE','/rooms/'+roomId+'/klaimBingo.json'); // V152: Acak Ulang = hapus semua klaim lama, biar ronde baru bersih
+    if(typeof stopAutoSpin==='function') stopAutoSpin(); // V152: Acak Ulang = stop Auto-SPIN
+    try{ if(hostUser) await api('DELETE','/config/hostAktif/'+encodeURIComponent(hostUser)+'.json'); }catch(e){}
+    localStorage.removeItem('xms_gabung_'+roomId);
+    await api('PATCH','/rooms/'+roomId+'.json',{riwayat:[],angkaTerakhir:null,pemenang:null,pemenangKartu:null}); // V100: reset ikut hapus kartu pemenang
+  }catch(e){ popupInfo('Gagal reset: '+e.message); }
+  let atR=document.getElementById('angkaTerakhir'); if(atR){ atR.textContent='-'; terapkanWarnaBola(atR, null); }
+  let apR=document.getElementById('angkaPlayer'); if(apR){ apR.textContent='-'; terapkanWarnaBola(apR, null); }
+  syncPopupAngka(null);
+  let rhR=document.getElementById('riwayat'); if(rhR) rhR.innerHTML='';
+  updateSisaAngka([]); // V152: strip + sisa balik ke awal (Sisa 75)
+  let rpR=document.getElementById('riwayatP'); if(rpR) rpR.innerHTML='';
+  lastBingoSent=false; lastWinnerShown=''; pemenangDitutup='';
+  let pop=document.getElementById('popupBingo'); if(pop) pop.style.display='none';
+  await api('DELETE','/rooms/'+roomId+'/pengumuman.json');
+  let ph=document.getElementById('pemenangHost'); if(ph) ph.classList.add('hidden');
+  let pp=document.getElementById('pemenangPlayer'); if(pp) pp.classList.add('hidden');
+  bicara('Permainan diacak ulang. Siap ronde baru!');
+}
+// V152: Cara Main di Home bisa dilipet - default kelipet biar tombol JADI HOST / JOIN ROOM langsung kelihatan.
+function toggleCaraMain(){
+  let isi=document.getElementById('isiCaraMain'); let b=document.getElementById('btnCaraMain'); if(!isi) return;
+  let buka = isi.style.display==='none' || !isi.style.display;
+  isi.style.display = buka ? 'block' : 'none';
+  if(b) b.textContent = buka ? '▲ Sembunyikan' : '▶️ Lihat';
+}
+// V152: Auto-SPIN - Host tidak perlu pencet SPIN terus. Stop otomatis kalau sudah ada pemenang / Host keluar.
+let timerAutoSpin = null;
+function toggleAutoSpin(){
+  if(timerAutoSpin){ stopAutoSpin(); return; }
+  timerAutoSpin = setInterval(()=>{
+    if(window._adaPemenang || mode!=='host' || !roomId){ stopAutoSpin(); return; }
+    spin();
+  }, 5000);
+  let b=document.getElementById('btnAutoSpin'); if(b){ b.textContent='⏸️ Stop Auto-SPIN'; b.style.background='#16a34a'; }
+}
+function stopAutoSpin(){
+  if(timerAutoSpin){ clearInterval(timerAutoSpin); timerAutoSpin=null; }
+  let b=document.getElementById('btnAutoSpin'); if(b){ b.textContent='▶️ Auto-SPIN (tiap 5 detik)'; b.style.background='#111'; }
+}
+// V152: QR Besar full-screen - pemain baru tinggal scan, tidak perlu ketik Kode Room
+function bukaQRBesar(){ // V155: QR Besar sudah diisi pas room dibuat, tinggal tampilkan modal + Kode Room
+  let kr=document.getElementById('kodeRoom'); let kb=document.getElementById('kodeRoomBesar');
+  if(kr && kb) kb.textContent = kr.textContent;
+  let m=document.getElementById('modalQRBesar'); if(m) m.style.display='flex';
+}
+function tutupQRBesar(){ let m=document.getElementById('modalQRBesar'); if(m) m.style.display='none'; }
+function salinLink(){
+  let link=document.getElementById('linkRoom').textContent;
+  if(navigator.clipboard) navigator.clipboard.writeText(link).then(()=>popupInfo('Link tersalin!'));
+  else { let t=document.createElement('textarea'); t.value=link; document.body.appendChild(t); t.select(); document.execCommand('copy'); t.remove(); popupInfo('Link tersalin!'); }
+}
+</script>
+<!-- V104: SELF-CHECK - kalau skrip utama gagal ke-load (file tidak lengkap / cache rusak), tombol-tombol akan mati diam-diam. Cek ini biar ketahuan. -->
+<script>
+setTimeout(function(){
+  if(typeof bukaPinHost !== 'function' || typeof gabung !== 'function' || typeof toggleCardHost !== 'function'){
+    var el=document.getElementById('statusHome');
+    if(el) el.textContent='Error: file tidak lengkap / gagal dimuat. Upload ulang file ini ke Netlify lalu refresh.';
+    if(typeof popupInfo==='function') popupInfo('File tidak lengkap / gagal dimuat, tombol jadi tidak bisa diklik. Upload ulang file ini ke Netlify, lalu di Safari tahan tombol refresh dan pilih Muat Ulang Tanpa Cache.'); else alert('File tidak lengkap / gagal dimuat, tombol jadi tidak bisa diklik. Upload ulang file ini ke Netlify, lalu di Safari tahan tombol refresh dan pilih Muat Ulang Tanpa Cache.');
+  }
+}, 2500);
+</script>
+<!-- V152: MODAL QR BESAR - full-screen, pemain baru tinggal scan -->
+<div id="modalQRBesar" style="position:fixed;inset:0;background:rgba(0,0,0,0.85);z-index:99998;display:none;align-items:center;justify-content:center;padding:20px">
+  <div style="background:#fff;border-radius:20px;padding:24px;text-align:center;max-width:360px;width:100%">
+    <h2 style="margin:0 0 8px">📷 Scan Buat Gabung</h2>
+    <img id="qrBesar" style="width:280px;height:280px;border:2px solid #111;border-radius:12px" alt="QR Besar - Scan Buat Gabung">
+    <div style="font-weight:800;font-size:20px;margin-top:10px;color:var(--accent)">Kode Room: <span id="kodeRoomBesar"></span></div>
+    <p class="small">Pemain tinggal scan QR ini, tidak perlu ketik Kode Room.</p>
+    <button onclick="tutupQRBesar()" style="background:#b00;color:#fff;margin-top:10px">✖️ Tutup</button>
+  </div>
+</div>
+<!-- V28: POPUP BINGO - di luar #home/#host/#player, biar tidak ikut ke-sembunyi -->
+<div id="popupBingo" style="position:fixed;inset:0;background:rgba(0,0,0,0.75);z-index:99999;display:none;align-items:center;justify-content:center;padding:20px;overflow:hidden">
+   <span class="confetti" style="left:8%">🎉</span><span class="confetti" style="left:22%;animation-delay:.4s">⭐</span><span class="confetti" style="left:38%;animation-delay:.8s">🎊</span><span class="confetti" style="left:55%;animation-delay:.2s">🎉</span><span class="confetti" style="left:70%;animation-delay:.6s">⭐</span><span class="confetti" style="left:85%;animation-delay:1s">🎊</span>
+  <div style="background:#fff;border:3px solid #111;border-radius:20px;padding:28px 22px;text-align:center;max-width:400px;width:100%">
+    <div style="font-size:64px">🏆</div>
+    <h2 style="font-size:32px;margin:8px 0">BINGO!</h2>
+    <div style="font-size:40px;font-weight:900;line-height:1.1"><span id="namaMenangPopup"></span><br>MENANG! 🎉</div><div id="kartuMenangPopup" style="font-size:15px;font-weight:800;margin-top:6px"></div>
+    <p class="small" style="margin-top:14px">Pemenang sudah tercatat.<br>Game tetap jalan, yang lain masih boleh main.</p>
+    <button onclick="tutupPopupBingo()" style="background:#16a34a;color:#fff;margin-top:12px">OK, Lanjut Main</button>
+  </div>
+</div>
+</div><div id="menuMelayang" style="position:fixed;bottom:16px;left:16px;z-index:9999;display:flex;flex-direction:column;align-items:flex-start;gap:8px"><div id="popupMenuFloat" style="display:none;flex-direction:column;gap:8px;background:rgba(15,23,42,0.95);padding:12px;border-radius:18px;box-shadow:0 10px 28px rgba(0,0,0,0.55);min-width:210px;border:1px solid rgba(255,255,255,0.15)"><button id="btnSuaraFloat" onclick="toggleSuaraFloat()" style="background:#16a34a;color:#fff;padding:10px 14px;font-size:14px;width:100%;border-radius:10px;margin:0;white-space:nowrap">🔊 Suara: ON</button><div style="font-size:11px;font-weight:800;color:#e2e8f0;margin-top:4px;padding-left:2px">🎨 PILIH TEMA TAMPILAN:</div><button id="btnTemaRoyal" onclick="setTemaGaya('royal')" style="background:#1e293b;color:#fde047;padding:9px 12px;font-size:13px;width:100%;border-radius:10px;margin:0;text-align:left">👑 Royal Casino</button><button id="btnTemaArcade" onclick="setTemaGaya('arcade')" style="background:#312e81;color:#38bdf8;padding:9px 12px;font-size:13px;width:100%;border-radius:10px;margin:0;text-align:left">🕹️ Modern Arcade</button><button id="btnTemaClean" onclick="setTemaGaya('clean')" style="background:#f8fafc;color:#0f172a;padding:9px 12px;font-size:13px;width:100%;border-radius:10px;margin:0;text-align:left">☀️ Clean Modern</button><button onclick="togglePopupMenuFloat()" style="background:#475569;color:#fff;padding:8px 14px;font-size:13px;width:100%;border-radius:10px;margin:2px 0 0">✕ Tutup</button></div><button id="btnMenuFloat" onclick="togglePopupMenuFloat()" style="background:#111;color:#fff;padding:10px 18px;font-size:14px;width:auto;border-radius:999px;margin:0;white-space:nowrap;box-shadow:0 6px 20px rgba(0,0,0,0.45)">☰ Tema & Suara</button></div></body></html>

@@ -415,7 +415,9 @@ body.theme-clean .theme-pill.active-theme {
 }
 #modalPilihRole.hidden{display:none !important}
 #modalTerimaKasih.hidden,#modalSambutan.hidden{display:none !important}
-</style></head>
+</style><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+</head>
 <body>
 <div class="salju-natal" id="bgParticles" aria-hidden="true"><span style="left:6%;animation-duration:12s;animation-delay:0s">✨</span><span style="left:20%;animation-duration:15s;animation-delay:2s;font-size:12px">✨</span><span style="left:35%;animation-duration:11s;animation-delay:1s">✨</span><span style="left:50%;animation-duration:14s;animation-delay:3s;font-size:18px">✨</span><span style="left:65%;animation-duration:13s;animation-delay:0.5s">✨</span><span style="left:79%;animation-duration:16s;animation-delay:2.5s;font-size:12px">✨</span><span style="left:90%;animation-duration:12s;animation-delay:1.5s">✨</span></div>
 
@@ -468,6 +470,41 @@ body.theme-clean .theme-pill.active-theme {
 <!-- ========================================================= -->
 <!-- PINTU 2: SUDAH LOGIN -> PROFIL & MENU SESUAI ROLE         -->
 <!-- ========================================================= -->
+
+<!-- ========================================================= -->
+<!-- PINTU 2 (BARU - COBA): MASUK & DAFTAR PAKAI EMAIL AUTH    -->
+<!-- Login lama username+PIN tetap jalan. Yang ini khusus     -->
+<!-- pemain yang mau coba verifikasi email.                   -->
+<!-- ========================================================= -->
+<div id="areaEmailAuth" class="card">
+  <b>📧 Masuk & Daftar pakai Email (Coba)</b>
+  <p class="small" style="margin:6px 0">Daftar pakai email → cek inbox → klik link verifikasi → baru bisa masuk. Lupa password juga dikirim ke email.</p>
+  <div id="emailAuthSetup" style="display:none;background:#fef9c3;border:2px solid #a16207;border-radius:10px;padding:10px;margin:8px 0;font-size:13px;color:#111">
+    <b>⚙️ Belum disetting.</b> Isi API Key Firebase sekali aja (lihat README):<br>
+    <input id="inputApiKey" type="text" placeholder="Tempel API Key Firebase di sini" style="width:100%;margin-top:6px">
+    <button onclick="simpanApiKeyEmail()" style="background:#111;color:#fff;padding:8px 12px;font-size:13px;border-radius:8px;border:0;margin-top:6px;cursor:pointer;font-weight:800">💾 Simpan API Key</button>
+  </div>
+  <label for="emailAuthEmail">Email</label>
+  <input id="emailAuthEmail" type="email" autocomplete="email" placeholder="contoh: budi@gmail.com">
+  <label for="emailAuthPass">Password Email (min 6 karakter)</label>
+  <input id="emailAuthPass" type="password" autocomplete="new-password" placeholder="Minimal 6 karakter">
+  <label for="emailAuthUser">Username di Game (buat daftar baru)</label>
+  <input id="emailAuthUser" type="text" autocomplete="username" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Min 3 huruf/angka, tanpa spasi" maxlength="20" oninput="this.value=this.value.toLowerCase().replace(/[^a-z0-9_]/g,'')">
+  <div id="emailAuthMsg" style="display:none;border-radius:10px;padding:10px;margin:8px 0;font-weight:800;text-align:center;font-size:14px"></div>
+  <button id="btnDaftarEmail" onclick="xmsDaftarEmail()" style="background:#16a34a;color:#fff;padding:12px;font-size:15px;border-radius:10px;border:0;width:100%;cursor:pointer;font-weight:800;margin-top:6px">📝 DAFTAR PAKAI EMAIL</button>
+  <button id="btnMasukEmail" onclick="xmsMasukEmail()" style="background:#2563eb;color:#fff;padding:12px;font-size:15px;border-radius:10px;border:0;width:100%;cursor:pointer;font-weight:800;margin-top:6px">📧 MASUK PAKAI EMAIL</button>
+  <div style="display:flex;gap:6px;margin-top:6px">
+    <button onclick="xmsKirimUlangVerifikasi()" style="background:#fff;color:#111;padding:8px 6px;font-size:13px;border-radius:8px;border:2px solid #111;flex:1;cursor:pointer;font-weight:800">🔁 Kirim Ulang Link Verifikasi</button>
+    <button onclick="xmsLupaPasswordEmail()" style="background:#fff;color:#111;padding:8px 6px;font-size:13px;border-radius:8px;border:2px solid #111;flex:1;cursor:pointer;font-weight:800">🔑 Lupa Password</button>
+  </div>
+  <button onclick="xmsMasukAdminEmail()" style="background:#7c3aed;color:#fff;padding:12px;font-size:15px;border-radius:10px;border:0;width:100%;cursor:pointer;font-weight:800;margin-top:6px">👑 MASUK ADMIN PAKAI EMAIL</button>
+  <div style="display:flex;gap:6px;margin-top:6px">
+    <button onclick="xmsJadikanAdminEmail()" style="background:#fff;color:#111;padding:8px 6px;font-size:13px;border-radius:8px;border:2px solid #7c3aed;flex:1;cursor:pointer;font-weight:800">👑 Jadikan Email Ini Admin (sekali aja)</button>
+    <button onclick="xmsLupaPasswordAdmin()" style="background:#fff;color:#111;padding:8px 6px;font-size:13px;border-radius:8px;border:2px solid #7c3aed;flex:1;cursor:pointer;font-weight:800">🔑 Admin Lupa Password</button>
+  </div>
+  <p class="small" style="margin:8px 0 0">Habis daftar, buka email kamu (cek juga folder Spam) lalu klik link verifikasinya. Akun yang belum verifikasi belum bisa masuk.</p>
+</div>
+
 <div id="areaLoggedIn" class="hidden">
   <div class="card" style="background:#f8fafc;color:#111">
     <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
@@ -680,13 +717,16 @@ function sembunyikanAlertAuth(){
 function renderTampilanUser(user){
   let authBox = document.getElementById('areaAuth');
   let loggedBox = document.getElementById('areaLoggedIn');
+  let emailBox = document.getElementById('areaEmailAuth');
   if(!user || !user.username){
     authBox.classList.remove('hidden');
     loggedBox.classList.add('hidden');
+    if(emailBox) emailBox.classList.remove('hidden');
     cekBannerUndangan();
     return;
   }
   authBox.classList.add('hidden');
+  if(emailBox) emailBox.classList.add('hidden');
   loggedBox.classList.remove('hidden');
   document.getElementById('lblUserAktif').textContent = user.username;
   document.querySelectorAll('.namaOtomatisTxt').forEach(el => el.textContent = user.username);
@@ -998,6 +1038,7 @@ async function keluarAkun(){
       try{ await apiReq('DELETE', '/config/hostAktif/' + encodeURIComponent(u.username) + '.json'); }catch(e){}
     }
   }
+  try{ if(typeof firebase !== 'undefined' && firebase.auth) await firebase.auth().signOut(); }catch(e){}
   parent.clearAuthUser();
   renderTampilanUser(null);
 }
@@ -1281,4 +1322,291 @@ function tutupSambutan(){
     </div>
   </div>
 </div>
+
+<script>
+// ===== EMAIL AUTH (Firebase Authentication) - JALUR COBA UNTUK PEMAIN =====
+// Setting: Firebase Console > Authentication > Sign-in method > Email/Password > Enable.
+// API Key: Firebase Console > Project Settings > Your apps > Web app. Tempel di kotak
+// di kartu Email Auth (tersimpan di HP ini saja) atau isi XMS_API_KEY di bawah.
+// Login lama username+PIN & login Admin TIDAK diubah - jalur ini tambahan.
+var XMS_API_KEY = 'AIzaSyCVw2MAzP-LBwdGiTnJN1W3PS6F3bs-FBU'; // <-- opsional: isi API Key di sini biar semua HP langsung jalan
+function xmsAmbilApiKey(){
+  try{ if(XMS_API_KEY) return XMS_API_KEY; }catch(e){}
+  try{ return localStorage.getItem('xms_firebase_apikey') || ''; }catch(e){ return ''; }
+}
+function simpanApiKeyEmail(){
+  var v = (document.getElementById('inputApiKey').value || '').trim();
+  if(!v){ xmsTampilPesanEmail('Tempel API Key dulu.', false); return; }
+  try{ localStorage.setItem('xms_firebase_apikey', v); }catch(e){}
+  xmsTampilPesanEmail('API Key tersimpan. Silakan Daftar / Masuk pakai Email.', true);
+  document.getElementById('emailAuthSetup').style.display = 'none';
+  xmsInitAuth();
+}
+function xmsTampilPesanEmail(txt, ok){
+  var el = document.getElementById('emailAuthMsg');
+  if(!el) return;
+  el.textContent = txt;
+  el.style.display = 'block';
+  el.style.background = ok ? '#dcfce7' : '#fee2e2';
+  el.style.color = '#111';
+  el.style.border = '2px solid ' + (ok ? '#16a34a' : '#b00');
+}
+var _xmsAuthApp = null;
+function xmsInitAuth(){
+  var key = xmsAmbilApiKey();
+  var setup = document.getElementById('emailAuthSetup');
+  if(!key){ if(setup) setup.style.display = 'block'; return false; }
+  if(setup) setup.style.display = 'none';
+  try{
+    if(typeof firebase === 'undefined'){ xmsTampilPesanEmail('SDK Firebase belum ke-load. Cek koneksi internet lalu refresh.', false); return false; }
+    if(!_xmsAuthApp){
+      _xmsAuthApp = firebase.initializeApp({
+        apiKey: key,
+        authDomain: 'gen-lang-client-0952182913.firebaseapp.com',
+        projectId: 'gen-lang-client-0952182913',
+        storageBucket: 'gen-lang-client-0952182913.firebasestorage.app',
+        messagingSenderId: '787565614431',
+        appId: '1:787565614431:web:955a6cae3f82035b1312ea'
+      });
+    }
+    return true;
+  }catch(e){
+    // initializeApp kedua kali lempar error "already exists" - itu wajar, anggap sudah jalan
+    if(String(e && e.message || '').indexOf('already exists') >= 0) return true;
+    xmsTampilPesanEmail('Gagal mulai Email Auth: ' + (e && e.message || e), false);
+    return false;
+  }
+}
+function xmsEmailKey(email){ return encodeURIComponent(String(email || '').trim().toLowerCase()); }
+function xmsPesanErrorAuth(e){
+  var c = (e && e.code) || '';
+  if(c === 'auth/email-already-in-use') return 'Email ini sudah terdaftar. Klik MASUK PAKAI EMAIL.';
+  if(c === 'auth/invalid-email') return 'Format email salah. Cek lagi.';
+  if(c === 'auth/weak-password') return 'Password minimal 6 karakter.';
+  if(c === 'auth/user-not-found') return 'Email ini belum terdaftar. Klik DAFTAR PAKAI EMAIL.';
+  if(c === 'auth/wrong-password' || c === 'auth/invalid-credential') return 'Email / password salah.';
+  if(c === 'auth/too-many-requests') return 'Terlalu banyak percobaan. Tunggu sebentar lalu coba lagi.';
+  if(c === 'auth/operation-not-allowed') return 'Email/Password belum diaktifkan di Firebase Console (Authentication > Email/Password > Enable).';
+  if(c === 'auth/network-request-failed') return 'Tidak ada internet. Cek koneksi lalu coba lagi.';
+  return 'Gagal: ' + ((e && e.message) || e);
+}
+async function xmsDaftarEmail(){
+  sembunyikanAlertAuth();
+  if(!xmsInitAuth()) return;
+  var email = (document.getElementById('emailAuthEmail').value || '').trim().toLowerCase();
+  var pass = document.getElementById('emailAuthPass').value || '';
+  var user = (document.getElementById('emailAuthUser').value || '').trim().toLowerCase().replace(/[^a-z0-9_]/g,'');
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){ xmsTampilPesanEmail('Isi email yang benar, contoh: budi@gmail.com', false); return; }
+  if(pass.length < 6){ xmsTampilPesanEmail('Password minimal 6 karakter.', false); return; }
+  if(!user || user.length < 3){ xmsTampilPesanEmail('Username game minimal 3 huruf/angka.', false); return; }
+  if(user === 'admin' || user.indexOf('admin') === 0){ xmsTampilPesanEmail('Username itu tidak tersedia. Pilih username lain.', false); return; }
+  var btn = document.getElementById('btnDaftarEmail'); btn.disabled = true; btn.textContent = '⏳ Mendaftarkan...';
+  try{
+    var cekUser = await apiReq('GET', '/config/users/' + encodeURIComponent(user) + '.json');
+    var cekHost = await apiReq('GET', '/config/hosts/' + encodeURIComponent(user) + '.json');
+    var cekEmail = await apiReq('GET', '/config/emailIndex/' + xmsEmailKey(email) + '.json');
+    if(cekEmail){ xmsTampilPesanEmail('Email ini sudah terdaftar. Klik MASUK PAKAI EMAIL.', false); return; }
+    if((cekUser || cekHost) && !(cekUser && !cekUser.email) && !(cekHost && !cekHost.email)){
+      xmsTampilPesanEmail('Username "' + user + '" sudah dipakai orang lain.', false); return;
+    }
+    var cred = await firebase.auth().createUserWithEmailAndPassword(email, pass);
+    try{ await cred.user.sendEmailVerification(); }catch(e){}
+    // Simpan profil: akun lama yg username-nya sama tapi belum punya email -> ditempel email-nya (migrasi).
+    var profil = { username: user, email: email, authUid: cred.user.uid, emailVerified: false, role: 'player', createdAt: serverNow(), lewatEmail: true };
+    if(cekUser && !cekUser.email){ profil = Object.assign({}, cekUser, profil); }
+    await apiReq('PUT', '/config/users/' + encodeURIComponent(user) + '.json', profil);
+    await apiReq('PUT', '/config/emailIndex/' + xmsEmailKey(email) + '.json', { username: user, uid: cred.user.uid });
+    try{ await firebase.auth().signOut(); }catch(e){}
+    document.getElementById('emailAuthPass').value = '';
+    xmsTampilPesanEmail('✅ Pendaftaran berhasil! Buka email ' + email + ' (cek juga Spam) lalu klik link verifikasinya. Setelah itu klik MASUK PAKAI EMAIL.', true);
+  }catch(e){ xmsTampilPesanEmail(xmsPesanErrorAuth(e), false);
+  }finally{ btn.disabled = false; btn.textContent = '📝 DAFTAR PAKAI EMAIL'; }
+}
+async function xmsMasukEmail(){
+  sembunyikanAlertAuth();
+  if(!xmsInitAuth()) return;
+  var email = (document.getElementById('emailAuthEmail').value || '').trim().toLowerCase();
+  var pass = document.getElementById('emailAuthPass').value || '';
+  if(!email || !pass){ xmsTampilPesanEmail('Isi email & password dulu.', false); return; }
+  var btn = document.getElementById('btnMasukEmail'); btn.disabled = true; btn.textContent = '⏳ Mengecek...';
+  try{
+    var cred = await firebase.auth().signInWithEmailAndPassword(email, pass);
+    var fu = cred.user;
+    if(!fu.emailVerified){
+      try{ await fu.sendEmailVerification(); }catch(e){}
+      try{ await firebase.auth().signOut(); }catch(e){}
+      xmsTampilPesanEmail('📧 Email belum terverifikasi. Link baru sudah dikirim ke ' + email + '. Buka email (cek Spam), klik link-nya, lalu masuk lagi.', false);
+      return;
+    }
+    var idx = await apiReq('GET', '/config/emailIndex/' + xmsEmailKey(email) + '.json');
+    var user = (idx && idx.username) ? idx.username : '';
+    var uData = null, hData = null;
+    if(user){
+      uData = await apiReq('GET', '/config/users/' + encodeURIComponent(user) + '.json');
+      hData = await apiReq('GET', '/config/hosts/' + encodeURIComponent(user) + '.json');
+    }
+    if(!user || (!uData && !hData)){
+      // PERBAIKAN AKUN NYANGKUT: Firebase ke-bikin tapi profil gagal kesimpen
+      // (misal internet putus pas daftar). Bikin ulang profil dari username yg diisi.
+      var userPerbaiki = (document.getElementById('emailAuthUser').value || '').trim().toLowerCase().replace(/[^a-z0-9_]/g,'');
+      if(!userPerbaiki || userPerbaiki.length < 3){
+        xmsTampilPesanEmail('Profil game tidak ketemu (pendaftaran dulu gagal kesimpen). Isi Username di Game, lalu klik MASUK PAKAI EMAIL lagi untuk perbaiki profil.', false);
+        try{ await firebase.auth().signOut(); }catch(e){}
+        return;
+      }
+      if(userPerbaiki === 'admin' || userPerbaiki.indexOf('admin') === 0){
+        xmsTampilPesanEmail('Username itu tidak tersedia. Isi username lain.', false);
+        try{ await firebase.auth().signOut(); }catch(e){}
+        return;
+      }
+      var cekU = await apiReq('GET', '/config/users/' + encodeURIComponent(userPerbaiki) + '.json');
+      var cekH = await apiReq('GET', '/config/hosts/' + encodeURIComponent(userPerbaiki) + '.json');
+      if((cekU && cekU.email && String(cekU.email).toLowerCase() !== email) || (cekH && cekH.email && String(cekH.email).toLowerCase() !== email)){
+        xmsTampilPesanEmail('Username "' + userPerbaiki + '" sudah dipakai email lain. Isi username lain.', false);
+        try{ await firebase.auth().signOut(); }catch(e){}
+        return;
+      }
+      if(!(await tanyaLanding('Profil game untuk email ini tidak ketemu (pendaftaran dulu gagal kesimpen). Perbaiki dengan username "' + userPerbaiki + '"?'))){
+        try{ await firebase.auth().signOut(); }catch(e){}
+        return;
+      }
+      var profilBaru = { username: userPerbaiki, email: email, authUid: fu.uid, emailVerified: true, role: 'player', createdAt: serverNow(), lewatEmail: true, diperbaiki: true };
+      if(cekU && !cekU.email){ profilBaru = Object.assign({}, cekU, profilBaru); }
+      await apiReq('PUT', '/config/users/' + encodeURIComponent(userPerbaiki) + '.json', profilBaru);
+      await apiReq('PUT', '/config/emailIndex/' + xmsEmailKey(email) + '.json', { username: userPerbaiki, uid: fu.uid });
+      user = userPerbaiki; uData = profilBaru; hData = cekH;
+      xmsTampilPesanEmail('Profil diperbaiki. Melanjutkan masuk...', true);
+    }
+    if((uData && uData.nonaktif) || (hData && hData.nonaktif)){ xmsTampilPesanEmail('Akun ini dinonaktifkan Admin.', false); return; }
+    var role = (hData && hData.role) || (uData && uData.role) || 'player';
+    if(uData && !uData.emailVerified){
+      uData.emailVerified = true; uData.email = email;
+      await apiReq('PUT', '/config/users/' + encodeURIComponent(user) + '.json', uData);
+    }
+    var devId = getDeviceId();
+    await apiReq('PUT', '/config/userAktif/' + encodeURIComponent(user) + '.json', { username: user, role: role, deviceId: devId, waktu: serverNow(), lewatEmail: true });
+    var authObj = { username: user, role: role, email: email, lewatEmail: true, loginAt: serverNow() };
+    try{ if(parent && typeof parent.catatAktivitasUser === 'function') parent.catatAktivitasUser(); }catch(e){}
+    parent.setAuthUser(authObj);
+    document.getElementById('emailAuthPass').value = '';
+    renderTampilanUser(authObj);
+    tampilSambutan(user, role);
+  }catch(e){ xmsTampilPesanEmail(xmsPesanErrorAuth(e), false);
+  }finally{ btn.disabled = false; btn.textContent = '📧 MASUK PAKAI EMAIL'; }
+}
+async function xmsKirimUlangVerifikasi(){
+  if(!xmsInitAuth()) return;
+  var email = (document.getElementById('emailAuthEmail').value || '').trim().toLowerCase();
+  var pass = document.getElementById('emailAuthPass').value || '';
+  if(!email || !pass){ xmsTampilPesanEmail('Isi email & password dulu, lalu klik ini.', false); return; }
+  try{
+    var cred = await firebase.auth().signInWithEmailAndPassword(email, pass);
+    if(cred.user.emailVerified){ xmsTampilPesanEmail('Email kamu sudah terverifikasi. Langsung klik MASUK PAKAI EMAIL.', true); }
+    else { await cred.user.sendEmailVerification(); xmsTampilPesanEmail('Link verifikasi baru dikirim ke ' + email + '. Cek inbox & Spam.', true); }
+    try{ await firebase.auth().signOut(); }catch(e){}
+  }catch(e){ xmsTampilPesanEmail(xmsPesanErrorAuth(e), false); }
+}
+async function xmsLupaPasswordEmail(){
+  if(!xmsInitAuth()) return;
+  var email = (document.getElementById('emailAuthEmail').value || '').trim().toLowerCase();
+  if(!email){ xmsTampilPesanEmail('Isi email dulu di kolom Email.', false); return; }
+  try{
+    await firebase.auth().sendPasswordResetEmail(email);
+    xmsTampilPesanEmail('Link reset password dikirim ke ' + email + '. Cek inbox & Spam.', true);
+  }catch(e){ xmsTampilPesanEmail(xmsPesanErrorAuth(e), false); }
+}
+
+// ===== ADMIN PAKAI EMAIL AUTH =====
+// Admin login pakai email+password (sama kayak pemain), tapi dicek:
+// email-nya harus sama dengan email Admin yg tersimpan di /config/admin.json.
+// Kalau admin lupa password -> xmsLupaPasswordAdmin() kirim link reset ke email admin.
+// Login Admin lama (username admin + PIN) TETAP jalan sebagai jalan darurat.
+async function xmsCekAdminEmail(email){
+  try{
+    var sh = await apiReq('GET', '/config/admin.json');
+    if(sh && sh.email && String(sh.email).trim().toLowerCase() === String(email || '').trim().toLowerCase()) return sh;
+  }catch(e){}
+  return null;
+}
+async function xmsMasukAdminEmail(){
+  sembunyikanAlertAuth();
+  if(!xmsInitAuth()) return;
+  var email = (document.getElementById('emailAuthEmail').value || '').trim().toLowerCase();
+  var pass = document.getElementById('emailAuthPass').value || '';
+  if(!email || !pass){ xmsTampilPesanEmail('Isi email & password Admin dulu.', false); return; }
+  var btn = null;
+  try{
+    var cred = await firebase.auth().signInWithEmailAndPassword(email, pass);
+    if(!cred.user.emailVerified){
+      try{ await cred.user.sendEmailVerification(); }catch(e){}
+      try{ await firebase.auth().signOut(); }catch(e){}
+      xmsTampilPesanEmail('📧 Email Admin belum terverifikasi. Link baru dikirim ke ' + email + '. Klik link-nya, lalu masuk lagi.', false);
+      return;
+    }
+    var adm = await xmsCekAdminEmail(email);
+    if(!adm){
+      try{ await firebase.auth().signOut(); }catch(e){}
+      xmsTampilPesanEmail('Email ini belum terdaftar sebagai Admin. Kalau kamu Admin, klik "Jadikan Email Ini Admin (sekali aja)" lalu masukkan PIN Admin lama.', false);
+      return;
+    }
+    var devId = getDeviceId();
+    await apiReq('PUT', '/config/userAktif/admin.json', { username: 'admin', role: 'admin', deviceId: devId, waktu: serverNow(), lewatEmail: true, email: email });
+    var authObj = { username: 'admin', role: 'admin', email: email, lewatEmail: true, loginAt: serverNow() };
+    try{ if(parent && typeof parent.catatAktivitasUser === 'function') parent.catatAktivitasUser(); }catch(e){}
+    parent.setAuthUser(authObj);
+    document.getElementById('emailAuthPass').value = '';
+    renderTampilanUser(authObj);
+    _sambutanLanjutan = function(){ try{ parent.openAdminPanel(); }catch(e){} };
+    tampilSambutan('admin', 'admin');
+  }catch(e){ xmsTampilPesanEmail(xmsPesanErrorAuth(e), false); }
+}
+async function xmsJadikanAdminEmail(){
+  sembunyikanAlertAuth();
+  if(!xmsInitAuth()) return;
+  var email = (document.getElementById('emailAuthEmail').value || '').trim().toLowerCase();
+  var pass = document.getElementById('emailAuthPass').value || '';
+  if(!email || !pass){ xmsTampilPesanEmail('Isi email & password dulu, lalu klik tombol ini.', false); return; }
+  try{
+    var cred = await firebase.auth().signInWithEmailAndPassword(email, pass);
+    if(!cred.user.emailVerified){
+      try{ await cred.user.sendEmailVerification(); }catch(e){}
+      try{ await firebase.auth().signOut(); }catch(e){}
+      xmsTampilPesanEmail('Verifikasi email dulu (klik link di inbox), baru jadikan Admin.', false);
+      return;
+    }
+    var sudah = await xmsCekAdminEmail(email);
+    if(sudah){ xmsTampilPesanEmail('Email ini sudah jadi Admin. Langsung klik MASUK ADMIN PAKAI EMAIL.', true); return; }
+    var pinLama = await inputLanding('Masukkan PIN Admin lama (yang biasa dipakai login Admin) untuk membuktikan kamu Admin:', 'PIN Admin lama');
+    if(!pinLama){ xmsTampilPesanEmail('Dibatalkan.', false); return; }
+    var sh = await apiReq('GET', '/config/admin.json');
+    var cek = await verifikasiPin(String(pinLama).trim(), sh && sh.pin);
+    if(!cek.ok){ xmsTampilPesanEmail('PIN Admin lama salah. Tidak bisa jadikan Admin.', false); return; }
+    var baru = Object.assign({}, sh || {}, { email: email, uid: cred.user.uid, emailVerified: true });
+    if(cek.needsUpgrade){ baru.pin = await hashPin(String(pinLama).trim()); }
+    await apiReq('PUT', '/config/admin.json', baru);
+    // Tandai juga profil game-nya (kalau ada) biar konsisten
+    try{
+      var idx = await apiReq('GET', '/config/emailIndex/' + xmsEmailKey(email) + '.json');
+      if(idx && idx.username){
+        var prof = await apiReq('GET', '/config/users/' + encodeURIComponent(idx.username) + '.json');
+        if(prof){ prof.role = 'admin'; prof.email = email; await apiReq('PUT', '/config/users/' + encodeURIComponent(idx.username) + '.json', prof); }
+      }
+    }catch(e){}
+    try{ await firebase.auth().signOut(); }catch(e){}
+    xmsTampilPesanEmail('✅ Email ' + email + ' sekarang jadi Admin. Klik MASUK ADMIN PAKAI EMAIL untuk masuk.', true);
+  }catch(e){ xmsTampilPesanEmail(xmsPesanErrorAuth(e), false); }
+}
+async function xmsLupaPasswordAdmin(){
+  if(!xmsInitAuth()) return;
+  var email = (document.getElementById('emailAuthEmail').value || '').trim().toLowerCase();
+  if(!email){ xmsTampilPesanEmail('Isi email Admin dulu di kolom Email.', false); return; }
+  var adm = await xmsCekAdminEmail(email);
+  if(!adm){ xmsTampilPesanEmail('Email ini bukan email Admin yang tersimpan. Cek lagi email Admin-nya, atau login Admin lama pakai username admin + PIN.', false); return; }
+  try{
+    await firebase.auth().sendPasswordResetEmail(email);
+    xmsTampilPesanEmail('Link reset password Admin dikirim ke ' + email + '. Buka email (cek Spam), klik link-nya, bikin password baru, lalu masuk lagi pakai MASUK ADMIN PAKAI EMAIL.', true);
+  }catch(e){ xmsTampilPesanEmail(xmsPesanErrorAuth(e), false); }
+}
+xmsInitAuth();
+</script>
 </body></html>

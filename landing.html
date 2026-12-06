@@ -1377,7 +1377,7 @@ function xmsInitAuth(){
     return false;
   }
 }
-function xmsEmailKey(email){ return encodeURIComponent(String(email || '').trim().toLowerCase()); }
+function xmsEmailKey(email){ return String(email || '').trim().toLowerCase().split('@').join('_at_').split('.').join(',').replace(/[^a-z0-9_,-]/g,'_'); }
 function xmsPesanErrorAuth(e){
   var c = (e && e.code) || '';
   if(c === 'auth/email-already-in-use') return 'Email ini sudah terdaftar. Klik MASUK PAKAI EMAIL.';
@@ -1388,6 +1388,7 @@ function xmsPesanErrorAuth(e){
   if(c === 'auth/too-many-requests') return 'Terlalu banyak percobaan. Tunggu sebentar lalu coba lagi.';
   if(c === 'auth/operation-not-allowed') return 'Email/Password belum diaktifkan di Firebase Console (Authentication > Email/Password > Enable).';
   if(c === 'auth/network-request-failed') return 'Tidak ada internet. Cek koneksi lalu coba lagi.';
+  if(String((e && e.message) || e).indexOf('400') >= 0) return 'Gagal simpan ke database (HTTP 400). Update game ke versi terbaru lalu coba lagi.';
   return 'Gagal: ' + ((e && e.message) || e);
 }
 async function xmsDaftarEmail(){

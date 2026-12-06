@@ -434,7 +434,8 @@ body.theme-clean .theme-pill.active-theme {
 <!-- ========================================================= -->
 <!-- PINTU 1: BELUM LOGIN -> FORM MASUK & DAFTAR TERPADU       -->
 <!-- ========================================================= -->
-<div id="areaAuth" class="card">
+<!-- LOGIN LAMA (username+PIN) DIHAPUS - tinggal login Email. Kode lama dibiarkan di bawah tapi disembunyikan, jangan dihapus (cadangan darurat). -->
+<div id="areaAuth" class="card" style="display:none">
   <div class="tab-row">
     <button id="tabBtnLogin" class="tab-btn active" onclick="pilihTabAuth('login')">🔑 Masuk</button>
     <button id="tabBtnDaftar" class="tab-btn" onclick="pilihTabAuth('daftar')">📝 Daftar Baru</button>
@@ -472,12 +473,12 @@ body.theme-clean .theme-pill.active-theme {
 <!-- ========================================================= -->
 
 <!-- ========================================================= -->
-<!-- PINTU 2 (BARU - COBA): MASUK & DAFTAR PAKAI EMAIL AUTH    -->
+<!-- PINTU UTAMA: MASUK & DAFTAR PAKAI EMAIL AUTH (login lama dihapus) -->
 <!-- Login lama username+PIN tetap jalan. Yang ini khusus     -->
 <!-- pemain yang mau coba verifikasi email.                   -->
 <!-- ========================================================= -->
 <div id="areaEmailAuth" class="card">
-  <b>📧 Masuk & Daftar pakai Email (Coba)</b>
+  <b>📧 Masuk & Daftar</b>
   <p class="small" style="margin:6px 0">Daftar pakai email → cek inbox → klik link verifikasi → baru bisa masuk. Lupa password juga dikirim ke email.</p>
   <div id="emailAuthSetup" style="display:none;background:#fef9c3;border:2px solid #a16207;border-radius:10px;padding:10px;margin:8px 0;font-size:13px;color:#111">
     <b>⚙️ Belum disetting.</b> Isi API Key Firebase sekali aja (lihat README):<br>
@@ -491,15 +492,16 @@ body.theme-clean .theme-pill.active-theme {
   <label for="emailAuthUser">Username di Game (buat daftar baru)</label>
   <input id="emailAuthUser" type="text" autocomplete="username" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Min 3 huruf/angka, tanpa spasi" maxlength="20" oninput="this.value=this.value.toLowerCase().replace(/[^a-z0-9_]/g,'')">
   <div id="emailAuthMsg" style="display:none;border-radius:10px;padding:10px;margin:8px 0;font-weight:800;text-align:center;font-size:14px"></div>
-  <button id="btnDaftarEmail" onclick="xmsDaftarEmail()" style="background:#16a34a;color:#fff;padding:12px;font-size:15px;border-radius:10px;border:0;width:100%;cursor:pointer;font-weight:800;margin-top:6px">📝 DAFTAR PAKAI EMAIL</button>
-  <button id="btnMasukEmail" onclick="xmsMasukEmail()" style="background:#2563eb;color:#fff;padding:12px;font-size:15px;border-radius:10px;border:0;width:100%;cursor:pointer;font-weight:800;margin-top:6px">📧 MASUK PAKAI EMAIL</button>
+  <button id="btnDaftarEmail" onclick="xmsDaftarEmail()" style="background:#16a34a;color:#fff;padding:12px;font-size:15px;border-radius:10px;border:0;width:100%;cursor:pointer;font-weight:800;margin-top:6px">📝 DAFTAR</button>
+  <button id="btnMasukEmail" onclick="xmsMasukEmail()" style="background:#2563eb;color:#fff;padding:12px;font-size:15px;border-radius:10px;border:0;width:100%;cursor:pointer;font-weight:800;margin-top:6px">📧 MASUK</button>
   <div style="display:flex;gap:6px;margin-top:6px">
     <button onclick="xmsKirimUlangVerifikasi()" style="background:#fff;color:#111;padding:8px 6px;font-size:13px;border-radius:8px;border:2px solid #111;flex:1;cursor:pointer;font-weight:800">🔁 Kirim Ulang Link Verifikasi</button>
     <button onclick="xmsLupaPasswordEmail()" style="background:#fff;color:#111;padding:8px 6px;font-size:13px;border-radius:8px;border:2px solid #111;flex:1;cursor:pointer;font-weight:800">🔑 Lupa Password</button>
   </div>
-  <button onclick="xmsMasukAdminEmail()" style="background:#7c3aed;color:#fff;padding:12px;font-size:15px;border-radius:10px;border:0;width:100%;cursor:pointer;font-weight:800;margin-top:6px">👑 MASUK ADMIN PAKAI EMAIL</button>
+  <button onclick="xmsMasukAdminEmail()" style="background:#7c3aed;color:#fff;padding:12px;font-size:15px;border-radius:10px;border:0;width:100%;cursor:pointer;font-weight:800;margin-top:6px">👑 MASUK ADMIN</button>
   <div style="display:flex;gap:6px;margin-top:6px">
-    <button onclick="xmsJadikanAdminEmail()" style="background:#fff;color:#111;padding:8px 6px;font-size:13px;border-radius:8px;border:2px solid #7c3aed;flex:1;cursor:pointer;font-weight:800">👑 Jadikan Email Ini Admin (sekali aja)</button>
+    <!-- Tombol Jadikan Admin disembunyikan: admin sudah ada. Kalau suatu hari perlu ganti email admin, hapus style display:none di tombol ini. -->
+    <button id="btnJadikanAdmin" onclick="xmsJadikanAdminEmail()" style="display:none" style="background:#fff;color:#111;padding:8px 6px;font-size:13px;border-radius:8px;border:2px solid #7c3aed;flex:1;cursor:pointer;font-weight:800">👑 Jadikan Email Ini Admin (sekali aja)</button>
     <button onclick="xmsLupaPasswordAdmin()" style="background:#fff;color:#111;padding:8px 6px;font-size:13px;border-radius:8px;border:2px solid #7c3aed;flex:1;cursor:pointer;font-weight:800">🔑 Admin Lupa Password</button>
   </div>
   <p class="small" style="margin:8px 0 0">Habis daftar, buka email kamu (cek juga folder Spam) lalu klik link verifikasinya. Akun yang belum verifikasi belum bisa masuk.</p>
@@ -719,13 +721,13 @@ function renderTampilanUser(user){
   let loggedBox = document.getElementById('areaLoggedIn');
   let emailBox = document.getElementById('areaEmailAuth');
   if(!user || !user.username){
-    authBox.classList.remove('hidden');
+    if(authBox){ authBox.classList.add('hidden'); authBox.style.display = 'none'; }
     loggedBox.classList.add('hidden');
     if(emailBox) emailBox.classList.remove('hidden');
     cekBannerUndangan();
     return;
   }
-  authBox.classList.add('hidden');
+  if(authBox){ authBox.classList.add('hidden'); authBox.style.display = 'none'; }
   if(emailBox) emailBox.classList.add('hidden');
   loggedBox.classList.remove('hidden');
   document.getElementById('lblUserAktif').textContent = user.username;
@@ -1406,7 +1408,7 @@ async function xmsDaftarEmail(){
     var cekUser = await apiReq('GET', '/config/users/' + encodeURIComponent(user) + '.json');
     var cekHost = await apiReq('GET', '/config/hosts/' + encodeURIComponent(user) + '.json');
     var cekEmail = await apiReq('GET', '/config/emailIndex/' + xmsEmailKey(email) + '.json');
-    if(cekEmail){ xmsTampilPesanEmail('Email ini sudah terdaftar. Klik MASUK PAKAI EMAIL.', false); return; }
+    if(cekEmail){ xmsTampilPesanEmail('Email ini sudah terdaftar. Klik MASUK.', false); return; }
     if((cekUser || cekHost) && !(cekUser && !cekUser.email) && !(cekHost && !cekHost.email)){
       xmsTampilPesanEmail('Username "' + user + '" sudah dipakai orang lain.', false); return;
     }
@@ -1421,7 +1423,7 @@ async function xmsDaftarEmail(){
     document.getElementById('emailAuthPass').value = '';
     xmsTampilPesanEmail('✅ Pendaftaran berhasil! Buka email ' + email + ' (cek juga Spam) lalu klik link verifikasinya. Setelah itu klik MASUK PAKAI EMAIL.', true);
   }catch(e){ xmsTampilPesanEmail(xmsPesanErrorAuth(e), false);
-  }finally{ btn.disabled = false; btn.textContent = '📝 DAFTAR PAKAI EMAIL'; }
+  }finally{ btn.disabled = false; btn.textContent = '📝 DAFTAR'; }
 }
 async function xmsMasukEmail(){
   sembunyikanAlertAuth();
@@ -1493,7 +1495,7 @@ async function xmsMasukEmail(){
     renderTampilanUser(authObj);
     tampilSambutan(user, role);
   }catch(e){ xmsTampilPesanEmail(xmsPesanErrorAuth(e), false);
-  }finally{ btn.disabled = false; btn.textContent = '📧 MASUK PAKAI EMAIL'; }
+  }finally{ btn.disabled = false; btn.textContent = '📧 MASUK'; }
 }
 async function xmsKirimUlangVerifikasi(){
   if(!xmsInitAuth()) return;
@@ -1576,7 +1578,7 @@ async function xmsJadikanAdminEmail(){
       return;
     }
     var sudah = await xmsCekAdminEmail(email);
-    if(sudah){ xmsTampilPesanEmail('Email ini sudah jadi Admin. Langsung klik MASUK ADMIN PAKAI EMAIL.', true); return; }
+    if(sudah){ xmsTampilPesanEmail('Email ini sudah jadi Admin. Langsung klik MASUK ADMIN.', true); return; }
     var pinLama = await inputLanding('Masukkan PIN Admin lama (yang biasa dipakai login Admin) untuk membuktikan kamu Admin:', 'PIN Admin lama');
     if(!pinLama){ xmsTampilPesanEmail('Dibatalkan.', false); return; }
     var sh = await apiReq('GET', '/config/admin.json');
@@ -1594,7 +1596,7 @@ async function xmsJadikanAdminEmail(){
       }
     }catch(e){}
     try{ await firebase.auth().signOut(); }catch(e){}
-    xmsTampilPesanEmail('✅ Email ' + email + ' sekarang jadi Admin. Klik MASUK ADMIN PAKAI EMAIL untuk masuk.', true);
+    xmsTampilPesanEmail('✅ Email ' + email + ' sekarang jadi Admin. Klik MASUK ADMIN untuk masuk.', true);
   }catch(e){ xmsTampilPesanEmail(xmsPesanErrorAuth(e), false); }
 }
 async function xmsLupaPasswordAdmin(){
@@ -1605,7 +1607,7 @@ async function xmsLupaPasswordAdmin(){
   if(!adm){ xmsTampilPesanEmail('Email ini bukan email Admin yang tersimpan. Cek lagi email Admin-nya, atau login Admin lama pakai username admin + PIN.', false); return; }
   try{
     await firebase.auth().sendPasswordResetEmail(email);
-    xmsTampilPesanEmail('Link reset password Admin dikirim ke ' + email + '. Buka email (cek Spam), klik link-nya, bikin password baru, lalu masuk lagi pakai MASUK ADMIN PAKAI EMAIL.', true);
+    xmsTampilPesanEmail('Link reset password Admin dikirim ke ' + email + '. Buka email (cek Spam), klik link-nya, bikin password baru, lalu masuk lagi pakai MASUK ADMIN.', true);
   }catch(e){ xmsTampilPesanEmail(xmsPesanErrorAuth(e), false); }
 }
 xmsInitAuth();

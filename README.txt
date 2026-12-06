@@ -71,3 +71,21 @@ KALAU ADMIN LUPA PASSWORD:
 - Kalau email Admin juga lupa / tidak bisa dibuka sama sekali,
   masih ada jalan darurat: login Admin lama pakai username
   "admin" + PIN lama.
+
+
+=========================================================
+LOGIN LAMA DIHAPUS - EMAIL SAJA (BARU)
+=========================================================
+- Login lama (username + PIN) DIHAPUS dari layar. Satu-satunya
+  pintu masuk sekarang: Email + Password.
+- Tombol dirapikan: DAFTAR / MASUK / MASUK ADMIN /
+  Kirim Ulang Verifikasi / Lupa Password / Admin Lupa Password.
+- Tombol "Jadikan Email Ini Admin" DISEMBUNYIKAN karena admin
+  sudah ada. Fungsinya masih ada di kode. Kalau suatu hari
+  perlu ganti email admin, buka landing.html, cari
+  id="btnJadikanAdmin", hapus style="display:none"-nya,
+  upload lagi, lalu pakai tombol itu sekali.
+- Akun lama yg belum punya email TIDAK BISA masuk lagi.
+  Mereka harus DAFTAR ulang pakai email (username boleh sama).
+- Kode login lama dibiarkan di file tapi display:none.
+  Jangan dihapus total - itu cadangan darurat.

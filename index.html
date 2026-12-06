@@ -260,8 +260,8 @@ if ('serviceWorker' in navigator) {
 </script>
 
 <div id="xmsBottomBar" style="position:fixed;left:0;right:0;bottom:0;z-index:999999;display:flex;gap:6px;justify-content:center;align-items:center;padding:6px 8px calc(6px + env(safe-area-inset-bottom));background:transparent;pointer-events:none">
-  <button id="xmsMusikBtn" onclick="xmsMusikToggle()" style="pointer-events:auto;background:#7c3aed;color:#fff;border:0;padding:7px 10px;border-radius:999px;font-size:11px;font-weight:800;box-shadow:0 4px 12px rgba(0,0,0,.35);cursor:pointer;white-space:nowrap">🎵 Musik: OFF</button>
-  <button id="xmsSuaraBtn" onclick="xmsSuaraToggle()" style="pointer-events:auto;background:#16a34a;color:#fff;border:0;padding:7px 10px;border-radius:999px;font-size:11px;font-weight:800;box-shadow:0 4px 12px rgba(0,0,0,.35);cursor:pointer;white-space:nowrap">🔊 Suara: ON</button>
+  
+  
   <span id="idleCountdown" style="display:none;pointer-events:none;background:#111;color:#fff;font-size:11px;font-weight:800;padding:7px 10px;border-radius:999px;box-shadow:0 4px 12px rgba(0,0,0,.35);white-space:nowrap">⏳ 5:00</span>
 </div>
 <script>
@@ -287,10 +287,10 @@ function xmsBeep(freq){ try{ if(!xmsSuaraAktif()) return; xmsBukaAudio(); if(!_x
 function xmsBicara(teks){ try{ if(!xmsSuaraAktif()) return; xmsBukaAudio(); xmsBeep(880); if(typeof speechSynthesis==='undefined') return; try{ speechSynthesis.cancel(); }catch(e){} var u=new SpeechSynthesisUtterance(teks); u.lang='id-ID'; u.rate=1; u.volume=1; try{ var vs=speechSynthesis.getVoices()||[]; for(var i=0;i<vs.length;i++){ if((vs[i].lang||'').toLowerCase().indexOf('id')===0){ u.voice=vs[i]; break; } } }catch(e){} speechSynthesis.speak(u); }catch(e){} }
 var _xmsLagu=[523,659,784,659,587,659,784,1047,784,659,587,523,0,523,659,784];
 function xmsMusikMainSatuNada(){ try{ if(!_xmsCtx) return; var nada=_xmsLagu[_xmsMusikIdx%_xmsLagu.length]; _xmsMusikIdx++; if(!nada) return; var o=_xmsCtx.createOscillator(),g=_xmsCtx.createGain(); o.type='triangle'; o.frequency.value=nada; g.gain.value=0.05; o.connect(g); g.connect(_xmsCtx.destination); o.start(); o.stop(_xmsCtx.currentTime+0.32); }catch(e){} }
-function xmsMusikMulai(){ try{ xmsBukaAudio(); if(!_xmsCtx) return; if(_xmsMusikTimer) return; _xmsMusikTimer=setInterval(xmsMusikMainSatuNada,380); try{ localStorage.setItem('xms_musik','ON'); }catch(e){} var b=document.getElementById('xmsMusikBtn'); if(b) b.textContent='🎵 Musik: ON'; }catch(e){} }
-function xmsMusikStop(){ try{ if(_xmsMusikTimer){ clearInterval(_xmsMusikTimer); _xmsMusikTimer=null; } try{ localStorage.setItem('xms_musik','OFF'); }catch(e){} var b=document.getElementById('xmsMusikBtn'); if(b) b.textContent='🎵 Musik: OFF'; }catch(e){} }
+function xmsMusikMulai(){ try{ xmsBukaAudio(); if(!_xmsCtx) return; if(_xmsMusikTimer) return; _xmsMusikTimer=setInterval(xmsMusikMainSatuNada,380); try{ localStorage.setItem('xms_musik','ON'); }catch(e){} }catch(e){} }
+function xmsMusikStop(){ try{ if(_xmsMusikTimer){ clearInterval(_xmsMusikTimer); _xmsMusikTimer=null; } try{ localStorage.setItem('xms_musik','OFF'); }catch(e){} }catch(e){} }
 function xmsMusikToggle(){ if(_xmsMusikTimer) xmsMusikStop(); else xmsMusikMulai(); }
-function xmsSuaraToggle(){ try{ var on=!xmsSuaraAktif(); localStorage.setItem('xms_suara',on?'ON':'OFF'); var b=document.getElementById('xmsSuaraBtn'); if(b){ b.textContent=on?'🔊 Suara: ON':'🔇 Suara: OFF'; b.style.background=on?'#16a34a':'#b00'; } if(on) xmsBicara('Suara diaktifkan'); }catch(e){} }
+function xmsSuaraToggle(){ try{ var on=!xmsSuaraAktif(); localStorage.setItem('xms_suara',on?'ON':'OFF'); if(on) xmsBicara('Suara diaktifkan'); }catch(e){} }
 // ===== PUSAT: Wake Lock =====
 var _xmsWakeSentinel=null,_xmsWakeTerakhir=0;
 async function xmsMintaWakeLock(){ try{ if(!('wakeLock' in navigator)) return; if(Date.now()-_xmsWakeTerakhir<5000) return; _xmsWakeTerakhir=Date.now(); if(_xmsWakeSentinel&&!_xmsWakeSentinel.released) return; _xmsWakeSentinel=await navigator.wakeLock.request('screen'); try{ _xmsWakeSentinel.addEventListener('release',function(){ _xmsWakeSentinel=null; }); }catch(e){} }catch(e){} }

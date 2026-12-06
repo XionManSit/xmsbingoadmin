@@ -435,44 +435,10 @@ body.theme-clean .theme-pill.active-theme {
 <!-- PINTU 1: BELUM LOGIN -> FORM MASUK & DAFTAR TERPADU       -->
 <!-- ========================================================= -->
 <!-- LOGIN LAMA (username+PIN) DIHAPUS - tinggal login Email. Kode lama dibiarkan di bawah tapi disembunyikan, jangan dihapus (cadangan darurat). -->
-<div id="areaAuth" class="card" style="display:none">
-  <div class="tab-row">
-    <button id="tabBtnLogin" class="tab-btn active" onclick="pilihTabAuth('login')">🔑 Masuk</button>
-    <button id="tabBtnDaftar" class="tab-btn" onclick="pilihTabAuth('daftar')">📝 Daftar Baru</button>
-  </div>
+<!-- LOGIN LAMA (username+PIN) DIHAPUS TOTAL dari HTML. Tinggal placeholder kosong biar fungsi JS lama yg masih manggil id ini tidak error. -->
+<div id="areaAuth" style="display:none"></div>
+<div id="authAlert" style="display:none"></div>
 
-  <div id="formLoginBox">
-    <p class="small" style="margin:0 0 6px">Masuk sebagai <b>Pemain</b> atau <b>Admin</b> lewat satu pintu ini.</p>
-    <label for="loginUser">Username</label>
-    <input id="loginUser" type="text" autocomplete="username" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="next" placeholder="Contoh: budi" oninput="this.value=this.value.toLowerCase().replace(/\s+/g,'')">
-    <label for="loginPin">PIN (Angka)</label>
-    <input id="loginPin" type="tel" autocomplete="current-password" inputmode="numeric" pattern="[0-9]*" enterkeyhint="done" placeholder="Minimal 4 angka" oninput="this.value=this.value.replace(/[^0-9]/g,'')" onkeydown="if(event.key==='Enter') prosesLogin()">
-    <button id="btnLogin" class="btn" onclick="prosesLogin()" style="background:#16a34a;color:#fff;margin-top:14px">🔑 MASUK</button>
-    <button class="btn" onclick="lupaPin()" style="background:transparent;color:#2563eb;border:2px solid #2563eb;margin-top:8px">❓ Lupa PIN?</button>
-  </div>
-
-  <div id="formDaftarBox" class="hidden">
-    <p class="small" style="margin:0 0 6px">Akun baru terdaftar sebagai <b>Pemain</b>. Setelah daftar, kamu akan diminta <b>Login</b> dulu sebelum bisa main.</p>
-    <label for="regUser">Buat Username</label>
-    <input id="regUser" type="text" autocomplete="username" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="next" placeholder="Min 3 huruf/angka, tanpa spasi" maxlength="20" oninput="this.value=this.value.toLowerCase().replace(/[^a-z0-9_]/g,'')">
-    <label for="regPin">Buat PIN (Angka)</label>
-    <input id="regPin" type="tel" inputmode="numeric" pattern="[0-9]*" enterkeyhint="next" placeholder="Minimal 4 angka" oninput="this.value=this.value.replace(/[^0-9]/g,'')">
-    <label for="regPin2">Ulangi PIN</label>
-    <input id="regPin2" type="tel" inputmode="numeric" pattern="[0-9]*" enterkeyhint="done" placeholder="Ketik ulang PIN yang sama" oninput="this.value=this.value.replace(/[^0-9]/g,'')" onkeydown="if(event.key==='Enter') prosesDaftar()">
-    <button id="btnDaftar" class="btn" onclick="prosesDaftar()" style="background:#2563eb;color:#fff;margin-top:14px">📝 DAFTAR</button>
-  </div>
-
-  <div id="authAlert" class="alert-box alert-err"></div>
-  <div id="authWaBox" style="display:none;margin-top:10px">
-    <button class="btn" onclick="bukaWA()" style="background:#25D366;color:#fff;padding:12px;font-size:14px;margin-top:0">📲 Hubungi Admin via WhatsApp</button>
-  </div>
-</div>
-
-<!-- ========================================================= -->
-<!-- PINTU 2: SUDAH LOGIN -> PROFIL & MENU SESUAI ROLE         -->
-<!-- ========================================================= -->
-
-<!-- ========================================================= -->
 <!-- PINTU UTAMA: MASUK & DAFTAR PAKAI EMAIL AUTH (login lama dihapus) -->
 <!-- Login lama username+PIN tetap jalan. Yang ini khusus     -->
 <!-- pemain yang mau coba verifikasi email.                   -->
@@ -695,12 +661,11 @@ setTimeout(syncServerTime, 400);
 setInterval(syncServerTime, 60000);
 
 function pilihTabAuth(tab){
-  let isLogin = (tab === 'login');
-  document.getElementById('tabBtnLogin').classList.toggle('active', isLogin);
-  document.getElementById('tabBtnDaftar').classList.toggle('active', !isLogin);
-  document.getElementById('formLoginBox').classList.toggle('hidden', !isLogin);
-  document.getElementById('formDaftarBox').classList.toggle('hidden', isLogin);
-  sembunyikanAlertAuth();
+  var isLogin = (tab !== 'daftar');
+  var f1 = document.getElementById('formLoginBox'); if(f1) f1.classList.toggle('hidden', !isLogin);
+  var f2 = document.getElementById('formDaftarBox'); if(f2) f2.classList.toggle('hidden', isLogin);
+  var t1 = document.getElementById('tabBtnLogin'); if(t1) t1.classList.toggle('active', isLogin);
+  var t2 = document.getElementById('tabBtnDaftar'); if(t2) t2.classList.toggle('active', !isLogin);
 }
 
 function tampilAlertAuth(pesan, showWa){
@@ -1284,7 +1249,7 @@ function tampilTerimaKasih(nama){
 function tutupTerimaKasih(){
   var m = document.getElementById('modalTerimaKasih');
   if(m){ m.classList.add('hidden'); m.style.display = 'none'; }
-  try{ pilihTabAuth('login'); }catch(e){}
+  // Login lama dihapus: pemanggilan tab login lama dimatikan.
   var lu = document.getElementById('loginUser');
   var n = document.getElementById('tkNama');
   if(lu && n) lu.value = n.textContent;

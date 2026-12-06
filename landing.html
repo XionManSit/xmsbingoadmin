@@ -502,19 +502,20 @@ body.theme-clean .theme-pill.active-theme {
     <button class="btn" onclick="parent.openAdminPanel()" style="background:#7c3aed;color:#fff">👑 Buka Panel Admin</button>
   </div>
 
-  <!-- MENU KHUSUS HOST -->
-  <div id="menuRoleHost" class="card hidden" style="border-color:#7c2d12;background:#fff7ed">
-    <b style="font-size:20px;color:#7c2d12">🎙️ Ruang Host (Bingo 75)</b>
-    <p class="small" style="margin:6px 0 0">Buat room baru dengan Kode Room pilihanmu dan pimpin permainan Bingo 75.</p>
-    <button class="btn" onclick="parent.openHostCreateRoom()" style="background:#7c2d12;color:#fff">🎙️ Buat Room sebagai Host</button>
-  </div>
-
-  <!-- MENU GAME UNTUK PEMAIN (JUGA BISA DIMAINKAN HOST / ADMIN) -->
-  <div class="card">
-    <b style="font-size:20px">🎱 Bingo 75</b>
-    <p class="small" id="onlineBingo75" style="margin:6px 0 0;font-weight:800;color:var(--ok-text)">⏳ Menghubungkan...</p>
-    <p class="small" style="margin:4px 0 0">Gabung ke room Host menggunakan Kode Room. Namamu otomatis: <b class="namaOtomatisTxt">-</b></p>
-    <button class="btn" onclick="parent.openBingo75Player()" style="background:#111;color:#fff">▶️ Gabung Room Bingo 75</button>
+  <!-- MENU BINGO 75 GABUNG - 1 KOTAK, 2 TOMBOL NEMPEL -->
+  <div class="card" style="padding:0;overflow:hidden">
+    <div style="padding:16px 16px 12px"><b style="font-size:20px">🎱 Bingo 75</b>
+      <p class="small" id="onlineBingo75" style="margin:6px 0 0;font-weight:800;color:var(--ok-text)">⏳ Menghubungkan...</p>
+      <p class="small" style="margin:4px 0 0">Satu kotak, dua pilihan. Namamu otomatis: <b class="namaOtomatisTxt">-</b></p>
+    </div>
+    <div id="menuRoleHost" class="hidden" style="padding:0 16px 12px">
+      <p class="small" style="margin:0 0 6px;font-weight:800;color:#7c2d12">🎙️ Jadi Host — buat room & pimpin permainan</p>
+      <button class="btn" onclick="parent.openHostCreateRoom()" style="background:#7c2d12;color:#fff;margin:0">🎙️ Buat Room sebagai Host</button>
+    </div>
+    <div style="border-top:1px dashed #ccc;padding:12px 16px 16px">
+      <p class="small" style="margin:0 0 6px;font-weight:800">▶️ Jadi Pemain — gabung ke room Host pakai Kode Room</p>
+      <button class="btn" onclick="parent.openBingo75Player()" style="background:#111;color:#fff;margin:0">▶️ Gabung Room Bingo 75</button>
+    </div>
   </div>
 
   <div class="card">
@@ -523,7 +524,6 @@ body.theme-clean .theme-pill.active-theme {
     <p class="small" style="margin:4px 0 0">Main bergantian tanpa Host (1–25, 5 garis menang). Namamu otomatis: <b class="namaOtomatisTxt">-</b></p>
     <button class="btn" onclick="parent.openMultiPlayer()" style="background:#7c3aed;color:#fff">▶️ Main Bingo Multi Player</button>
   </div>
-</div>
 
 <!-- KARTU BANTUAN WHATSAPP (SELALU TAMPIL) -->
 <div class="card">
@@ -531,6 +531,8 @@ body.theme-clean .theme-pill.active-theme {
   <p class="small" style="margin:6px 0 0">Lupa PIN, ingin daftar jadi Host, atau ada bug? Hubungi Admin via WhatsApp.</p>
   <button class="btn" onclick="bukaWA()" style="background:#25D366;color:#fff">📩 Hubungi Admin via WhatsApp</button>
 </div>
+</div>
+
 </div>
 
 <script>

@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="id"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><meta name="xms-versi" content="6-split"><title>XMS Bingo - V6 (Login Terpadu)</title><meta name="theme-color" content="#0a0f24"><link rel="manifest" href="./manifest.json"><style>html,body{margin:0;padding:0;height:100%;overflow:hidden;background:#0f172a}iframe{width:100%;height:100vh;height:100svh;border:0;display:block;background:#fff;content-visibility:auto;contain:strict}</style></head><body>
+<!DOCTYPE html><html lang="id"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><meta name="xms-versi" content="6-split"><title>XMS Bingo - V6 (Login Terpadu)</title><meta name="theme-color" content="#0a0f24"><link rel="manifest" href="./manifest.json"><style>html,body{margin:0;padding:0;height:100%;overflow:hidden;background:#0f172a}body{padding-bottom:52px;box-sizing:border-box}iframe{width:100%;height:100vh;height:100svh;border:0;display:block;background:#fff;content-visibility:auto;contain:strict}</style></head><body>
 <iframe id="frame-landing" title="XMS Bingo - Masuk &amp; Daftar" src="landing.html"></iframe>
 <iframe id="frame-bingo75" title="XMS Bingo 75" style="display:none" src="bingo75.html"></iframe>
 <iframe id="frame-multi" title="XMS Bingo Multi Player" style="display:none" src="multi.html"></iframe>
@@ -252,10 +252,10 @@ if ('serviceWorker' in navigator) {
 }
 </script>
 
-<div id="idleCountdown" style="display:none;position:fixed;bottom:8px;right:8px;z-index:999999;background:#111;color:#fff;font-size:12px;font-weight:800;padding:6px 10px;border-radius:999px;box-shadow:0 4px 12px rgba(0,0,0,.35)">⏳ Auto-logout dalam 5:00</div>
-<div id="xmsAudioBar" style="position:fixed;bottom:8px;left:8px;z-index:999999;display:flex;gap:6px">
-  <button id="xmsMusikBtn" onclick="xmsMusikToggle()" style="background:#7c3aed;color:#fff;border:0;padding:8px 12px;border-radius:999px;font-size:12px;font-weight:800;box-shadow:0 4px 12px rgba(0,0,0,.35);cursor:pointer">🎵 Musik: OFF</button>
-  <button id="xmsSuaraBtn" onclick="xmsSuaraToggle()" style="background:#16a34a;color:#fff;border:0;padding:8px 12px;border-radius:999px;font-size:12px;font-weight:800;box-shadow:0 4px 12px rgba(0,0,0,.35);cursor:pointer">🔊 Suara: ON</button>
+<div id="xmsBottomBar" style="position:fixed;left:0;right:0;bottom:0;z-index:999999;display:flex;gap:6px;justify-content:center;align-items:center;padding:6px 8px calc(6px + env(safe-area-inset-bottom));background:transparent;pointer-events:none">
+  <button id="xmsMusikBtn" onclick="xmsMusikToggle()" style="pointer-events:auto;background:#7c3aed;color:#fff;border:0;padding:7px 10px;border-radius:999px;font-size:11px;font-weight:800;box-shadow:0 4px 12px rgba(0,0,0,.35);cursor:pointer;white-space:nowrap">🎵 Musik: OFF</button>
+  <button id="xmsSuaraBtn" onclick="xmsSuaraToggle()" style="pointer-events:auto;background:#16a34a;color:#fff;border:0;padding:7px 10px;border-radius:999px;font-size:11px;font-weight:800;box-shadow:0 4px 12px rgba(0,0,0,.35);cursor:pointer;white-space:nowrap">🔊 Suara: ON</button>
+  <span id="idleCountdown" style="display:none;pointer-events:none;background:#111;color:#fff;font-size:11px;font-weight:800;padding:7px 10px;border-radius:999px;box-shadow:0 4px 12px rgba(0,0,0,.35);white-space:nowrap">⏳ 5:00</span>
 </div>
 <script>
 // ===== PUSAT: Countdown Idle 5 menit =====
@@ -267,7 +267,7 @@ function updateIdleCountdown(){
     if(sisa<=0){ el.style.display='none'; return; }
     var m=Math.floor(sisa/60000), d=Math.floor((sisa%60000)/1000);
     el.textContent='⏳ Auto-logout dalam '+m+':'+(d<10?'0':'')+d;
-    el.style.background=sisa<60000?'#dc2626':'#111'; el.style.display='block';
+    el.style.background=sisa<60000?'#dc2626':'#111'; el.style.display='inline-block';
   }catch(e){}
 }
 setInterval(updateIdleCountdown,1000);
